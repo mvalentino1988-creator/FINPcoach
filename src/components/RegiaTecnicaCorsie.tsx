@@ -4,14 +4,17 @@ import {
   ChevronDown,
   ChevronUp,
   Minus,
+  MoreHorizontal,
   Play,
   Plus,
   Printer,
+  Search,
   Sliders,
   Trash2,
+  UserCheck,
   Waves,
+  X,
 } from 'lucide-react';
-import { PageHeader } from './PageHeader';
 import { IndicatoreCodici } from './IndicatoreCodici';
 import { RegiaNonAssegnati } from './RegiaNonAssegnati';
 import { RegiaCorsiaCard } from './RegiaCorsiaCard';
@@ -32,6 +35,7 @@ import {
   atletiNonAssegnati,
   conData,
   corsiaPerNumero,
+  MAX_ATLETI_CORISIA,
   MAX_CORISIE,
   nuovaAssegnazione,
   NUMERO_CORISIE_DEFAULT,
@@ -64,8 +68,20 @@ export const RegiaTecnicaCorsie: React.FC = () => {
   const [sheetAtleta, setSheetAtleta] = useState<{ id: number; corsia: number | null } | null>(null);
   const [ricerca, setRicerca] = useState('');
   const [nonPresentiAperto, setNonPresentiAperto] = useState(false);
+  const [trayAperto, setTrayAperto] = useState(false);
   const [intensitaAperta, setIntensitaAperta] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [presentiPopup, setPresentiPopup] = useState(false);
+  const [ricercaPresenti, setRicercaPresenti] = useState('');
   const [confermaSvuota, setConfermaSvuota] = useState(false);
+  const [avvisoCapacita, setAvvisoCapacita] = useState<string | null>(null);
+  // Limite atleti per corsia per il suggerimento (default 10, configurabile).
+  const [maxPerCorsia, setMaxPerCorsia] = useState<number>(() => {
+    try {
+      const v = Number(localStorage.getItem('finp_regia_max_per_lane'));
+      return Number.isFinite(v) && v > 0 ? Math.min(v, MAX_ATLETI_CORISIA) : 10;
+    } catch { return 10; }
+  });
 
   const lpTimer = useRef<number | null>(null);
   const lpFired = useRef(false);
@@ -236,6 +252,26 @@ export const RegiaTecnicaCorsie: React.FC = () => {
     });
   };
 
+  // Capacita' utile del suggerimento: solo corsie non bloccate contano.
+  const corsieNonBloccate = corrente?.corsie.filter(c => !c.bloccata).length ?? 0;
+  const capacita = corsieNonBloccate * maxPerCorsia;
+  const suggerisci = () => {
+    if (!corrente) return;
+    const candidati = atleti.filter(a => presentiSet.has(a.id)).length;
+    if (candidati > capacita) {
+      setAvvisoCapacita(`Presenti (${candidati}) oltre la capacità (${capacita}): ${candidati - capacita} resteranno non assegnati.`);
+    } else {
+      setAvvisoCapacita(null);
+    }
+    update(a => applicaSuggerimento(a, atleti, tempi, maxPerCorsia));
+  };
+
+  const cambiaMaxPerCorsia = (v: number) => {
+    const n = Math.max(1, Math.min(MAX_ATLETI_CORISIA, v));
+    setMaxPerCorsia(n);
+    try { localStorage.setItem('finp_regia_max_per_lane', String(n)); } catch { /* noop */ }
+  };
+
   const ripristinaPrecedente = () => {
     if (!precedente) return;
     const riusata = allineaConParametri(
@@ -261,36 +297,24 @@ export const RegiaTecnicaCorsie: React.FC = () => {
 
   return (
     <div className={`regia-screen flex flex-1 min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain${bloccata ? ' regia-bloccata' : ''}`}>
-      {/* Intestazione pagina */}
-      <div className="regia-head shrink-0">
-        <PageHeader
-          label="Pianificatore"
-          title={`Regia Tecnica · Vasca ${vascaMetri} m`}
-          icon={<Sliders size={13} />}
-          meta={`${formattaData(oggi)} · ${assegnati.size}/${presentiIds.length} assegnati`}
-          status={
-            <>
-              <span className="ds-chip ds-chip-neutral">
-                {assegnati.size}/{presentiIds.length} assegnati
-              </span>
-              {bloccata && (
-                <span className="ds-chip" style={{ backgroundColor: 'color-mix(in srgb, var(--color-status-live) 12%, transparent)', color: 'var(--color-status-live)', border: '1px solid color-mix(in srgb, var(--color-status-live) 30%, transparent)' }}>
-                  LIVE
-                </span>
-              )}
-            </>
-          }
-          right={
-            <button
-              type="button"
-              onClick={stampa}
-              className="flex items-center gap-1.5 px-3.5 min-h-[48px] rounded-lg bg-primary-container text-on-primary font-headline-sm text-[13px] font-bold shadow-sm active:scale-[0.98] transition-transform shrink-0"
-            >
-              <Printer size={15} />
-              <span>Stampa</span>
-            </button>
-          }
-        />
+      {/* Barra unica compatta: data, assegnati, LIVE */}
+      <div className="regia-head shrink-0 flex items-center justify-between gap-2 px-0.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+            Regia · Vasca {vascaMetri} m
+          </span>
+          <span className="font-label-caps text-[12px] text-on-surface-variant uppercase shrink-0">
+            {formattaData(oggi)}
+          </span>
+          {bloccata && (
+            <span className="ds-chip shrink-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-status-live) 12%, transparent)', color: 'var(--color-status-live)', border: '1px solid color-mix(in srgb, var(--color-status-live) 30%, transparent)' }}>
+              LIVE
+            </span>
+          )}
+        </div>
+        <span className="ds-chip ds-chip-neutral shrink-0">
+          {assegnati.size}/{presentiIds.length} assegnati
+        </span>
       </div>
 
       {/* Banner sessione in corso: composizione in sola lettura */}
@@ -365,7 +389,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
         <button
           type="button"
           disabled={bloccata}
-          onClick={() => update(a => applicaSuggerimento(a, atleti, tempi))}
+          onClick={suggerisci}
           className="flex items-center gap-1 px-3 min-h-[48px] rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-[12px] font-bold disabled:opacity-50"
         >
           <Sliders size={14} /> Suggerisci
@@ -378,62 +402,103 @@ export const RegiaTecnicaCorsie: React.FC = () => {
         >
           <Trash2 size={14} /> Svuota
         </button>
+        <div className="relative ml-auto">
+          <button
+            type="button"
+            onClick={() => { setMenuOpen(v => !v); setTrayAperto(false); }}
+            aria-expanded={menuOpen}
+            aria-label="Opzioni regia"
+            className={`flex items-center justify-center w-12 h-12 rounded-lg transition ${menuOpen ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}
+          >
+            <MoreHorizontal size={18} />
+          </button>
+          {menuOpen && (
+            <>
+              <button type="button" aria-label="Chiudi menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+              <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-60 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5">
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); stampa(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-on-surface hover:bg-surface-container-low">
+                  <Printer size={15} className="text-primary" /> Stampa composizione
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setIntensitaAperta(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-on-surface hover:bg-surface-container-low">
+                  <Waves size={15} className="text-primary" /> Intensità e focus
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPresentiPopup(true); setRicercaPresenti(''); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-on-surface hover:bg-surface-container-low">
+                  <UserCheck size={15} className="text-primary" /> Presenti di oggi…
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); vaiAVistaVasca('cronometro'); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-on-surface hover:bg-surface-container-low">
+                  <Play size={15} className="text-primary" /> Vai al cronometro
+                </button>
+                <div className="my-1 border-t border-outline-variant/50" />
+                <div className="px-3 py-1.5">
+                  <span className="block font-label-caps text-[11px] uppercase text-on-surface-variant font-bold mb-1">Limite per corsia (suggerisci)</span>
+                  <div className="flex items-center gap-1">
+                    {[8, 10, 12].map(v => (
+                      <button key={v} type="button" onClick={() => cambiaMaxPerCorsia(v)} className={`flex-1 min-h-[40px] rounded-lg text-[12px] font-bold ${maxPerCorsia === v ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Intensità della seduta: riga comprimibile, chiusa di default */}
-      <section className="regia-intensita shrink-0 rounded-xl bg-surface-container-low px-3.5 py-2 shadow-sm border border-outline-variant/30">
+      {/* Avviso capacita' */}
+      {avvisoCapacita && (
+        <div className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-warning-container/60 border border-warning/40 px-3 py-2">
+          <span className="font-label-caps text-[12px] font-bold text-on-warning-container uppercase tracking-wide">{avvisoCapacita}</span>
+          <button type="button" onClick={() => setAvvisoCapacita(null)} aria-label="Chiudi avviso" className="w-11 h-11 flex items-center justify-center shrink-0">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* Non assegnati: tray comprimibile con ricerca */}
+      <div className="shrink-0 rounded-xl bg-surface-container-low shadow-sm border border-outline-variant/30 overflow-hidden">
         <button
           type="button"
-          onClick={() => setIntensitaAperta(v => !v)}
-          className="w-full flex items-center justify-between gap-2 min-h-[48px]"
-          aria-expanded={intensitaAperta}
+          onClick={() => setTrayAperto(v => !v)}
+          aria-expanded={trayAperto}
+          className="w-full flex items-center justify-between gap-2 px-3 min-h-[48px]"
         >
-          <span className="flex items-center gap-1.5 min-w-0">
-            <Waves size={15} className="text-primary shrink-0" />
-            <span className="font-label-caps text-[12px] uppercase text-on-surface-variant font-bold truncate">
-              Intensità{sedutaOggi ? ` · ${sedutaOggi.volume >= 1000 ? `${(sedutaOggi.volume / 1000).toFixed(1).replace('.', ',')} km` : `${sedutaOggi.volume} m`}` : ''}
-              {codiciFocus.length > 0 ? ` · ${codiciFocus.join('+')}` : ''}
-            </span>
+          <span className="flex items-center gap-2 font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">
+            <UserCheck size={15} className="text-primary" />
+            Non assegnati · {nonAssegnati.length}
           </span>
-          {intensitaAperta ? <ChevronUp size={15} className="shrink-0" /> : <ChevronDown size={15} className="shrink-0" />}
+          {trayAperto ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
-        {intensitaAperta && (
-          <div className="pb-2 flex flex-col gap-1.5">
-            {sedutaOggi && sedutaOggi.volume > 0 && (
-              <IndicatoreCodici
-                ripartizione={sedutaOggi.ripartizione}
-                volumeTotale={sedutaOggi.volume}
-                dettaglio
-              />
-            )}
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-primary/5 border border-primary/15 px-3 py-1.5">
-              <span className="font-label-caps text-[12px] font-bold uppercase tracking-wider text-primary">Focus codici</span>
-              <span className="font-headline-sm text-headline-sm text-primary font-bold">{codiciFocus.join(' + ')}</span>
-            </div>
+        {trayAperto && (
+          <div className="px-2.5 pb-2.5">
+            <RegiaNonAssegnati
+              nonAssegnati={nonAssegnati}
+              ricerca={ricerca}
+              onRicerca={setRicerca}
+              bloccata={bloccata}
+              selezionato={selezionato}
+              onTapAtleta={onTapAtleta}
+              onLongPressStart={id => startLongPress(id, null)}
+              onLongPressEnd={cancelLongPress}
+              tuttiPresentiAssegnati={atletiNonAssegnati(corrente, atleti).length === 0}
+              nonPresenti={nonPresenti}
+              nonPresentiAperto={nonPresentiAperto}
+              onToggleNonPresenti={() => setNonPresentiAperto(v => !v)}
+              onTogglePresente={togglePresente}
+            />
           </div>
         )}
-      </section>
-
-      {/* Non assegnati */}
-      <RegiaNonAssegnati
-        nonAssegnati={nonAssegnati}
-        ricerca={ricerca}
-        onRicerca={setRicerca}
-        bloccata={bloccata}
-        selezionato={selezionato}
-        onTapAtleta={onTapAtleta}
-        onLongPressStart={id => startLongPress(id, null)}
-        onLongPressEnd={cancelLongPress}
-        tuttiPresentiAssegnati={atletiNonAssegnati(corrente, atleti).length === 0}
-        nonPresenti={nonPresenti}
-        nonPresentiAperto={nonPresentiAperto}
-        onToggleNonPresenti={() => setNonPresentiAperto(v => !v)}
-        onTogglePresente={togglePresente}
-      />
+      </div>
 
       {/* Corsie */}
-      <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-2.5 flex flex-col min-w-0">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 content-start gap-2.5 pr-0.5 pb-2">
+      <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-2 flex flex-col min-w-0">
+        <div className={
+          numeroCorsie <= 4
+            ? 'grid grid-cols-2 sm:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+            : numeroCorsie <= 6
+              ? 'grid grid-cols-3 lg:grid-cols-6 content-start gap-2 pr-0.5 pb-1'
+              : 'grid grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+        }>
           {corrente.corsie.map(c => (
             <RegiaCorsiaCard
               key={c.numero}
@@ -465,6 +530,85 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           Vai al cronometro{assegnati.size > 0 ? ` · ${assegnati.size} atleti` : ''}
         </button>
       </div>
+
+      {/* Popup Intensità e focus */}
+      {intensitaAperta && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Intensità e focus">
+          <button type="button" aria-label="Chiudi" tabIndex={-1} onClick={() => setIntensitaAperta(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant space-y-3 animate-slide-up pb-[max(1.25rem,var(--safe-bottom,0px))]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-sm text-headline-sm font-bold">Intensità e focus</h3>
+              <button type="button" onClick={() => setIntensitaAperta(false)} aria-label="Chiudi" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-surface-container">
+                <X size={18} />
+              </button>
+            </div>
+            {sedutaOggi && sedutaOggi.volume > 0 && (
+              <IndicatoreCodici ripartizione={sedutaOggi.ripartizione} volumeTotale={sedutaOggi.volume} dettaglio />
+            )}
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-primary/5 border border-primary/15 px-3 py-2">
+              <span className="font-label-caps text-[12px] font-bold uppercase tracking-wider text-primary">Focus codici</span>
+              <span className="font-headline-sm text-headline-sm text-primary font-bold">{codiciFocus.join(' + ')}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Presenti di oggi: selezione multipla */}
+      {presentiPopup && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Presenti di oggi">
+          <button type="button" aria-label="Chiudi" tabIndex={-1} onClick={() => setPresentiPopup(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant flex flex-col max-h-[85dvh] animate-slide-up pb-[max(1.25rem,var(--safe-bottom,0px))]">
+            <div className="flex items-center justify-between shrink-0">
+              <h3 className="font-headline-sm text-headline-sm font-bold">Presenti di oggi · {presentiIds.length}</h3>
+              <button type="button" onClick={() => setPresentiPopup(false)} aria-label="Chiudi" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-surface-container">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="relative mt-2 shrink-0">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+              <input
+                type="search"
+                value={ricercaPresenti}
+                onChange={e => setRicercaPresenti(e.target.value)}
+                placeholder="Cerca atleta…"
+                className="w-full h-12 pl-9 pr-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-[13px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary/50"
+              />
+            </div>
+            <div className="flex gap-1.5 mt-2 shrink-0">
+              <button type="button" onClick={() => scriviParametri({ atletiPresentiIds: atleti.map(a => a.id) })} className="flex-1 min-h-[44px] rounded-xl bg-surface-container font-bold text-[12px] text-on-surface">
+                Tutti ({atleti.length})
+              </button>
+              <button type="button" onClick={() => scriviParametri({ atletiPresentiIds: [] })} className="flex-1 min-h-[44px] rounded-xl bg-surface-container font-bold text-[12px] text-on-surface-variant">
+                Nessuno
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto app-fixed-scroll mt-2 -mx-1 px-1">
+              {atleti
+                .filter(a => {
+                  const q = ricercaPresenti.trim().toLowerCase();
+                  return !q || a.cognome.toLowerCase().includes(q) || a.nome.toLowerCase().includes(q);
+                })
+                .map(a => {
+                  const presente = presentiSet.has(a.id);
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      disabled={bloccata}
+                      onClick={() => togglePresente(a.id)}
+                      className="w-full flex items-center gap-2.5 min-h-[48px] px-2 rounded-xl hover:bg-surface-container-low text-left"
+                    >
+                      <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${presente ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-transparent'}`}>
+                        <UserCheck size={14} />
+                      </span>
+                      <span className="font-body-bold text-[13px] text-on-surface truncate flex-1">{a.cognome} {a.nome}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Conferma svuota */}
       {confermaSvuota && (

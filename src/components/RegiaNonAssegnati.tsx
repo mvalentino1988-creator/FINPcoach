@@ -25,18 +25,7 @@ export const RegiaNonAssegnati: React.FC<Props> = ({
   tuttiPresentiAssegnati, nonPresenti, nonPresentiAperto,
   onToggleNonPresenti, onTogglePresente,
 }) => (
-  <section className={`shrink-0 rounded-xl bg-surface-container-low px-3 py-2 shadow-sm border border-outline-variant/30${tuttiPresentiAssegnati && !ricerca ? ' regia-nonass-empty' : ''}`}>
-    <div className="flex items-center gap-2 pb-1.5">
-      <UserCheck size={15} className="text-primary shrink-0" />
-      <span className="font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">
-        Non assegnati · {nonAssegnati.length}
-      </span>
-      {ricerca && (
-        <span className="ml-auto font-label-caps text-[12px] text-on-surface-variant">
-          {nonAssegnati.length} risultati
-        </span>
-      )}
-    </div>
+  <div className="px-1 pt-1">
     {(() => {
       if (tuttiPresentiAssegnati && !ricerca) {
         return (
@@ -128,5 +117,5 @@ export const RegiaNonAssegnati: React.FC<Props> = ({
         )}
       </div>
     )}
-  </section>
+  </div>
 );
