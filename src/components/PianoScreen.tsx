@@ -215,32 +215,7 @@ export const PianoScreen: React.FC = () => {
         }
         right={
           <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setModalParametriPianoOpen(true)}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-border-hairline bg-surface-container-low px-3 text-xs font-headline-sm font-bold text-on-surface transition hover:bg-surface-container"
-              title="Configura parametri e corsie"
-            >
-              <Sliders size={15} className="text-primary" />
-              <span className="hidden sm:inline">Parametri</span>
-            </button>
-
-            <button
-              onClick={() => {
-                if (stagione) {
-                  setModInizio(formattaData(stagione.inizio));
-                  setModFine(formattaData(stagione.fine));
-                  setModError(null);
-                  setModificaDateOpen(true);
-                }
-              }}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-headline-sm font-bold text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
-              title="Modifica date stagione"
-            >
-              <Edit2 size={15} />
-              <span className="hidden sm:inline">Date</span>
-            </button>
-
-            {/* Menu "Altro": azioni distruttive/raro uso fuori dal'intestazione */}
+            {/* Menu "⋯": parametri, date, azioni distruttive/raro uso */}
             <div className="relative">
               <button
                 type="button"
@@ -262,6 +237,32 @@ export const PianoScreen: React.FC = () => {
                     onClick={() => setMenuAltroOpen(false)}
                   />
                   <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setMenuAltroOpen(false); setModalParametriPianoOpen(true); }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-headline-sm font-bold text-on-surface hover:bg-surface-container-low"
+                    >
+                      <Sliders size={15} className="text-primary" />
+                      Parametri e corsie…
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuAltroOpen(false);
+                        if (stagione) {
+                          setModInizio(formattaData(stagione.inizio));
+                          setModFine(formattaData(stagione.fine));
+                          setModError(null);
+                          setModificaDateOpen(true);
+                        }
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-headline-sm font-bold text-on-surface hover:bg-surface-container-low"
+                    >
+                      <Edit2 size={15} className="text-primary" />
+                      Modifica date…
+                    </button>
                     <button
                       type="button"
                       role="menuitem"

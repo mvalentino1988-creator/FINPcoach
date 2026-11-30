@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../data/AppContext';
 import { Atleta, Tempo } from '../types';
-import { formattaData, todayISO, yearsBetween, isBefore } from '../domain/dateUtils';
+import { formattaData, todayISO, isBefore } from '../domain/dateUtils';
 import { CalcoloRitmiRipartenze } from '../domain/calcoloRitmiRipartenze';
 import { formattaTempo } from '../domain/tempoUtils';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
-import { Badge, Button, Card, EmptyState, Input, ToastProvider, useToast } from './ui';
+import { Badge, Card, EmptyState, Input, ToastProvider, useToast } from './ui';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -16,8 +16,11 @@ import {
   RefreshCw,
   Rows3,
   Search,
+  SlidersHorizontal,
+  Timer,
   UserPlus,
-  Users
+  Users,
+  X
 } from 'lucide-react';
 import { ModalAtleta } from './atletiModali';
 import { ModalDettaglioAtleta } from './atletaDettaglioModal';
@@ -54,9 +57,17 @@ const AtletiScreenContent: React.FC = () => {
   const [selezionatoId, setSelezionatoId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoriaFiltro, setCategoriaFiltro] = useState<'ALL' | 'S1-S6' | 'S7-S10' | 'S11-S13' | 'S14'>('ALL');
+  const [filtriOpen, setFiltriOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [famiglie, setFamiglie] = useState<Set<'S' | 'SB' | 'SM'>>(new Set());
+  const [statoFiltro, setStatoFiltro] = useState<'ALL' | 'UFFICIALE' | 'IN_ATTESA'>('ALL');
+  const [acwrFiltro, setAcwrFiltro] = useState<'ALL' | 'rischio'>('ALL');
+  const [presenzaFiltro, setPresenzaFiltro] = useState<'ALL' | 'presenti' | 'assenti'>('ALL');
+  const [raggruppamento, setRaggruppamento] = useState<'nessuno' | 'fascia'>('nessuno');
+  const [mostraTempi, setMostraTempi] = useState(false);
   // Preferenza UI di sola presentazione: modalita' compatta della lista.
   const [compatto, setCompatto] = useState(() => {
-    try { return localStorage.getItem('finp_squadra_compact') === '1'; } catch { return false; }
+    try { return localStorage.getItem('finp_squadra_compact') !== '0'; } catch { return true; }
   });
   const toggleCompatto = () => {
     setCompatto(v => {
@@ -69,21 +80,6 @@ const AtletiScreenContent: React.FC = () => {
   const oggi = todayISO();
   const atletaSel = atleti.find(a => a.id === selezionatoId);
 
-  const atletiFiltrati = atleti.filter(a => {
-    const q = searchQuery.toLowerCase().trim();
-    const matchName = !q || a.nome.toLowerCase().includes(q) || a.cognome.toLowerCase().includes(q);
-    if (!matchName) return false;
-
-    if (categoriaFiltro === 'ALL') return true;
-    const s = a.classeS;
-    if (s == null) return false;
-    if (categoriaFiltro === 'S1-S6') return s >= 1 && s <= 6;
-    if (categoriaFiltro === 'S7-S10') return s >= 7 && s <= 10;
-    if (categoriaFiltro === 'S11-S13') return s >= 11 && s <= 13;
-    if (categoriaFiltro === 'S14') return s === 14;
-    return true;
-  });
-
   const classiBadges = (a: Atleta) => {
     const badges: { label: string; variant: 'blue' | 'secondary' | 'tertiary' }[] = [];
     if (a.classeS != null) badges.push({ label: `S${a.classeS}`, variant: 'blue' });
@@ -92,17 +88,13 @@ const AtletiScreenContent: React.FC = () => {
     return badges;
   };
 
-  const contaCategoria = (cat: typeof categoriaFiltro): number => {
-    if (cat === 'ALL') return atleti.length;
-    return atleti.filter(a => {
-      const s = a.classeS;
-      if (s == null) return false;
-      if (cat === 'S1-S6') return s >= 1 && s <= 6;
-      if (cat === 'S7-S10') return s >= 7 && s <= 10;
-      if (cat === 'S11-S13') return s >= 11 && s <= 13;
-      if (cat === 'S14') return s === 14;
-      return true;
-    }).length;
+  // Versione testuale compatta delle classi per la riga lista (un solo gruppo).
+  const classiTesto = (a: Atleta): string => {
+    const parti: string[] = [];
+    if (a.classeS != null) parti.push(`S${a.classeS}`);
+    if (a.classeSB != null) parti.push(`SB${a.classeSB}`);
+    if (a.classeSM != null) parti.push(`SM${a.classeSM}`);
+    return parti.join(' · ');
   };
 
   // Indici una tantum (300+ atleti / decine di migliaia di tempi): niente
@@ -127,12 +119,6 @@ const AtletiScreenContent: React.FC = () => {
     [meso, microCorrente]
   );
 
-  const classiValide = atleti.map(a => a.classeS).filter((s): s is number => s != null);
-  const classiRange = classiValide.length > 0
-    ? `S${Math.min(...classiValide)}–S${Math.max(...classiValide)}`
-    : '—';
-  const atletiConTempi = tempiPerAtleta.size;
-
   // Presenza registrata oggi (una riga di log per atleta/giorno).
   const presenzaOggi = useMemo(() => {
     const map = new Map<number, boolean>();
@@ -155,6 +141,62 @@ const AtletiScreenContent: React.FC = () => {
     return map;
   }, [atleti, log, micro, assenze]);
 
+  const atletiFiltrati = atleti.filter(a => {
+    const q = searchQuery.toLowerCase().trim();
+    const matchName = !q || a.nome.toLowerCase().includes(q) || a.cognome.toLowerCase().includes(q);
+    if (!matchName) return false;
+
+    if (famiglie.size > 0) {
+      const ok =
+        (famiglie.has('S') && a.classeS != null) ||
+        (famiglie.has('SB') && a.classeSB != null) ||
+        (famiglie.has('SM') && a.classeSM != null);
+      if (!ok) return false;
+    }
+    if (statoFiltro !== 'ALL' && a.stato !== statoFiltro) return false;
+    if (acwrFiltro === 'rischio') {
+      const livello = acwrPerAtleta.get(a.id);
+      if (livello !== 'attenzione' && livello !== 'elevato') return false;
+    }
+    if (presenzaFiltro !== 'ALL') {
+      const p = presenzaOggi.get(a.id);
+      if (p == null) return false;
+      if (presenzaFiltro === 'presenti' && !p) return false;
+      if (presenzaFiltro === 'assenti' && p) return false;
+    }
+
+    if (categoriaFiltro === 'ALL') return true;
+    const s = a.classeS;
+    if (s == null) return false;
+    if (categoriaFiltro === 'S1-S6') return s >= 1 && s <= 6;
+    if (categoriaFiltro === 'S7-S10') return s >= 7 && s <= 10;
+    if (categoriaFiltro === 'S11-S13') return s >= 11 && s <= 13;
+    if (categoriaFiltro === 'S14') return s === 14;
+    return true;
+  });
+
+  const nFiltriAttivi =
+    (famiglie.size > 0 ? 1 : 0) +
+    (categoriaFiltro !== 'ALL' ? 1 : 0) +
+    (statoFiltro !== 'ALL' ? 1 : 0) +
+    (acwrFiltro !== 'ALL' ? 1 : 0) +
+    (presenzaFiltro !== 'ALL' ? 1 : 0);
+
+  const fasciaDi = (a: Atleta): string => {
+    const s = a.classeS;
+    if (s == null) return 'Senza classe';
+    if (s <= 6) return 'S1–S6';
+    if (s <= 10) return 'S7–S10';
+    if (s <= 13) return 'S11–S13';
+    return 'S14';
+  };
+  const gruppi: { label: string; atleti: Atleta[] }[] =
+    raggruppamento === 'fascia'
+      ? (['S1–S6', 'S7–S10', 'S11–S13', 'S14', 'Senza classe'] as const)
+          .map(label => ({ label, atleti: atletiFiltrati.filter(a => fasciaDi(a) === label) }))
+          .filter(g => g.atleti.length > 0)
+      : [{ label: '', atleti: atletiFiltrati }];
+
   const FILTRI_CLASSI: { id: typeof categoriaFiltro; label: string }[] = [
     { id: 'ALL', label: 'TUTTI' },
     { id: 'S1-S6', label: 'S1–S6' },
@@ -172,134 +214,199 @@ const AtletiScreenContent: React.FC = () => {
   });
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col gap-3 overflow-hidden">
-      {/* Federal sync pill — stile Stitch Squadra */}
-      <section className="shrink-0 w-full">
-        <div className="flex items-center justify-between gap-2 bg-surface-container-low px-space-md py-space-sm rounded-xl">
-          <div className="flex items-center gap-space-sm min-w-0">
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary" />
-            </span>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-tertiary font-label-caps uppercase tracking-wider font-bold">WPS & FINP Datahub</span>
-                <span className="text-on-surface-variant font-label-caps">· Sincronizzato</span>
-              </div>
-              <p className="text-on-surface-variant font-body-sm text-xs truncate">Database FINP / World Para Swimming attivo</p>
-            </div>
+    <div className="flex flex-1 min-h-0 flex-col gap-2 overflow-hidden">
+      {/* Barra unica: ricerca + Filtri + menu */}
+      {atleti.length > 0 && (
+        <div className="shrink-0 flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <Input
+              icon={<Search size={18} className="text-outline" />}
+              type="text"
+              placeholder="Cerca atleta…"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              aria-label="Cerca atleta"
+            />
           </div>
           <button
             type="button"
-            aria-label="Ricarica telemetrie squadra"
-            onClick={() => window.location.reload()}
-            className="shrink-0 w-12 h-12 rounded-xl bg-surface-container-high text-primary flex items-center justify-center active:scale-90 transition-transform"
+            onClick={() => { setFiltriOpen(v => !v); setMenuOpen(false); }}
+            aria-expanded={filtriOpen}
+            className={`shrink-0 inline-flex items-center gap-1.5 min-h-[48px] px-3.5 rounded-full font-label-caps text-label-caps font-bold transition-colors ${
+              filtriOpen || nFiltriAttivi > 0
+                ? 'bg-primary text-on-primary'
+                : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
+            }`}
           >
-            <RefreshCw size={18} />
+            <SlidersHorizontal size={15} />
+            Filtri{nFiltriAttivi > 0 ? ` (${nFiltriAttivi})` : ''}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMenuOpen(v => !v); setFiltriOpen(false); }}
+            aria-expanded={menuOpen}
+            aria-label="Opzioni squadra"
+            className={`shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-full font-bold transition-colors ${
+              menuOpen ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
+            }`}
+          >
+            ⋯
           </button>
         </div>
-      </section>
+      )}
 
-      {/* Team Metrics Micro-Card + Stat Tiles (Stitch: gestione_atleti) */}
-      <section className="shrink-0 bg-surface-container-lowest rounded-xl p-3 shadow-sm">
-        {/* Riga 1: titolo intero + azione */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
-              <Users size={18} />
-            </div>
-            <h2 className="font-headline-sm text-headline-sm text-on-surface leading-tight whitespace-nowrap">Squadra</h2>
-          </div>
-          <Button onClick={() => setNuovoOpen(true)} icon={<UserPlus size={16} />} className="shrink-0">
-            <span className="hidden xs:inline">Nuovo Atleta</span>
-            <span className="xs:hidden">Nuovo</span>
-          </Button>
-        </div>
-        {/* Riga 2: sottotitolo + stato */}
-        <div className="flex items-center justify-between gap-2 mt-1.5 min-w-0">
-          <p className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider min-w-0">
-            {atleti.length} {atleti.length === 1 ? 'atleta' : 'atleti'} · World Para Swimming
-          </p>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-caps text-label-caps font-bold shrink-0 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-            ROSA ATTIVA
-          </span>
-        </div>
+      {/* Sottotitolo: conteggio + filtri attivi */}
+      <div className="shrink-0 flex items-center justify-between gap-2 px-0.5">
+        <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider truncate">
+          {atletiFiltrati.length} {atletiFiltrati.length === 1 ? 'atleta' : 'atleti'}
+          {atletiFiltrati.length !== atleti.length ? ` di ${atleti.length}` : ''}
+        </span>
+        {nFiltriAttivi > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setFamiglie(new Set()); setCategoriaFiltro('ALL'); setStatoFiltro('ALL');
+              setAcwrFiltro('ALL'); setPresenzaFiltro('ALL');
+            }}
+            className="font-label-caps text-label-caps text-primary font-bold shrink-0"
+          >
+            Azzera filtri
+          </button>
+        )}
+      </div>
 
-        {/* Top Stats Bar: Squad Summary */}
-        <div className="grid grid-cols-3 gap-2 mt-2.5">
-          <div className="bg-surface-container-low rounded-xl p-2.5 flex flex-col justify-between shadow-sm">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Atleti FINP</span>
-            <div className="flex items-baseline gap-1 mt-1 whitespace-nowrap">
-              <span className="font-headline-lg text-headline-lg text-primary leading-none">{atleti.length}</span>
-              <span className="font-label-caps text-label-caps text-secondary">Attivi</span>
+      {/* Popup Filtri */}
+      {filtriOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Filtri squadra">
+          <button type="button" aria-label="Chiudi filtri" tabIndex={-1} onClick={() => setFiltriOpen(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant space-y-4 text-on-surface animate-slide-up max-h-[85dvh] overflow-y-auto pb-[max(1.25rem,var(--safe-bottom,0px))]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-sm text-headline-sm font-bold">Filtri</h3>
+              <button type="button" onClick={() => setFiltriOpen(false)} aria-label="Chiudi" className="w-12 h-12 rounded-full flex items-center justify-center hover:bg-surface-container">
+                <X size={18} />
+              </button>
             </div>
-          </div>
-          <div className="bg-surface-container-low rounded-xl p-2.5 flex flex-col justify-between shadow-sm">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Classi WPS</span>
-            <div className="flex items-baseline gap-1 mt-1 whitespace-nowrap">
-              <span className="font-headline-lg text-headline-lg text-on-surface leading-none">{classiRange}</span>
-            </div>
-          </div>
-          <div className="bg-surface-container-low rounded-xl p-2.5 flex flex-col justify-between shadow-sm">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Con Tempi</span>
-            <div className="flex items-baseline gap-1 mt-1 whitespace-nowrap">
-              <span className="font-headline-lg text-headline-lg text-secondary leading-none">{atletiConTempi}</span>
-              <span className="font-label-caps text-label-caps text-on-surface-variant">/ {atleti.length}</span>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Search & Classification Filter Hub */}
-      {atleti.length > 0 && (
-        <div className="shrink-0 flex flex-col gap-2">
-          <Input
-            icon={<Search size={18} className="text-outline" />}
-            type="text"
-            placeholder="Cerca atleta per nome o classe..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            aria-label="Cerca atleta"
-          />
+            <div>
+              <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Famiglia</span>
+              <div className="flex gap-2">
+                {(['S', 'SB', 'SM'] as const).map(f => {
+                  const attivo = famiglie.has(f);
+                  return (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFamiglie(prev => {
+                        const next = new Set(prev);
+                        if (next.has(f)) next.delete(f); else next.add(f);
+                        return next;
+                      })}
+                      className={`flex-1 min-h-[44px] rounded-xl font-label-caps text-label-caps font-bold border transition-colors ${
+                        attivo ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface border-outline-variant'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          {/* Toggle vista compatta — preferenza UI persistita in localStorage */}
-          <div className="flex items-center justify-end">
-            <button
-              type="button"
-              onClick={toggleCompatto}
-              aria-pressed={compatto}
-              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full font-label-caps text-label-caps font-bold transition-colors ${
-                compatto
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
-              }`}
-            >
-              <Rows3 size={14} />
-              {compatto ? 'Compatta' : 'Estesa'}
+            <div>
+              <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Fascia di classe</span>
+              <div className="flex flex-wrap gap-1.5">
+                {FILTRI_CLASSI.map(f => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setCategoriaFiltro(f.id)}
+                    className={`min-h-[44px] px-3.5 rounded-full font-label-caps text-label-caps font-bold border transition-colors ${
+                      categoriaFiltro === f.id ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface border-outline-variant'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {([
+              { key: 'stato', label: 'Stato idoneità', val: statoFiltro, set: setStatoFiltro, opts: [['ALL', 'Tutti'], ['UFFICIALE', 'Ufficiale'], ['IN_ATTESA', 'In attesa']] as const },
+              { key: 'acwr', label: 'Carico (ACWR)', val: acwrFiltro, set: setAcwrFiltro, opts: [['ALL', 'Tutti'], ['rischio', 'A rischio']] as const },
+              { key: 'presenza', label: 'Presenza oggi', val: presenzaFiltro, set: setPresenzaFiltro, opts: [['ALL', 'Tutti'], ['presenti', 'Presenti'], ['assenti', 'Assenti']] as const },
+            ] as const).map(grp => (
+              <div key={grp.key}>
+                <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">{grp.label}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {grp.opts.map(([v, lbl]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => grp.set(v as never)}
+                      className={`min-h-[44px] px-3.5 rounded-full font-label-caps text-label-caps font-bold border transition-colors ${
+                        grp.val === v ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface border-outline-variant'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            <button type="button" onClick={() => setFiltriOpen(false)} className="w-full ds-btn-primary py-3 rounded-xl justify-center">
+              Applica
             </button>
           </div>
+        </div>
+      )}
 
-          {/* Functional Class Horizontal Filter Pill Carousel */}
-          <div className="ds-hscroll relative -mx-0.5 px-0.5" style={{ maskImage: 'linear-gradient(to right, black 88%, transparent)' }}>
-            <div className="flex items-center gap-1.5 w-max pb-0.5">
-            {FILTRI_CLASSI.map(f => {
-              const attivo = categoriaFiltro === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setCategoriaFiltro(f.id)}
-                  className={`whitespace-nowrap inline-flex items-center min-h-[48px] px-4 rounded-full font-label-caps text-label-caps font-bold transition-all shrink-0 ${
-                    attivo
-                      ? 'bg-primary text-on-primary shadow-sm'
-                      : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
-                  }`}
-                >
-                  {f.label} ({contaCategoria(f.id)})
-                </button>
-              );
-            })}
+      {/* Popup menu ⋯ */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Opzioni squadra">
+          <button type="button" aria-label="Chiudi menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-3 max-w-xs w-full shadow-float border border-outline-variant space-y-1 animate-slide-up pb-[max(0.75rem,var(--safe-bottom,0px))]">
+            <button
+              type="button"
+              onClick={() => { setMenuOpen(false); setNuovoOpen(true); }}
+              className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl hover:bg-surface-container text-left"
+            >
+              <UserPlus size={18} className="text-primary" />
+              <span className="font-label-md text-label-md font-semibold">Nuovo atleta</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { toggleCompatto(); }}
+              className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl hover:bg-surface-container text-left"
+            >
+              <Rows3 size={18} className="text-primary" />
+              <span className="font-label-md text-label-md font-semibold flex-1">Vista {compatto ? 'estesa' : 'compatta'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMostraTempi(v => !v)}
+              className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl hover:bg-surface-container text-left"
+            >
+              <Timer size={18} className="text-primary" />
+              <span className="font-label-md text-label-md font-semibold flex-1">Miglior tempo in lista</span>
+              <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">{mostraTempi ? 'attivo' : ''}</span>
+            </button>
+            <div className="px-3 pt-2 pb-1">
+              <span className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant mb-1.5">Raggruppamento</span>
+              <div className="flex gap-1.5">
+                {([['nessuno', 'Nessuno'], ['fascia', 'Per fascia']] as const).map(([v, lbl]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setRaggruppamento(v)}
+                    className={`flex-1 min-h-[44px] rounded-xl font-label-caps text-label-caps font-bold border transition-colors ${
+                      raggruppamento === v ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface border-outline-variant'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -340,9 +447,15 @@ const AtletiScreenContent: React.FC = () => {
 
       {/* Athletes roster — righe compatte: la squadra intera resta in vista senza scroll */}
       <div className="flex flex-col gap-1.5">
-        {atletiFiltrati.map(a => {
+        {gruppi.map(g => (
+          <div key={g.label} className="contents">
+            {g.label && (
+              <div className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant px-1 pt-2 first:pt-0">
+                {g.label} · {g.atleti.length}
+              </div>
+            )}
+            {g.atleti.map(a => {
           const mieiTempi = tempiPerAtleta.get(a.id) ?? TEMPI_VUOTI;
-          const eta = a.dataNascita ? yearsBetween(a.dataNascita, oggi) : null;
 
           const formCheck = CalcoloRitmiRipartenze.valutaNecessitaFormCheck(a, mieiTempi, mesoCorrente);
           const haTempi = mieiTempi.length > 0;
@@ -365,13 +478,15 @@ const AtletiScreenContent: React.FC = () => {
                 <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-headline-sm text-[12px] font-bold shrink-0">
                   {a.nome?.[0] || 'A'}{a.cognome?.[0] || 'T'}
                 </div>
-                <div className="min-w-0 flex-1 flex items-center gap-1.5">
-                  <span className="font-headline-sm text-sm font-bold text-on-surface truncate" title={`${a.cognome} ${a.nome}`}>
-                    {a.cognome}
+                <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="font-headline-sm text-sm font-bold text-on-surface break-words min-w-0" title={`${a.cognome} ${a.nome}`}>
+                    {a.cognome} {a.nome}
                   </span>
-                  {classiBadges(a).slice(0, 2).map(b => (
-                    <Badge key={b.label} variant={b.variant} size="sm">{b.label}</Badge>
-                  ))}
+                  {classiTesto(a) && (
+                    <span className="font-label-caps text-[11px] font-bold text-on-surface-variant bg-surface-container-high rounded-md px-1.5 py-0.5 whitespace-nowrap">
+                      {classiTesto(a)}
+                    </span>
+                  )}
                   {presenza != null && (
                     presenza
                       ? <CircleCheck size={15} className="text-success shrink-0" aria-label="Presente oggi" />
@@ -381,9 +496,11 @@ const AtletiScreenContent: React.FC = () => {
                     <span className={`w-2 h-2 rounded-full shrink-0 ${acwrInfo.dot}`} title={acwrInfo.label} aria-label={acwrInfo.label} />
                   )}
                 </div>
-                <span className={`font-headline-sm text-sm font-bold tabular-nums shrink-0 ${haTempi ? 'text-primary' : 'text-on-surface-variant'}`}>
-                  {migliorTempo}
-                </span>
+                {mostraTempi && (
+                  <span className={`font-headline-sm text-sm font-bold tabular-nums shrink-0 ${haTempi ? 'text-primary' : 'text-on-surface-variant'}`}>
+                    {migliorTempo}
+                  </span>
+                )}
                 <ChevronRight size={16} className="text-on-surface-variant shrink-0" />
               </Card>
             );
@@ -422,15 +539,12 @@ const AtletiScreenContent: React.FC = () => {
                   )}
                 </div>
                 <p className="font-label-caps text-[12px] text-on-surface-variant mt-0.5">
-                  {eta != null ? `${eta} anni · ` : ''}{a.stato === 'UFFICIALE' ? 'Squadra Nazionale' : 'In attesa di revisione'}
+                  {a.stato !== 'UFFICIALE' ? 'In attesa di revisione' : ''}
                 </p>
                 <div className="flex flex-wrap items-center gap-1 mt-1.5">
                   {classiBadges(a).map(b => (
                     <Badge key={b.label} variant={b.variant} size="sm">{b.label}</Badge>
                   ))}
-                  <Badge variant={a.stato === 'UFFICIALE' ? 'green' : 'neutral'} size="sm">
-                    {a.stato === 'UFFICIALE' ? 'Idoneo' : 'In revisione'}
-                  </Badge>
                   {presenza != null && (
                     presenza
                       ? <CircleCheck size={15} className="text-success shrink-0" aria-label="Presente oggi" />
@@ -455,7 +569,9 @@ const AtletiScreenContent: React.FC = () => {
               </div>
             </Card>
           );
-        })}
+            })}
+          </div>
+        ))}
       </div>
       </div>
 
