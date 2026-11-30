@@ -18,6 +18,7 @@ import { AssegnazioneVasca, normalizzaAssegnazione } from '../domain/assegnazion
 import { Festivita } from '../domain/festivita';
 import { IA_CONFIG_DEFAULT, IAConfig } from '../domain/iaEsterna';
 import { BACKUP_VERSIONE, validaBackup } from './backupValidate';
+import { COGNOMI, NOMI_F, NOMI_M, normalizzaNomePersona } from './nomi';
 import { salvaSnapshotDati } from './snapshotAutomatico';
 import { flushKvStore, kvDel, kvGet, kvSet } from './kvStore';
 
@@ -42,7 +43,9 @@ const STORAGE_KEYS = {
   CUSTOM_WORKOUTS: 'finpcoach_custom_workouts',
   IA_CONFIG: 'finp_ia_config',
   VASCA_ASSEGNAZIONE: 'finp_vasca_assegnazione_v1',
-  ULTIMO_BACKUP: 'finp_ultimo_backup'
+  ULTIMO_BACKUP: 'finp_ultimo_backup',
+  /** Metadati del backup importato (es. meta.simulato per i dati dimostrativi). */
+  BACKUP_META: 'finp_backup_meta'
 };
 
 export const STORAGE_ERROR_EVENT = 'finp:storage-error';
@@ -119,6 +122,7 @@ export class FINPStorage {
   static applyDemoSeed(): void {
     salvaSnapshotDati();
     this.setMode('demo');
+    save(STORAGE_KEYS.BACKUP_META, { simulato: true });
     const atleti = this.createSeedAtleti();
     save(STORAGE_KEYS.ATLETI, atleti);
     save(STORAGE_KEYS.CONDIZIONI, this.createSeedCondizioni());
@@ -140,6 +144,7 @@ export class FINPStorage {
   static startLiveSquad(): void {
     salvaSnapshotDati();
     this.setMode('live');
+    save(STORAGE_KEYS.BACKUP_META, null);
     save(STORAGE_KEYS.ATLETI, []);
     save(STORAGE_KEYS.CONDIZIONI, []);
     save(STORAGE_KEYS.ASSENZE, []);
@@ -388,9 +393,27 @@ export class FINPStorage {
       impostazioni: this.getImpostazioni(),
       customWorkouts: this.getCustomWorkouts(),
       assegnazioneVasca: this.getAssegnazioneVasca(),
-      mode: this.getMode()
+      mode: this.getMode(),
+      meta: this.getBackupMeta()
     };
     return JSON.stringify(data, null, 2);
+  }
+
+  /** Metadati del backup corrente (null se i dati non vengono da un file). */
+  static getBackupMeta(): Record<string, unknown> | null {
+    const raw = kvGet(STORAGE_KEYS.BACKUP_META);
+    if (raw == null) return null;
+    try {
+      const v = JSON.parse(raw);
+      return v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Vero se i dati caricati provengono da un backup dimostrativo. */
+  static isDatiDimostrativi(): boolean {
+    return this.getBackupMeta()?.simulato === true;
   }
 
   /**
@@ -415,7 +438,7 @@ export class FINPStorage {
       STORAGE_KEYS.CHIUSURE, STORAGE_KEYS.GARE, STORAGE_KEYS.ISCRIZIONI_GARE,
       STORAGE_KEYS.MACROCICLI, STORAGE_KEYS.MESOCICLI, STORAGE_KEYS.MICROCICLI,
       STORAGE_KEYS.IMPOSTAZIONI, STORAGE_KEYS.CUSTOM_WORKOUTS,
-      STORAGE_KEYS.VASCA_ASSEGNAZIONE, MODE_KEY,
+      STORAGE_KEYS.VASCA_ASSEGNAZIONE, STORAGE_KEYS.BACKUP_META, MODE_KEY,
     ];
     const snapshot = new Map<string, string | null>();
     for (const k of chiavi) {
@@ -464,6 +487,9 @@ export class FINPStorage {
       save(STORAGE_KEYS.VASCA_ASSEGNAZIONE, normalizzaAssegnazione(d.assegnazioneVasca));
     }
     // iaConfig NON viene mai importato: contiene segreti locali.
+    if (d.meta !== undefined) {
+      save(STORAGE_KEYS.BACKUP_META, d.meta != null && typeof d.meta === 'object' ? d.meta : null);
+    }
     if (d.mode === 'demo' || d.mode === 'live') this.setMode(d.mode);
   }
 
@@ -480,7 +506,7 @@ export class FINPStorage {
       { id: 2, nome: 'Sofia', cognome: 'Bianchi', dataNascita: '2001-08-20', classeS: 4, classeSB: 3, classeSM: 4, stato: 'UFFICIALE', fattoreVolume: 0.85, note: 'Paraplegia T6 da lesione midollare dorsale.', volumeAuto: true },
       { id: 3, nome: 'Matteo', cognome: 'Galli', dataNascita: '2010-03-15', classeS: 7, classeSB: 6, classeSM: 7, stato: 'IN_ATTESA', fattoreVolume: 0.8, note: 'Emiparesi spastica lato destro.', volumeAuto: true },
       { id: 4, nome: 'Elena', cognome: 'Moretti', dataNascita: '1998-11-04', classeS: 11, classeSB: 11, classeSM: 11, stato: 'UFFICIALE', fattoreVolume: 0.9, note: 'Ipovisione profonda / cecità legale.', volumeAuto: true },
-      { id: 5, nome: 'Alessandro', cognome: 'Conti', dataNascita: '2006-02-18', classeS: 6, classeSB: 5, classeSM: 6, stato: 'UFFICIALE', fattoreVolume: 0.9, note: 'Acondroplasia, displasia scheletrica.', volumeAuto: true },
+      { id: 5, nome: 'Alessandro', cognome: 'Moretti', dataNascita: '2006-02-18', classeS: 6, classeSB: 5, classeSM: 6, stato: 'UFFICIALE', fattoreVolume: 0.9, note: 'Acondroplasia, displasia scheletrica.', volumeAuto: true },
       { id: 6, nome: 'Giulia', cognome: 'Romano', dataNascita: '2003-07-22', classeS: 8, classeSB: 7, classeSM: 8, stato: 'UFFICIALE', fattoreVolume: 0.95, note: 'Danno plesso brachiale arto superiore destro.', volumeAuto: true },
       { id: 7, nome: 'Davide', cognome: 'Ferrari', dataNascita: '1995-09-30', classeS: 10, classeSB: 9, classeSM: 10, stato: 'UFFICIALE', fattoreVolume: 1.0, note: 'Amputazione transradiale braccio destro.', volumeAuto: true },
       { id: 8, nome: 'Chiara', cognome: 'Ricci', dataNascita: '2008-12-05', classeS: 13, classeSB: 13, classeSM: 13, stato: 'IN_ATTESA', fattoreVolume: 0.85, note: 'Sindrome di Stargardt (minorazione visiva).', volumeAuto: true },
@@ -501,15 +527,39 @@ export class FINPStorage {
     const nomiExtra = ['Pietro', 'Beatrice', 'Giovanni', 'Emma', 'Riccardo', 'Caterina', 'Filippo', 'Aurora', 'Gabriele', 'Greta', 'Leonardo', 'Giorgia', 'Matteo', 'Alice', 'Tommaso', 'Martina', 'Edoardo', 'Gaia', 'Samuele', 'Rebecca', 'Mattia', 'Nicole', 'Christian', 'Aurora', 'Diego', 'Ludovica', 'Niccolò', 'Ginevra', 'Enea', 'Asia', 'Mirko', 'Noemi', 'Daniele', 'Vittoria', 'Manuel', 'Beatrice', 'Kevin', 'Camilla', 'Ivan', 'Serena', 'Alex', 'Diana', 'Eugenio', 'Irene'];
     const cognomiExtra = ['Amato', 'Bruno', 'Caruso', 'Damiani', 'Esposito', 'Fabbri', 'Gallo', 'Giuliani', 'Leone', 'Lombardi', 'Mancini', 'Marchetti', 'Martini', 'Messina', 'Monti', 'Moretti', 'Neri', 'Pagano', 'Palumbo', 'Parisi', 'Pellegrini', 'Rizzo', 'Riva', 'Ruggiero', 'Sanna', 'Santoro', 'Sartori', 'Serra', 'Silvestri', 'Sorrentino', 'Testa', 'Tomei', 'Valentini', 'Valente', 'Vasta', 'Venturi', 'Villa', 'Vitale', 'Zanetti', 'Zanni', 'Zanon', 'Zoli', 'Zucchi', 'Zunino'];
 
+    // PRNG deterministico per i nomi degli atleti 21-48: combinazioni
+    // nome+cognome realistiche e univoche (verificate contro i record
+    // in src/data/nomi.test.ts).
+    let seed = 987654321;
+    const rnd = () => {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rnd() * arr.length)];
+    const usati = new Set(base.map(a => normalizzaNomePersona(`${a.cognome} ${a.nome}`)));
+
     for (let i = 21; i <= 48; i++) {
-      const nome = nomiExtra[(i - 21) % nomiExtra.length];
-      const cognome = cognomiExtra[(i - 21) % cognomiExtra.length];
       const classe = ((i % 10) + 1);
+      let nome = '';
+      let cognome = '';
+      let chiave = '';
+      for (let tent = 0; tent < 100; tent++) {
+        const femmina = rnd() < 0.5;
+        nome = pick(femmina ? NOMI_F : NOMI_M);
+        cognome = pick(COGNOMI);
+        chiave = normalizzaNomePersona(`${cognome} ${nome}`);
+        if (!usati.has(chiave)) break;
+      }
+      if (usati.has(chiave)) { cognome = `${cognome} ${String.fromCharCode(65 + (i % 26))}`; chiave = normalizzaNomePersona(`${cognome} ${nome}`); }
+      usati.add(chiave);
+      const annoNascita = 1988 + Math.floor(rnd() * 30);
       base.push({
         id: i,
-        nome: `${nome} ${i}`,
-        cognome: `${cognome}`,
-        dataNascita: `200${i % 10}-0${(i % 9) + 1}-15`,
+        nome,
+        cognome,
+        dataNascita: `${annoNascita}-${String(1 + Math.floor(rnd() * 12)).padStart(2, '0')}-${String(1 + Math.floor(rnd() * 28)).padStart(2, '0')}`,
         classeS: classe,
         classeSB: Math.max(1, classe - 1),
         classeSM: classe,
@@ -596,7 +646,7 @@ export class FINPStorage {
   private static createSeedStagione(): Stagione {
     return {
       id: 1,
-      nome: '2026/27',
+      nome: 'Stagione 2026/27',
       inizio: '2026-09-14',
       fine: '2027-06-13',
       vascaMetri: 25
@@ -608,28 +658,28 @@ export class FINPStorage {
       {
         id: 1,
         stagioneId: 1,
-        nome: 'Campionati Italiani Assoluti Invernali FINP',
+        nome: 'Meeting Regionale Invernale',
         dal: '2026-11-28',
         al: '2026-11-29',
-        luogo: 'Portici (NA)',
+        luogo: 'Bologna',
         prioritaria: true
       },
       {
         id: 2,
         stagioneId: 1,
-        nome: 'Meeting Interregionale FINP',
+        nome: 'Trofeo Città di Roma - Fase regionale',
         dal: '2027-02-14',
         al: '2027-02-14',
-        luogo: 'Bologna',
+        luogo: 'Roma',
         prioritaria: false
       },
       {
         id: 3,
         stagioneId: 1,
-        nome: 'Campionati Italiani Assoluti Estivi FINP',
+        nome: 'Coppa Italia Paralimpica - Eliminatorie',
         dal: '2027-05-15',
         al: '2027-05-16',
-        luogo: 'Brescia',
+        luogo: 'Milano',
         prioritaria: true
       }
     ];

@@ -44,8 +44,8 @@ describe('UI primitives', () => {
   it('Input accetta input e prop aria', () => {
     const { container } = render(<Input aria-label="Nome" placeholder="Nome" />);
     const input = container.querySelector('input')!;
-    fireEvent.change(input, { target: { value: 'SIM-001' } });
-    expect(input.value).toBe('SIM-001');
+    fireEvent.change(input, { target: { value: 'AT-001' } });
+    expect(input.value).toBe('AT-001');
     expect(input.getAttribute('aria-label')).toBe('Nome');
   });
 
@@ -74,10 +74,10 @@ describe('UI primitives', () => {
     const { container } = render(
       <Table
         columns={[{ key: 'nome', header: 'Nome' }, { key: 'classe', header: 'Classe' }]}
-        rows={[{ nome: 'SIM-001', classe: 'S5' }]}
+        rows={[{ nome: 'AT-001', classe: 'S5' }]}
       />
     );
-    expect(container.textContent).toContain('SIM-001');
+    expect(container.textContent).toContain('AT-001');
     expect(container.textContent).toContain('S5');
   });
 

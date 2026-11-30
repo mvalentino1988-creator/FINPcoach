@@ -131,7 +131,7 @@ describe('C1 — budget di prestazione con 100 atleti', () => {
   it('filtri squadra su 100 atleti < 30 ms', () => {
     const elapsed = ms(() => {
       for (let i = 0; i < 10; i++) {
-        const q = 'SIM-';
+        const q = d.atleti[0]?.cognome?.slice(0,4) ?? 'Ros';
         d.atleti.filter(a => `${a.cognome} ${a.nome}`.toLowerCase().includes(q.toLowerCase()));
       }
     });

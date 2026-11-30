@@ -43,7 +43,7 @@ describe('schermate principali con 100 atleti', () => {
 
   it('AtletiScreen mostra la rosa e la ricerca filtra', () => {
     renderConDati(<AtletiScreen />);
-    expect(document.body.textContent).toContain('SIM-');
+    expect(document.body.textContent).toContain(String((backup.atleti as { cognome: string }[])[0].cognome));
     const cognome = String((backup.atleti as { cognome: string }[])[0].cognome);
     const search = document.querySelector('input[placeholder*="erca"]') as HTMLInputElement | null;
     expect(search).toBeTruthy();

@@ -185,7 +185,7 @@ export function validaBackup(jsonString: string): BackupValidato {
       if (!(raw.stagione.vascaMetri === 25 || raw.stagione.vascaMetri === 50)) errors.push('stagione.vascaMetri deve essere 25 o 50');
     }
   }
-  for (const nome of ['chiusure', 'gare', 'macrocicli', 'mesocicli', 'microcicli', 'customWorkouts'] as const) {
+  for (const nome of ['chiusure', 'gare', 'macrocicli', 'mesocicli', 'microcicli'] as const) {
     const v = raw[nome];
     if (v === undefined || v === null) continue;
     if (!Array.isArray(v)) { errors.push(`${nome}: atteso un array`); continue; }
@@ -193,6 +193,19 @@ export function validaBackup(jsonString: string): BackupValidato {
       if (!isObj(item)) errors.push(`${nome}[${i}]: atteso un oggetto`);
       else if (!isNum(item.id)) errors.push(`${nome}[${i}]: id non valido`);
     });
+  }
+  // customWorkouts usa id stringa (Date.now().toString()): accetta stringa o numero.
+  {
+    const v = raw.customWorkouts;
+    if (v !== undefined && v !== null) {
+      if (!Array.isArray(v)) errors.push('customWorkouts: atteso un array');
+      else {
+        v.forEach((item, i) => {
+          if (!isObj(item)) errors.push(`customWorkouts[${i}]: atteso un oggetto`);
+          else if (!(isNum(item.id) || isStr(item.id))) errors.push(`customWorkouts[${i}]: id non valido`);
+        });
+      }
+    }
   }
   // Iscrizioni alle gare: chiave dedicata, inclusa in backup/validazione.
   const gareIds = new Set<number>();

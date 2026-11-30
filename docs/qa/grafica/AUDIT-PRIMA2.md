@@ -1,0 +1,643 @@
+# AUDIT GEOMETRICO — 2026-11-30T08:33:15.332Z
+
+Difetti totali: 4624 — bloccanti: 4
+
+## Conteggi per schermata/tipo
+
+- altro|contrasto: 253
+- altro|sovrapposizione: 112
+- altro|target-piccolo: 55
+- dati|fuori-schermo: 4
+- dati|sovrapposizione: 13
+- dati|target-piccolo: 8
+- fonti|contrasto: 4
+- fonti|ellissi: 13
+- fonti|sovrapposizione: 19
+- fonti|target-piccolo: 17
+- oggi|contrasto: 13
+- oggi|ellissi: 15
+- oggi|sovrapposizione: 16
+- oggi|target-piccolo: 1
+- piano-parametri|contrasto: 81
+- piano-parametri|ellissi: 215
+- piano-parametri|sovrapposizione: 446
+- piano-parametri|target-piccolo: 126
+- piano-parametri|testo-spezzato: 18
+- piano-programmazione|contrasto: 253
+- piano-programmazione|sovrapposizione: 112
+- piano-programmazione|target-piccolo: 55
+- regia|sovrapposizione: 166
+- regia|target-piccolo: 28
+- scheda-atleta|contrasto: 1228
+- scheda-atleta|ellissi: 14
+- scheda-atleta|sotto-ritaglio: 7
+- scheda-atleta|sovrapposizione: 101
+- scheda-atleta|testo-spezzato: 1
+- squadra|contrasto: 1200
+- squadra|ellissi: 1
+- squadra|sovrapposizione: 18
+- vasca-cronometro|fuori-schermo: 7
+- vasca-cronometro|sovrapposizione: 4
+
+## Dettaglio difetti
+
+- [oggi/dark-1.0-port] **ellissi** span — "Seduta di allenamento" sw=186 cw=184
+- [oggi/dark-1.0-port] **contrasto** span — ratio=1.28 "Nessun backup esport" fs=13
+- [oggi/dark-1.0-port] **contrasto** span — ratio=1.03 "Esporta →" fs=13
+- [oggi/dark-1.0-port] **contrasto** span — ratio=1.00 "Gara" fs=13
+- [oggi/dark-1.0-port] **ellissi** span — "Macrociclo 2 · 90 min" sw=177 cw=154
+- [oggi/dark-1.0-port] **ellissi** span — "Volume sett." sw=107 cw=78
+- [oggi/dark-1.0-port] **ellissi** span — "Simulazione passo gara con amp" sw=438 cw=141
+- [oggi/dark-1.0-port] **sovrapposizione** span — "25m LIVE" x "QA · dati simul" 49%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "Codici Metaboli" 43%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "Codici Metaboli" 47%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "90% sett." 97%
+- [oggi/chiaro-1.0-port] **ellissi** span — "Seduta di allenamento" sw=186 cw=184
+- [oggi/chiaro-1.0-port] **contrasto** span — ratio=3.54 "Nessun backup esport" fs=13
+- [oggi/chiaro-1.0-port] **contrasto** span — ratio=2.99 "Esporta →" fs=13
+- [oggi/chiaro-1.0-port] **contrasto** span — ratio=1.00 "Gara" fs=13
+- [oggi/chiaro-1.0-port] **ellissi** span — "Macrociclo 2 · 90 min" sw=177 cw=154
+- [oggi/chiaro-1.0-port] **ellissi** span — "Volume sett." sw=107 cw=78
+- [oggi/chiaro-1.0-port] **ellissi** span — "Simulazione passo gara con amp" sw=438 cw=141
+- [oggi/chiaro-1.0-port] **contrasto** h3 — ratio=1.10 "Note Tecniche Bordo " fs=14
+- [oggi/chiaro-1.0-port] **sovrapposizione** span — "25m LIVE" x "QA · dati simul" 49%
+- [oggi/chiaro-1.0-port] **sovrapposizione** button — "" x "Codici Metaboli" 43%
+- [oggi/chiaro-1.0-port] **sovrapposizione** button — "" x "Codici Metaboli" 47%
+- [oggi/chiaro-1.0-port] **sovrapposizione** button — "" x "90% sett." 97%
+- [oggi/dark-1.3-port] **ellissi** span — "Seduta di allenamento" sw=186 cw=135
+- [oggi/dark-1.3-port] **contrasto** span — ratio=1.28 "Nessun backup esport" fs=13
+- [oggi/dark-1.3-port] **contrasto** span — ratio=1.03 "Esporta →" fs=13
+- [oggi/dark-1.3-port] **contrasto** span — ratio=1.00 "Gara" fs=13
+- [oggi/dark-1.3-port] **ellissi** span — "Macrociclo 2 · 90 min" sw=221 cw=161
+- [oggi/dark-1.3-port] **ellissi** span — "Volume" sw=78 cw=66
+- [oggi/dark-1.3-port] **ellissi** span — "Volume sett." sw=134 cw=66
+- [oggi/dark-1.3-port] **ellissi** span — "Presenze" sw=95 cw=66
+- [oggi/dark-1.3-port] **ellissi** span — "Simulazione passo gara con amp" sw=438 cw=124
+- [oggi/dark-1.3-port] **sovrapposizione** button — "" x "SIM-DiSanLorenz" 30%
+- [oggi/dark-1.3-port] **sovrapposizione** button — "" x "SIM-SanGiovanni" 31%
+- [oggi/dark-1.3-port] **sovrapposizione** button — "" x "SIM-SanGiovanni" 31%
+- [oggi/dark-1.3-port] **sovrapposizione** button — "" x "SIM-SanGiovanni" 25%
+- [oggi/dark-1.0-land] **contrasto** span — ratio=1.28 "Nessun backup esport" fs=12
+- [oggi/dark-1.0-land] **contrasto** span — ratio=1.03 "Esporta →" fs=12
+- [oggi/dark-1.0-land] **contrasto** span — ratio=1.00 "Gara" fs=12
+- [oggi/dark-1.0-land] **ellissi** span — "Simulazione passo gara con amp" sw=438 cw=389
+- [oggi/dark-1.0-land] **target-piccolo** button — w=879 h=38 ""
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "Allenamento Odi" 36%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "Allenamento Odi" 40%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "Allenamento Odi" 40%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "Allenamento Odi" 36%
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/dark-1.0-port] **contrasto** span — ratio=1.00 "SM8" fs=12
+- [squadra/dark-1.0-port] **sovrapposizione** span — "25m LIVE" x "QA · dati simul" 49%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 79%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 83%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 83%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 79%
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB13" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM12" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB8" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM14" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S4" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB5" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM11" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM9" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S7" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM6" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S2" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SB1" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "SM3" fs=12
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=1.00 "S10" fs=12

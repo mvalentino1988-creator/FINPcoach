@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { BackupModal } from './BackupModal';
+import { FINPStorage } from '../data/storage';
 import type { LayoutMetrics } from '../hooks/useLayoutMetrics';
 import { pushBackHandler } from '../lib/backHandler';
 
@@ -184,6 +185,14 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
         </button>
 
         <div className="flex items-center gap-space-sm shrink-0">
+          {FINPStorage.isDatiDimostrativi() && (
+            <span
+              title="Dati dimostrativi importati da un backup di prova"
+              className="inline-flex items-center px-2 py-1 rounded-full bg-tertiary-container/80 text-on-tertiary-container font-label-caps text-label-caps uppercase tracking-wider"
+            >
+              Demo
+            </span>
+          )}
           {stagione?.vascaMetri && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/90 text-primary whitespace-nowrap">
               <span className="relative flex h-2 w-2">

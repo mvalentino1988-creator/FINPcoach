@@ -88,3 +88,9 @@ Formato: `id | stato (da fare/in corso/fatto/bloccato) | hash commit | nota`
 | FASE C pulsanti | parziale | residuo 60min | C.1 inventario 337 + C.5 TODO ok + C.6 qa:pulsanti; C.2/C.3 tagliati |
 | FASE D extra | saltata | - | oltre budget |
 | FASE E consegna | fatto | residuo 20min | test verdi (1 flaky sotto carico, verde isolato), lint 8 warning preesistenti, tsc ok, .qa+prod installate, telefono ripristinato |
+
+## GIRO COMPLETO — 30/11/2026
+| fase | stato | t+min | nota |
+|------|-------|-------|------|
+| FASE 0 base | fatto | t+12 | .qa attiva con stress-100, prima2/ 15 screenshot, AUDIT-PRIMA2 (4624 difetti, 4 bloccanti — quasi tutti falsi positivi contrasto) |
+| FASE 1 contenuti | fatto | t+32 | nomi.ts (137M+134F nomi, 1287 cognomi), gen-stress senza SIM-, seed 48 nomi realistici, meta.simulato persistito + badge DEMO + doppia conferma import, customWorkouts validator fix, stress-100/300x3 rigenerati, nomi.test.ts verde |

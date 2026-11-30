@@ -303,6 +303,11 @@ class MainActivity : ComponentActivity() {
 
     /** Funzioni native richiamabili dalla web app (window.AndroidBridge). */
     private inner class AndroidBridge {
+        /** true solo nella build di collaudo (.qa): la web app lo usa per
+         *  addolcire i controlli su import di dati dimostrativi. */
+        @JavascriptInterface
+        fun isQaBuild(): Boolean = BuildConfig.IS_QA_BUILD
+
         @JavascriptInterface
         fun setSystemBarsDark(dark: Boolean) {
             try {

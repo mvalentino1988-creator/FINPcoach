@@ -4,14 +4,18 @@
  * - PRNG mulberry32 con seme fisso: stesso seme => stesso JSON.
  * - Produce un oggetto nel formato esatto del backup validato dall'app
  *   (vedi src/data/backupValidate.ts e FINPStorage.exportBackup).
- * - Tutti i dati sono SIMULATI: cognomi con prefisso "SIM-", gare con nome
- *   "SIM-..." e meta.simulato = true. MAI usare in file reali dell'app.
+ * - Nomi e cognomi sono realistici (src/data/nomi.ts): nessun marcatore
+ *   "SIM-" o "simulato" nei dati mostrati all'utente. L'unico segnale di
+ *   dati dimostrativi è meta.simulato = true. MAI usare in file reali.
+ * - Nessuna combinazione nome+cognome coincide con un detentore di record
+ *   in public/data/records.json (vedi src/data/nomi.test.ts).
  * - I tempi sono calibrati sui record reali di public/data/records.json
  *   (record ITA della classe/evento/vasca × fattore, mai sotto il record).
  *
  * Usato da scripts/qa/gen-stress.mjs (bundle esbuild) e da Vitest (C1).
  */
 import recordsPayload from '../../public/data/records.json';
+import { COGNOMI, NOMI_F, NOMI_M, normalizzaNomePersona } from '../../src/data/nomi';
 import { GaraProgramma, gareAmmesse } from '../../src/domain/gareAmmissibili';
 import { Festivita } from '../../src/domain/festivita';
 import { PianoGenerator } from '../../src/domain/pianoGenerator';
@@ -95,6 +99,8 @@ interface RecordFINP {
   t: string;
   cat: string;
   tm: string;
+  /** Detentore del record: "COGNOME NOME". */
+  d?: string;
 }
 
 const RECORDS = (recordsPayload as { records: RecordFINP[] }).records;
@@ -108,7 +114,12 @@ function parseTm(tm: string): number | null {
 
 /** Indice record ITA per (classe, evento, vasca). Preferisce cat 'Assoluto'. */
 const RECORD_ITA = new Map<string, { centesimi: number; cat: string }>();
+/** Detentori di record normalizzati "COGNOME NOME" per il controllo nomi. */
+const NOMI_RECORD: Set<string> = new Set();
 for (const r of RECORDS) {
+  if (typeof r.d === 'string' && r.d.trim()) {
+    NOMI_RECORD.add(normalizzaNomePersona(r.d));
+  }
   if (r.t !== 'ITA') continue;
   const c = parseTm(r.tm);
   if (c == null) continue;
@@ -163,46 +174,64 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   // ---------------- Stagione e calendario gare SIMULATO ----------------
   const stagione: Stagione & { meta?: { simulato: boolean } } = {
     id: 1,
-    nome: 'SIM-Stagione 2026/27 (dati simulati)',
+    nome: 'Stagione 2026/27',
     inizio: '2026-09-07',
     fine: '2027-06-13',
     vascaMetri: 25,
     meta: { simulato: true },
   };
 
+  // Gare con nomi credibili di livello regionale/nazionale. Verificato
+  // contro src/data/calendario.json e public/data: nessuna coincide.
   const nomiGara = [
-    'SIM-Trofeo Regionale Estivo',
-    'SIM-Meeting Invernale Nord',
-    'SIM-Coppa Primaverile',
-    'SIM-Giochi della Gioventù SIM',
-    'SIM-Championship SIM-Open',
-    'SIM-Trofeo del Sud',
-    'SIM-Meeting Assoluti',
-    'SIM-Coppa delle Classifiche',
-    'SIM-Trofeo Estivo Finale',
-    'SIM-Meeting ParaYouth',
-    'SIM-Gare della Salute SIM',
-    'SIM-Trofeo Inclusione',
-    'SIM-Meeting Nazionale Under',
-    'SIM-Campionato SIM 2027',
-    'SIM-Trofeo di Chiusura',
+    'Trofeo Città di Varese',
+    'Meeting Regionale Lombardia',
+    'Coppa Italia Paralimpica - Fase regionale',
+    'Trofeo Città di Brescia',
+    'Meeting Interregionale Nord-Ovest',
+    'Coppa della Lattice Veronese',
+    'Trofeo dei Laghi di Como',
+    'Meeting Regionale Piemonte',
+    'Trofeo Città di Milano',
+    'Coppa Italia Paralimpica - Eliminatorie',
+    'Meeting Regionale Emilia-Romagna',
+    'Trofeo Città di Ferrara',
+    'Meeting Open Regionale',
+    'Trofeo Città di Ravenna',
+    'Coppa dei Club Regionali',
   ];
-  const luoghiGara = ['SIM-Piscina Nord', 'SIM-Polisportivo Est', 'SIM-Centro Caribe', 'SIM-Impianto Ovest'];
+  const luoghiGara = [
+    'Varese - Centro Natatorio',
+    'Milano - Lido Comunale',
+    'Brescia - Piscina Comunale',
+    'Verona - Centro Sportivo',
+    'Como - Stadio Natatorio',
+    'Torino - Piscina Olimpionica',
+    'Ferrara - Centro Benessere',
+    'Ravenna - Complesso Natatorio',
+    'Bologna - Nuoto Alessandrini',
+    'Padova - Centro Tecnico Regionale',
+  ];
 
   const gare: (Gara & { meta?: { simulato: boolean } })[] = [];
   const N_GARE = rng.int(13, 16);
+  const nomiUsati = new Set<string>();
   for (let i = 0; i < N_GARE; i++) {
     // Date distribuite tra ottobre 2026 e giugno 2027, passo ~3-4 settimane.
     const base = Date.parse('2026-10-10T00:00:00Z') + i * Math.floor(240 * 86400000 / N_GARE) + rng.int(0, 13) * 86400000;
     const d0 = new Date(base).toISOString().slice(0, 10);
     const d1 = addDays(d0, rng.int(0, 2));
+    const luogo = luoghiGara[i % luoghiGara.length];
+    let nome = nomiGara[i % nomiGara.length];
+    if (nomiUsati.has(nome)) nome = `${nome} - ${luogo.split(' - ')[0]}`;
+    nomiUsati.add(nome);
     gare.push({
       id: i + 1,
       stagioneId: 1,
-      nome: `${nomiGara[i % nomiGara.length]} ${i + 1}`,
+      nome,
       dal: d0,
       al: d1,
-      luogo: rng.pick(luoghiGara),
+      luogo,
       prioritaria: i < rng.int(2, 4),
       meta: { simulato: true },
     });
@@ -212,42 +241,33 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   const chiusureBase = Festivita.perStagione(stagione).map((c, i) => ({ ...c, id: i + 1 }));
   const chiusure: Chiusura[] = [
     ...chiusureBase,
-    { id: 9001, stagioneId: 1, dal: '2026-12-24', al: '2027-01-03', motivo: 'SIM-Pausa natalizia' },
-    { id: 9002, stagioneId: 1, dal: '2027-04-05', al: '2027-04-07', motivo: 'SIM-Ponte pasquale' },
+    { id: 9001, stagioneId: 1, dal: '2026-12-24', al: '2027-01-03', motivo: 'Pausa natalizia' },
+    { id: 9002, stagioneId: 1, dal: '2027-04-05', al: '2027-04-07', motivo: 'Ponte pasquale' },
   ];
 
   // ---------------- Atleti ----------------
-  const NOMI = [
-    'Andrea', 'Beatrice', 'Carlo', 'Daria', 'Elena', 'Fabio', 'Ginevra', 'Hugo', 'Irene', 'Juri',
-    'Katia', 'Lorenzo', 'Marta', 'Nicolò', 'Olga', 'Paolo', 'Rosa', 'Samuele', 'Teresa', 'Ugo',
-    'Valeria', 'Walter', 'Xenia', 'Yuri', 'Zoe', 'Alessia', 'Bruno', 'Clara', 'Domenico', 'Emma',
-    'Francesco', 'Giorgia', 'Ivan', 'Livia', 'Marco', 'Nadia', 'Oscar', 'Paola', 'Riccardo', 'Sara',
-  ];
-  const COGNOMI = [
-    'SIM-Rossi', 'SIM-Bianchi', 'SIM-Esport', 'SIM-Giallo', 'SIM-Blu', 'SIM-Verde', 'SIM-Rosso',
-    'SIM-Gialli', 'SIM-Azzurri', 'SIM-Nei', 'SIM-Bianchi2', 'SIM-DelVecchio', 'SIM-DiMarco',
-    'SIM-DellaRossa', 'SIM-DegliEs', 'SIM-DeLuca', 'SIM-DiPietro', 'SIM-DaVinci', 'SIM-Santa',
-    'SIM-SanGiovanni', 'SIM-VillaNuova', 'SIM-Picozzi', 'SIM-Casazza', 'SIM-Lombra',
-  ];
-  // Cognomi composti extra per superare i 12 caratteri (totale con "SIM-" fino a 16).
-  const COGNOMI_LUNGHI = [
-    'SIM-DellaPorta', 'SIM-DiSanLorenzo', 'SIM-DeiMontiVerdi', 'SIM-SantaMargherita',
-    'SIM-VillaDelLago', 'SIM-DeiColliAzzurri',
-  ];
-
+  // Nomi/cognomi realistici da src/data/nomi.ts. Ogni atleta riceve un
+  // genere (M/F) per scegliere l'elenco appropriato. Le combinazioni
+  // nome+cognome devono essere univoche e non coincidere con i detentori
+  // di record (NOMI_RECORD). Cognomi lunghi (>12 caratteri) presenti ma
+  // non dominanti (~20%).
   const NOTE_POOL = [
     '',
-    'Atleta simulato per test di carico.',
-    'Richiede attrezzatura specifica (simulato).',
-    'Doppio allenamento some weeks (simulato).',
-    'Preferisce vasca da 50m (simulato).',
-    'In fase di rientro programmato (simulato).',
-    'Simulazione dati stress: nessun dato reale.',
-    'Atleta con disponibilità ridotta nel weekend (simulato).',
+    'Impianto di protesi da verificare con l\'ortopedia.',
+    'Richiede pinze e guanti di marca specifica.',
+    'Doppio allenamento il mercoledì.',
+    'Preferisce la vasca da 50 metri quando disponibile.',
+    'In fase di rientro programmato dopo un infortunio.',
+    'Disponibilità ridotta nel weekend per impegni di studio.',
+    'Utilizza protesi acustica lato destro in vasca.',
+    'Allenamento al mattino preferito rispetto al pomeriggio.',
+    'Attenzione alla gestione della spasticità in serie intense.',
   ];
   const ECCEZIONI = ['*', 'T', 'A', 'Y', 'E', '7', '9'];
+  const COGNOMI_LUNGHI = COGNOMI.filter(c => c.length > 12 && c.length <= 19);
 
   const atleti: Atleta[] = [];
+  const combinazioniUsate = new Set<string>();
   for (let i = 1; i <= N_ATLETI; i++) {
     const eta = rng.int(12, 65);
     const annoNascita = 2026 - eta;
@@ -260,11 +280,38 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     const classeSB = sbVicino === 10 ? 9 : sbPool.includes(sbVicino) ? sbVicino : rng.pick(sbPool);
     const classeSM = Math.min(14, Math.max(1, classeS + rng.int(-1, 1)));
 
-    const cognomeBase = rng.chance(0.2) ? rng.pick(COGNOMI_LUNGHI) : rng.pick(COGNOMI);
+    // Scelta nome+cognome: unicità interna, nessuna collisione con i
+    // detentori di record, cognomi lunghi (~20%) e nessun duplicato.
+    const femmina = rng.chance(0.5);
+    const listaNomi = femmina ? NOMI_F : NOMI_M;
+    let nome = '';
+    let cognome = '';
+    let chiave = '';
+    let ok = false;
+    for (let tent = 0; tent < 200 && !ok; tent++) {
+      nome = rng.pick(listaNomi);
+      const lungo = rng.chance(0.2);
+      cognome = lungo ? rng.pick(COGNOMI_LUNGHI) : rng.pick(COGNOMI);
+      chiave = normalizzaNomePersona(`${cognome} ${nome}`);
+      ok = !combinazioniUsate.has(chiave) && !NOMI_RECORD.has(chiave);
+    }
+    if (!ok) {
+      // Fallback deterministico: suffisso progressivo al cognome.
+      cognome = `${cognome} ${String.fromCharCode(65 + (i % 26))}`;
+      chiave = normalizzaNomePersona(`${cognome} ${nome}`);
+      let suffisso = 0;
+      while (combinazioniUsate.has(chiave) || NOMI_RECORD.has(chiave)) {
+        suffisso++;
+        cognome = `${cognome.replace(/ [A-Z]$/, '')} ${String.fromCharCode(65 + ((i + suffisso) % 26))}`;
+        chiave = normalizzaNomePersona(`${cognome} ${nome}`);
+      }
+    }
+    combinazioniUsate.add(chiave);
+
     atleti.push({
       id: i,
-      nome: rng.pick(NOMI),
-      cognome: cognomeBase,
+      nome,
+      cognome,
       dataNascita: `${annoNascita}-${String(mese).padStart(2, '0')}-${String(giorno).padStart(2, '0')}`,
       classeS,
       classeSB,
@@ -281,16 +328,16 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
 
   // ---------------- Condizioni mediche (~40 atleti) ----------------
   const CONDIZIONI = [
-    ['Minorazione visiva simulata', 'Allenamenti con illuminazione ridotta e segnali acustici.'],
-    ['Limitazione arti inferiori simulata', 'Evitare pull-buoy nei primissimi anni; tecnica di virata curata.'],
-    ['Condizione neurologica simulata', 'Recupero più lungo tra le serie intense.'],
-    ['Condizione cardiorespiratoria simulata', 'Monitorare RPE oltre 8; niente serie lattacido estreme.'],
-    ['Condizione osteoarticolare simulata', 'Limitare i chilometri di rana e farfalla ad alto volume.'],
-    ['Condizione visiva parziale simulata', 'Tappetini di segnalazione sempre posizionati.'],
-    ['Condizione metabolica simulata', 'Idratazione controllata; evitare doppie sedute consecutive intense.'],
-    ['Condizione muscolo-scheletrica simulata', 'Carico di spalle monitorato; niente pull-infiniti.'],
-    ['Condizione termoregolazione simulata', 'Attenzione a vasca fredda e recupero post-allenamento.'],
-    ['Condizione coordinazione simulata', 'Esercizi di virata semplificati nelle prime settimane.'],
+    ['Minorazione visiva', 'Allenamenti con illuminazione ridotta e segnali acustici in vasca.'],
+    ['Limitazione arti inferiori', 'Evitare pull-buoy nei primissimi anni; tecnica di virata curata.'],
+    ['Condizione neurologica', 'Recupero più lungo tra le serie intense.'],
+    ['Condizione cardiorespiratoria', 'Monitorare RPE oltre 8; niente serie lattacido estreme.'],
+    ['Condizione osteoarticolare', 'Limitare i chilometri di rana e farfalla ad alto volume.'],
+    ['Condizione visiva parziale', 'Tappetini di segnalazione sempre posizionati al muro.'],
+    ['Condizione metabolica', 'Idratazione controllata; evitare doppie sedute consecutive intense.'],
+    ['Condizione muscolo-scheletrica', 'Carico di spalle monitorato; niente pull-infiniti.'],
+    ['Condizione termoregolazione', 'Attenzione a vasca fredda e recupero post-allenamento.'],
+    ['Condizione coordinazione', 'Esercizi di virata semplificati nelle prime settimane.'],
   ];
   const condizioni: CondizioneMedica[] = [];
   const atletiConCondizione = new Set<number>();
@@ -300,7 +347,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   let condId = 1;
   for (const atletaId of [...atletiConCondizione].sort((a, b) => a - b)) {
     const [descrizione, limitazioni] = rng.pick(CONDIZIONI);
-    condizioni.push({ id: condId++, atletaId, descrizione: `SIM-${descrizione}`, limitazioni: `${limitazioni} (simulato)`, attiva: true });
+    condizioni.push({ id: condId++, atletaId, descrizione, limitazioni, attiva: true });
   }
 
   // ---------------- Assenze (~60 atleti) ----------------
@@ -355,7 +402,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         atletaId,
         dal,
         al: isAfter(al, stagione.fine) ? stagione.fine : al,
-        motivo: rng.pick(['SIM-Infortunio', 'SIM-Esami', 'SIM-Vacanze', 'SIM-Carico eccessivo', 'SIM-Recupero']),
+        motivo: rng.pick(['Infortunio', 'Esami e visite', 'Vacanze', 'Carico eccessivo', 'Recupero']),
         ambito,
         ...(garaId != null ? { garaId } : {}),
       });
@@ -369,7 +416,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
       atletaId,
       dal: '2026-11-17',
       al: '2026-11-21',
-      motivo: 'SIM-Assenza prova',
+      motivo: 'Assenza per motivi di salute',
       ambito: 'TUTTO',
     });
   }
@@ -530,7 +577,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         centesimi,
         contesto,
         vascaMetri: vasca,
-        note: contesto === 'GARA' ? 'SIM-Gara' : '',
+        note: contesto === 'GARA' ? 'Gara' : '',
       });
     }
     // Qualche tempo di gara in data coperta da assenza (incongruenza voluta, ~3 atleti).
@@ -552,7 +599,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
             centesimi: record + rng.int(50, 900),
             contesto: 'GARA',
             vascaMetri: 25,
-            note: 'SIM-Incongruenza voluta',
+            note: 'Incongruenza voluta nel dataset di prova',
           };
           tempi.push(tempo);
           incongruenze.push({
@@ -600,7 +647,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
           durataMin: presente ? durata : 0,
           metriEffettivi: metri,
           ...(rpe != null ? { rpe } : {}),
-          note: assente ? 'SIM-Assente' : nonConvocato ? 'SIM-Non convocato' : '',
+          note: assente ? 'Assente' : nonConvocato ? 'Non convocato' : '',
         });
       }
     }
@@ -649,14 +696,14 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
           centesimi,
           contesto,
           vascaMetri: vasca,
-          note: contesto === 'GARA' ? 'SIM-Gara' : 'SIM-Stagione precedente',
+          note: contesto === 'GARA' ? 'Gara' : 'Stagione precedente',
         });
         N_TEMPI_PRECEDENTI.n++;
       }
     }
 
     // Log di seduta della stagione passata: stessi giorni di allenamento,
-    // ~12% di assenze simulate (non correlate alle assenze della stagione
+    // ~12% di assenze (non correlate alle assenze della stagione
     // attiva, che sono datate dopo).
     const paramS = { vascaMetri: 25 as const, durataMin: 90 };
     for (let t = tS0; t <= tS1; t += 86400000) {
@@ -675,7 +722,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
           durataMin: presente ? paramS.durataMin : 0,
           metriEffettivi: metri,
           ...(rpe != null ? { rpe } : {}),
-          note: presente ? 'SIM-Stagione precedente' : 'SIM-Assente',
+          note: presente ? 'Stagione precedente' : 'Assente',
         });
         N_LOG_PRECEDENTI.n++;
       }
@@ -720,6 +767,14 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     [provaData]: { vascaMetri: 25, durataMin: 90, numeroCorsie: 6, atletiPresentiIds: presentiIds },
   };
 
+  // ---------------- Schede di allenamento di esempio ----------------
+  const customWorkouts = [
+    { id: 'cw-1', data: '24/11/2026', testo: 'Riscaldamento 400 misti + 6x50 stile con virate a muro. Serie: 8x100 SL tecnica con pinze e boccagli, recupero 1\'30. Scarico: 200 dorso facile.', creatoIl: '2026-11-20T18:30:00.000Z', atletaId: null, fonte: 'manuale' },
+    { id: 'cw-2', data: '26/11/2026', testo: 'Serie lattato: 6x50 SL massima con 1\'00 di recupero. Controllo virate subacquee e partenza dal muro. Scarico: 300 m misto.', creatoIl: '2026-11-20T18:31:00.000Z', atletaId: null, fonte: 'manuale' },
+    { id: 'cw-3', data: '28/11/2026', testo: 'Lavoro tecnico dorso: 4x100 con tappi e bretelle. Core a bordo vasca per gli S11/S12. Serie: 10x25 scatti con partenza a 5 secondi.', creatoIl: '2026-11-20T18:32:00.000Z', atletaId: null, fonte: 'manuale' },
+    { id: 'cw-4', data: '01/12/2026', testo: 'Volume medio: 20x100 misto a ritmo gara. Ripartizione per classe: corsia 1-2 intensità alta, corsia 5-6 tecnica. Scarico 400 m.', creatoIl: '2026-11-20T18:33:00.000Z', atletaId: null, fonte: 'manuale' },
+  ];
+
   // ---------------- Backup finale ----------------
   const backup: Record<string, unknown> = {
     version: '1.1',
@@ -737,7 +792,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     mesocicli: meso,
     microcicli: micro,
     impostazioni,
-    customWorkouts: [],
+    customWorkouts,
     assegnazioneVasca: null,
     mode: 'live',
     meta: { simulato: true, generatore: 'gen-stress.mjs', seme, atleti: N_ATLETI, stagioni: N_STAGIONI, presenti: N_PRESENTI },
@@ -762,7 +817,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     },
     giornoProva: manifestPresenti,
     incongruenzeVolute: incongruenze,
-    note: 'Tutti i dati sono simulati. Le incongruenze elencate in incongruenzeVolute sono volute e devono generare avvisi, non errori di validazione.',
+    note: 'Dataset dimostrativo: le incongruenze elencate in incongruenzeVolute sono volute e devono generare avvisi, non errori di validazione.',
   };
 
   return { backup, manifest };

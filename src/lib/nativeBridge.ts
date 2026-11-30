@@ -8,6 +8,7 @@
  */
 
 export interface AndroidBridgeApi {
+  isQaBuild?: () => boolean;
   setSystemBarsDark?: (dark: boolean) => void;
   setKeepScreenOn?: (on: boolean) => void;
   setImmersive?: (on: boolean) => void;

@@ -45,3 +45,6 @@ qa-*.json
 !docs/qa/pixel/*.jpg
 
 docs/qa/grafica/START.txt
+
+# screenshot grezzi intermedi ( JPG in prima/dopo/sono i deliverable )
+docs/qa/grafica/shots/

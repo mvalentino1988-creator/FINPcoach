@@ -234,9 +234,40 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     }
   };
 
+  /** Il backup in attesa contiene dati dimostrativi (meta.simulato)? */
+  const pendingSimulato = (() => {
+    if (pendingImport == null) return false;
+    try {
+      const j = JSON.parse(pendingImport) as { meta?: { simulato?: boolean } };
+      return j?.meta?.simulato === true;
+    } catch {
+      return false;
+    }
+  })();
+
+  const isQaBuild = () => {
+    const res = invokeNative<boolean>(androidBridge(), 'isQaBuild');
+    return res.ok && res.value === true;
+  };
+
   const confermaImport = () => {
     if (pendingImport == null) return;
     const content = pendingImport;
+    // Doppia conferma esplicita per i dati dimostrativi nella build normale:
+    // avvisa che sostituiranno i dati reali (snapshot automatico in import).
+    if (pendingSimulato && !isQaBuild()) {
+      const ok = confirm(
+        'DATI DIMOSTRATIVI\n\n' +
+        'Questo backup contiene dati dimostrativi (non reali).\n\n' +
+        'Importandolo sostituirai TUTTI i tuoi dati reali. ' +
+        'Uno snapshot automatico dei dati attuali verrà salvato prima.\n\n' +
+        'Confermi di voler importare dati dimostrativi?'
+      );
+      if (!ok) {
+        setPendingImport(null);
+        return;
+      }
+    }
     setPendingImport(null);
     try {
       const r = FINPStorage.importBackup(content);
@@ -660,12 +691,23 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
           </div>
         }
       >
-        <div className="flex items-start gap-3 text-sm text-on-surface-variant">
-          <AlertTriangle size={20} className="text-warning shrink-0 mt-0.5" />
-          <p>
-            L'importazione <strong className="text-on-surface">sovrascriverà tutti i dati attuali</strong> (atleti,
-            stagione, piano, tempi, registro). Esporta un backup se vuoi conservare i dati correnti.
-          </p>
+        <div className="space-y-3">
+          {pendingSimulato && (
+            <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+              <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
+              <p className="text-on-surface font-semibold">
+                Questo backup contiene <strong>dati dimostrativi</strong>, non i tuoi dati reali.
+                Importandolo sostituirai tutti i dati attuali (uno snapshot automatico verrà salvato prima).
+              </p>
+            </div>
+          )}
+          <div className="flex items-start gap-3 text-sm text-on-surface-variant">
+            <AlertTriangle size={20} className="text-warning shrink-0 mt-0.5" />
+            <p>
+              L'importazione <strong className="text-on-surface">sovrascriverà tutti i dati attuali</strong> (atleti,
+              stagione, piano, tempi, registro). Esporta un backup se vuoi conservare i dati correnti.
+            </p>
+          </div>
         </div>
       </Modal>
 

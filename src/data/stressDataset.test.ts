@@ -81,13 +81,17 @@ describe('dataset stress — validazione backup', () => {
     expect(a.json).toBe(b.json);
   });
 
-  it('i dati sono marcati come simulati', () => {
+  it('i dati sono marcati come dimostrativi solo tramite meta.simulato', () => {
     const atleti = dati.atleti as Atleta[];
-    for (const a of atleti.slice(0, 10)) {
-      expect(a.cognome.startsWith('SIM-')).toBe(true);
+    // Nomi realistici: nessun marcatore "SIM-" o "simulato" nei dati utente.
+    for (const a of atleti) {
+      expect(a.cognome).not.toMatch(/SIM-|simulat/i);
+      expect(a.nome).not.toMatch(/SIM-|simulat/i);
     }
     const gare = dati.gare as Gara[];
-    expect(gare.every(g => g.nome.startsWith('SIM-'))).toBe(true);
+    for (const g of gare) {
+      expect(g.nome).not.toMatch(/SIM-|simulat/i);
+    }
     expect((dati as { meta?: { simulato?: boolean } }).meta?.simulato).toBe(true);
   });
 });
