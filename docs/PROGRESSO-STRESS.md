@@ -99,4 +99,4 @@ Formato: `id | stato (da fare/in corso/fatto/bloccato) | hash commit | nota`
 | FASE 4+5 codice | fatto | t+95 | SeriePopup, serie nel dominio, auto-stop target, RisultatiSerie+storico+salva tempi, 550 test verdi |
 | FASE 4.5 device | fatto | t+200 | 4 run serie 10x25: portrait/landscape x font 1.0/1.3 — font13 480/480 lap, p95 errore 345-510ms, 0 tocchi persi, 0 errori; landscape+font13 pulita |
 | FASE 6 strumenti | fatto | t+215 | layout-audit esteso (contrasto alpha, contorno<=25%, overflow-el, insets sintetici), accordion Gare e iscrizioni, role=dialog scheda atleta, device-pulsanti 16 flussi ok, badge QA "DEMO" |
-| FASE 7 consegna | fatto | t+225 | 554 test verdi (3 flaky perf sotto carico, verdi isolati), lint 0 errori, tsc ok, build+install .qa, audit 0 bloccanti, pulsanti 16/16, push 60aa734; prod install -r non eseguito: dispositivo disconnesso |
+| FASE 7 consegna | fatto | t+230 | 554 test verdi (3 flaky perf sotto carico, verdi isolati), lint 0 errori, tsc ok, build+install .qa e prod (install -r + avvio verificato via CDP), audit 0 bloccanti, pulsanti 16/16, push 141945a; impostazioni telefono ripristinate |
