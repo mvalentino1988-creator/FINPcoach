@@ -346,3 +346,40 @@ describe('cronometroVasca — deriva su 10 minuti', () => {
     expect(vicina % 10_000).toBe(0);
   });
 });
+
+describe('cronometroVasca — serie di ripetizioni', () => {
+  it('targetLaps: si ferma da solo alla Nª ripetizione e serieCompletata si attiva', async () => {
+    const { serieCompletata, nextId } = await import('./cronometroVasca');
+    const { s, lane, a } = setup(30);
+    a.targetLaps = 3;
+    s.serie = { id: nextId('serie'), nome: '3×25 a 30 s', targetLaps: 3, distanzaMetri: 25, stile: 'STILE_LIBERO' };
+    viaGenerale(s, 1_000_000);
+    expect(serieCompletata(s)).toBe(false);
+    // 3 giri da 20 s ciascuno con recupero 30 s ancorato.
+    let t = 1_000_000;
+    for (let i = 0; i < 3; i++) {
+      t += 20_000;
+      expect(tapAthlete(s, lane, a, t)).toBe('lap');
+      if (i < 2) {
+        // attendi fine recupero e prossima partenza
+        refreshSession(s, t + 30_000);
+        expect(a.repStart).not.toBeNull();
+        t = a.repStart!;
+      }
+    }
+    expect(a.laps).toHaveLength(3);
+    expect(a.fermo).toBe(true);
+    expect(serieCompletata(s)).toBe(true);
+    // Un ulteriore tap è ignorato.
+    expect(tapAthlete(s, lane, a, t + 5_000)).toBe('ignored');
+  });
+
+  it('serieCompletata è false senza serie o con target mancante', async () => {
+    const { serieCompletata } = await import('./cronometroVasca');
+    const { s, a } = setup(30);
+    expect(serieCompletata(s)).toBe(false);
+    s.serie = { id: 'x', nome: 'libera', targetLaps: null, distanzaMetri: 25, stile: 'STILE_LIBERO' };
+    a.laps.push({ t: 1, wall: 1 });
+    expect(serieCompletata(s)).toBe(false);
+  });
+});

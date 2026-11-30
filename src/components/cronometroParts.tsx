@@ -175,6 +175,9 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           {a.autoLate && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
           )}
+          {a.targetLaps != null && (
+            <span className="text-[11px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
+          )}
           <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface-variant tabular-nums leading-none" style={{ fontSize: 12 }}>
             —
           </span>
@@ -194,6 +197,9 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`}>{meta.symbol}</span>
           {a.autoLate && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
+          )}
+          {a.targetLaps != null && (
+            <span className="text-[11px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
           )}
           <span className="font-semibold text-on-surface truncate" style={{ fontSize: 12 }}>
             {a.cognome}
@@ -238,7 +244,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
       <div className={`flex flex-col gap-0.5 ${canStop ? 'pr-12' : ''}`}>
         <div className="flex items-center justify-between gap-1">
           <span className="text-[12px] font-bold uppercase tracking-wide text-on-surface-variant">
-            Giro {a.laps.length}
+            Giro {a.laps.length}{a.targetLaps != null ? `/${a.targetLaps}` : ''}
           </span>
           <span className={`text-[12px] font-bold flex items-center gap-0.5 whitespace-nowrap ${meta.cls}`}>
             <span aria-hidden>{meta.symbol}</span> {meta.label}

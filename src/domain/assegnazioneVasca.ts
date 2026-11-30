@@ -325,7 +325,8 @@ export function allineaConParametri(
 export function applicaSuggerimento(
   a: AssegnazioneVasca,
   atleti: Atleta[],
-  tempi: Tempo[]
+  tempi: Tempo[],
+  maxPerCorsia: number = MAX_ATLETI_CORISIA
 ): AssegnazioneVasca {
   const giaNelleBloccate = new Set<number>();
   for (const c of a.corsie) {
@@ -353,8 +354,9 @@ export function applicaSuggerimento(
   const perCorsia = new Map<number, number[]>();
   nonBloccate.forEach((numero, r) => perCorsia.set(numero, suggestion[ordineVirtuale[r]] ?? []));
 
+  const limite = Math.max(1, Math.min(MAX_ATLETI_CORISIA, Math.round(maxPerCorsia)));
   const corsie = a.corsie.map(c =>
-    c.bloccata ? c : { ...c, atletiIds: perCorsia.get(c.numero) ?? [] }
+    c.bloccata ? c : { ...c, atletiIds: (perCorsia.get(c.numero) ?? []).slice(0, limite) }
   );
   return { ...a, corsie };
 }

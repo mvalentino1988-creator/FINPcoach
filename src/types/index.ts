@@ -214,6 +214,8 @@ export interface Tempo {
   contesto: ContestoTempo;
   vascaMetri: number; // 25 o 50
   note: string;
+  /** Id della serie di ripetizioni da cui proviene (idempotenza salvataggio). */
+  serieId?: string;
 }
 
 export interface LogSeduta {

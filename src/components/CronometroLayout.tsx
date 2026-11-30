@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Flag,
+  ListOrdered,
   OctagonX,
   Play,
   RotateCcw,
@@ -35,6 +36,7 @@ interface Props {
   registerNode: (athleteId: string, kind: keyof TimerNodes) => (el: HTMLElement | null) => void;
   ignoredSignals: Record<string, number>;
   onOpenRipGlobal: () => void;
+  onOpenSerie: () => void;
   onOpenLaneSheet: (lane: VascaLane) => void;
   onOpenPicker: (lane: VascaLane) => void;
   onOpenAthleteSheet: (laneNumero: number, athlete: VascaAthlete) => void;
@@ -64,7 +66,7 @@ interface Props {
 export const CronometroLayout: React.FC<Props> = ({
   s, now, inPronta, topBarRef, bottomBarRef, gridRef, generalTimeRef, gridStyle,
   orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
-  onOpenRipGlobal, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
+  onOpenRipGlobal, onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
   onToggleFermo, onReloadSync, onFine, onRequestReset, addLane, onLapGenerale,
   stopBtnHandlers, onResume, onVia, undo, undoDepth, undoPulse,
   overlays, sheetNode, summaryNode,
@@ -98,6 +100,17 @@ export const CronometroLayout: React.FC<Props> = ({
         <Timer size={14} />
         <span>{formatRipartenza(s.ripartenzaGenerale)}</span>
         <ChevronDown size={12} className="text-on-surface-variant" />
+      </button>
+
+      {/* Serie di ripetizioni */}
+      <button
+        type="button"
+        onClick={onOpenSerie}
+        className="shrink-0 h-12 px-2.5 rounded-xl bg-surface-container border border-outline-variant/60 text-xs font-bold text-on-surface flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        aria-label="Serie di ripetizioni"
+      >
+        <ListOrdered size={14} />
+        <span>Serie</span>
       </button>
 
       <div className="flex-1" />
@@ -194,6 +207,11 @@ export const CronometroLayout: React.FC<Props> = ({
                 C{lane.numero}
               </span>
               <span className="flex items-center gap-1 text-[12px] font-bold text-primary whitespace-nowrap">
+                {s.serie?.targetLaps != null && (
+                  <span className="text-on-surface-variant font-semibold">
+                    {lane.atleti.filter(a => a.fermo || a.laps.length >= (s.serie?.targetLaps ?? Infinity)).length}/{lane.atleti.length}
+                  </span>
+                )}
                 {formatRipartenza(lane.ripartenzaCorsia ?? s.ripartenzaGenerale)}
                 {lane.intervalloPartenza != null && (
                   <span className="text-on-surface-variant">·↻{lane.intervalloPartenza}s</span>

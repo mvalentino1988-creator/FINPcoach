@@ -22,9 +22,14 @@ import {
   measureMinTileW,
   buildSummary,
   summaryText,
+  serieCompletata,
+  nextId,
   MAX_LANES,
   MAX_ATHLETES_PER_LANE,
 } from '../domain/cronometroVasca';
+import { SeriePopup, SerieConfig } from './SeriePopup';
+import { RisultatiSerie } from './RisultatiSerie';
+import { daSessione, leggiSerieStorico, salvaSerieStorico, serieGiaInStorico, SerieStoricoEntry } from '../lib/serieRisultati';
 import { applyOrientation, releaseOrientation } from '../lib/orientation';
 import { requestKeepScreenOn, releaseKeepScreenOn } from '../lib/wakeLock';
 import { setImmersive, releaseImmersive } from '../lib/immersive';
@@ -47,6 +52,7 @@ function setLiveChrome(on: boolean) {
   else releaseImmersive();
 }
 import { Atleta } from '../types';
+import { ChevronDown, X } from 'lucide-react';
 import {
   AssegnazioneVasca,
   RIPARTENZA_GENERALE_DEFAULT,
@@ -69,7 +75,8 @@ const DOUBLE_TAP_MS = 400;
 function buildLanesDaAssegnazione(
   a: AssegnazioneVasca | null,
   atleti: Atleta[],
-  prevAthletes: Map<number, { id: string; targetLaps: number | null }>
+  prevAthletes: Map<number, { id: string; targetLaps: number | null }>,
+  serieTarget?: number | null
 ): { ripGenerale: number; lanes: VascaLane[] } {
   if (!a) return { ripGenerale: RIPARTENZA_GENERALE_DEFAULT, lanes: [] };
   const perId = new Map(atleti.map(x => [x.id, x]));
@@ -81,12 +88,14 @@ function buildLanesDaAssegnazione(
       .map(id => perId.get(id))
       .filter((x): x is Atleta => !!x)
       .map(x => {
-        const created = createAthlete(x.id, x.cognome || x.nome);
+        const created = createAthlete(x.id, `${x.cognome} ${x.nome}`.trim() || x.cognome);
         const prev = prevAthletes.get(x.id);
         if (prev) {
           created.id = prev.id;
-          created.targetLaps = prev.targetLaps;
         }
+        // targetLaps: la serie comanda (undefined = nessuna serie -> mantieni
+        // il valore manuale precedente; null = serie senza target -> azzera).
+        created.targetLaps = serieTarget !== undefined ? serieTarget : (prev?.targetLaps ?? null);
         created.ripartenzaAtleta = a.ripartenzeAtleta[x.id] ?? null;
         return created;
       });
@@ -103,7 +112,7 @@ function buildLanesDaAssegnazione(
 
 
 export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true }) => {
-  const { atleti, stagione, assenze, aggiungiTempo, assegnazioneVasca, salvaAssegnazioneVasca, parametriOggi, impostaOverrideSeduta } = useApp();
+  const { atleti, tempi, stagione, assenze, aggiungiTempo, assegnazioneVasca, salvaAssegnazioneVasca, parametriOggi, impostaOverrideSeduta } = useApp();
   // 'attivo' governa il possesso dell'orientamento (vedi effetto orientamento).
   const vascaMetri: 25 | 50 = stagione?.vascaMetri === 25 ? 25 : 50;
 
@@ -119,6 +128,11 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   });
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [serieOpen, setSerieOpen] = useState(false);
+  const [storicoOpen, setStoricoOpen] = useState(false);
+  const [risultati, setRisultati] = useState<ReturnType<typeof daSessione> | null>(null);
+  const [storicoSelezionata, setStoricoSelezionata] = useState<SerieStoricoEntry | null>(null);
+  const serieMostrataRef = useRef<string | null>(null);
   const [salvato, setSalvato] = useState(false);
   const [undoPulse, setUndoPulse] = useState(0);
   const [orientNotice, setOrientNotice] = useState(false);
@@ -244,7 +258,12 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
         if (at.atletaId != null) prevAthletes.set(at.atletaId, { id: at.id, targetLaps: at.targetLaps });
       }
     }
-    const built = buildLanesDaAssegnazione(assegnazioneCorrente, atleti, prevAthletes);
+    const built = buildLanesDaAssegnazione(
+      assegnazioneCorrente,
+      atleti,
+      prevAthletes,
+      sessionRef.current.serie ? sessionRef.current.serie.targetLaps : undefined
+    );
     const sig = JSON.stringify({
       g: built.ripGenerale,
       l: built.lanes.map(l => [l.numero, l.ripartenzaCorsia, l.intervalloPartenza, l.atleti.map(x => x.atletaId)]),
@@ -518,9 +537,118 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
     const s = sessionRef.current;
     if (s.stato === 'in_corso') handleStopGenerale();
     setLiveChrome(false);
-    setSummaryOpen(true);
+    if (s.serie) {
+      setRisultati(daSessione(s, vascaMetri));
+    } else {
+      setSummaryOpen(true);
+    }
     setSalvato(false);
-  }, [handleStopGenerale, sessionRef]);
+  }, [handleStopGenerale, sessionRef, vascaMetri]);
+
+  // -------------------------------------------------------------------------
+  // Serie di ripetizioni (popup "Serie")
+  // -------------------------------------------------------------------------
+
+  const applySerie = useCallback(
+    (cfg: SerieConfig) => {
+      pushUndo();
+      const s = cloneSession(sessionRef.current);
+      s.serie = {
+        id: s.serie?.id ?? nextId('serie'),
+        nome: cfg.nome,
+        targetLaps: cfg.targetLaps,
+        distanzaMetri: cfg.distanzaMetri,
+        stile: cfg.stile,
+        salvata: false,
+      };
+      s.ripartenzaGenerale = cfg.ripartenzaGenerale;
+      for (const l of s.lanes) {
+        if (cfg.scope === 'tutti' || l.intervalloPartenza == null) {
+          l.intervalloPartenza = cfg.intervalloPartenza;
+        }
+        if (cfg.scope === 'tutti') l.ripartenzaCorsia = null;
+        for (const a of l.atleti) {
+          a.targetLaps = cfg.targetLaps;
+          if (cfg.scope === 'tutti') a.ripartenzaAtleta = null;
+        }
+      }
+      sessionRef.current = s;
+      setSession(s);
+      noteAction();
+      bump();
+      serieMostrataRef.current = null;
+
+      // In 'pronta' la composizione segue la Regia: allinea l'assegnazione.
+      const cur = assegnazioneCorrente;
+      if (cur) {
+        let a = impostaRipartenzaGenerale(cur, cfg.ripartenzaGenerale);
+        a = {
+          ...a,
+          corsie: a.corsie.map(c => ({
+            ...c,
+            ripartenzaCorsia: cfg.scope === 'tutti' ? null : c.ripartenzaCorsia,
+            intervalloPartenza:
+              cfg.scope === 'tutti'
+                ? cfg.intervalloPartenza
+                : (c.intervalloPartenza ?? cfg.intervalloPartenza),
+          })),
+          ripartenzeAtleta: cfg.scope === 'tutti' ? {} : a.ripartenzeAtleta,
+        };
+        salvaAssegnazioneVasca(a);
+      }
+    },
+    [assegnazioneCorrente, bump, noteAction, pushUndo, salvaAssegnazioneVasca, sessionRef, setSession],
+  );
+
+  // Apertura automatica dei risultati a serie completata + storico.
+  useEffect(() => {
+    const s = sessionRef.current;
+    if (!s.serie || !serieCompletata(s)) return;
+    if (!serieGiaInStorico(s.serie.id)) {
+      const entry = daSessione(s, vascaMetri);
+      salvaSerieStorico({ ...entry, salvata: s.serie.salvata === true });
+    }
+    if (serieMostrataRef.current !== s.serie.id) {
+      serieMostrataRef.current = s.serie.id;
+      setRisultati(daSessione(s, vascaMetri));
+      setLiveChrome(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, bump]);
+
+  // "Salva nei tempi": una riga Tempo per ripetizione, idempotente per serieId.
+  const handleSalvaTempi = useCallback(
+    (data: ReturnType<typeof daSessione>): boolean => {
+      if (tempi.some(t => t.serieId === data.id)) return false;
+      for (const a of data.atleti) {
+        if (a.atletaId == null) continue;
+        a.laps.forEach((dur, i) => {
+          aggiungiTempo({
+            atletaId: a.atletaId as number,
+            data: todayISO(),
+            stile: (['STILE_LIBERO', 'DORSO', 'RANA', 'FARFALLA', 'MISTI'] as const).includes(data.stile as never)
+              ? (data.stile as 'STILE_LIBERO' | 'DORSO' | 'RANA' | 'FARFALLA' | 'MISTI')
+              : 'STILE_LIBERO',
+            distanzaMetri: data.distanzaMetri,
+            centesimi: Math.round(dur / 10),
+            contesto: 'ALLENAMENTO',
+            vascaMetri: data.vascaMetri,
+            note: `${data.nome} · rip. ${i + 1} · corsia ${a.laneNumero}`,
+            serieId: data.id,
+          });
+        });
+      }
+      const s = cloneSession(sessionRef.current);
+      if (s.serie) {
+        s.serie = { ...s.serie, salvata: true };
+        sessionRef.current = s;
+        setSession(s);
+        schedulePersist();
+      }
+      return true;
+    },
+    [aggiungiTempo, schedulePersist, sessionRef, setSession, tempi],
+  );
 
   const handleReset = useCallback(() => {
     pushUndo();
@@ -655,7 +783,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
         mutate(s => {
           const lane = s.lanes.find(l => l.numero === laneNumero);
           if (!lane || lane.atleti.length >= MAX_ATHLETES_PER_LANE) return;
-          lane.atleti.push(createAthlete(atleta.id, atleta.cognome || atleta.nome));
+          lane.atleti.push(createAthlete(atleta.id, `${atleta.cognome} ${atleta.nome}`.trim() || atleta.cognome));
         });
       }
       setSheet(null);
@@ -864,6 +992,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       registerNode={registerNode}
       ignoredSignals={ignoredSignals}
       onOpenRipGlobal={() => setSheet({ type: 'ripGlobal' })}
+      onOpenSerie={() => setSerieOpen(true)}
       onOpenLaneSheet={lane => setSheet({ type: 'lane', lane })}
       onOpenPicker={lane => setSheet({ type: 'picker', lane })}
       onOpenAthleteSheet={(laneNumero, athlete) => setSheet({ type: 'athlete', laneNumero, athlete })}
@@ -920,12 +1049,19 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
               <button
                 type="button"
                 onClick={() => {
+                  const prev = leggiSessioneVasca();
+                  const daSalvare = prev?.serie?.targetLaps != null
+                    && prev.lanes.some(l => l.atleti.some(a => a.laps.length > 0))
+                    && !prev.serie?.salvata;
+                  if (daSalvare && !window.confirm('La serie ha risultati non salvati nei tempi. Continuare comunque con una nuova sessione?')) return;
                   sessionStorage.setItem('finp_vasca_resume_asked', '1');
                   try { kvDel(VASCA_SESSION_KEY); } catch { /* noop */ }
                   const fresh = createSession();
                   sessionRef.current = fresh;
                   setSession(fresh);
                   setResumeAsk(false);
+                  serieMostrataRef.current = null;
+                  setRisultati(null);
                   bump();
                 }}
                 className="flex-1 h-12 rounded-xl bg-surface-container font-bold"
@@ -956,6 +1092,66 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
             </div>
           </div>
         </div>
+      )}
+
+      {/* ============ OVERLAY: serie ============ */}
+      {serieOpen && (
+        <SeriePopup
+          session={s}
+          onApply={applySerie}
+          onClose={() => setSerieOpen(false)}
+          onApriStorico={() => { setSerieOpen(false); setStoricoOpen(true); }}
+        />
+      )}
+
+      {/* ============ OVERLAY: storico serie ============ */}
+      {storicoOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Storico serie">
+          <button type="button" aria-label="Chiudi storico" tabIndex={-1} onClick={() => setStoricoOpen(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant max-h-[80dvh] overflow-y-auto animate-slide-up pb-[max(1.25rem,var(--safe-bottom,0px))]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-sm text-headline-sm font-bold">Storico serie</h3>
+              <button type="button" onClick={() => setStoricoOpen(false)} aria-label="Chiudi" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-surface-container">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mt-3 flex flex-col gap-1.5">
+              {leggiSerieStorico().length === 0 && (
+                <p className="text-sm text-on-surface-variant text-center py-6">Nessuna serie registrata.</p>
+              )}
+              {leggiSerieStorico().map(e => (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => { setStoricoOpen(false); setStoricoSelezionata(e); }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-surface-container-low text-left active:bg-surface-container"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-bold text-[13px] text-on-surface truncate">{e.nome}</span>
+                    <span className="block font-label-caps text-[11px] text-on-surface-variant uppercase">{e.iso} · {e.atleti.length} atleti{e.salvata ? ' · salvata' : ''}</span>
+                  </span>
+                  <ChevronDown size={14} className="text-on-surface-variant shrink-0 -rotate-90" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ RISULTATI SERIE ============ */}
+      {risultati && (
+        <RisultatiSerie
+          data={risultati}
+          onClose={() => setRisultati(null)}
+          onSalva={() => handleSalvaTempi(risultati)}
+        />
+      )}
+      {storicoSelezionata && (
+        <RisultatiSerie
+          data={storicoSelezionata}
+          solaLettura
+          onClose={() => setStoricoSelezionata(null)}
+        />
       )}
 
       </>}

@@ -64,6 +64,17 @@ export interface VascaLane {
   pendingAuto: { athleteId: string; anchorT: number } | null;
 }
 
+export interface SerieInfo {
+  id: string;
+  /** Nome leggibile, es. "10×25 a 30 s". */
+  nome: string;
+  targetLaps: number | null;
+  distanzaMetri: number;
+  stile: string;
+  /** true dopo "Salva nei tempi" (idempotenza). */
+  salvata?: boolean;
+}
+
 export interface VascaSession {
   id: string;
   /** epoch ms del VIA generale (null finché la sessione è in 'pronta'). */
@@ -75,6 +86,8 @@ export interface VascaSession {
   pausedSessionAt: number | null;
   pausedWallAt: number | null;
   lanes: VascaLane[];
+  /** Serie di ripetizioni (es. 10×25 a 30 s); null = sessione libera. */
+  serie?: SerieInfo | null;
 }
 
 export const RIPARTENZA_PRESETS = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const;
@@ -119,7 +132,22 @@ export const createSession = (ripartenzaGenerale = 60): VascaSession => ({
   pausedSessionAt: null,
   pausedWallAt: null,
   lanes: [],
+  serie: null,
 });
+
+/** Una serie è "completata" quando ogni atleta ha fatto targetLaps giri o si è fermato. */
+export function serieCompletata(s: VascaSession): boolean {
+  const target = s.serie?.targetLaps;
+  if (target == null || target <= 0) return false;
+  let tot = 0;
+  for (const lane of s.lanes) {
+    for (const a of lane.atleti) {
+      tot++;
+      if (!a.fermo && a.laps.length < target) return false;
+    }
+  }
+  return tot > 0;
+}
 
 /** Orologio di sessione: si ferma quando la sessione è in 'ferma'. */
 export const sessionNow = (s: VascaSession): number => {
