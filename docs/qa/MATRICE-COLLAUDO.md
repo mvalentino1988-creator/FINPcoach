@@ -1,5 +1,5 @@
 # Matrice di collaudo — FINPcoach
-Generata da `scripts/qa/inventory.mjs` il 2026-11-26.
+Generata da `scripts/qa/inventory.mjs` il 2026-11-30.
 
 | Elemento | Tipo | Stato | Test |
 |---|---|---|---|
@@ -60,8 +60,12 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-26.
 | SezioneStoricoAtleta | componente | verde | src/components/schermate.test.tsx |
 | RegolamentiScreen | componente | verde | src/components/schermate.test.tsx |
 | RevisioneSchedaModal | componente | verde | src/components/piano.test.tsx |
+| risultatiSerie.test | componente (interno) | verde | src\components\risultatiSerie.test.tsx |
+| RisultatiSerie | componente | verde | src\components\risultatiSerie.test.tsx |
 | SchedeVascaScreen | componente | verde | src/components/schermate.test.tsx |
 | schermate.test | componente (interno) | verde | src\components\schermate.test.tsx |
+| seriePopup.test | componente (interno) | verde | src\components\seriePopup.test.tsx |
+| SeriePopup | componente | verde | src\components\seriePopup.test.tsx |
 | Sezione | componente | verde | src/components/schermate.test.tsx |
 | TempiRipartenzeScreen | componente | verde | src/components/schermate.test.tsx |
 | TestCalibrazioneModal | componente | verde | src/components/piano.test.tsx |
@@ -140,6 +144,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-26.
 | cronometroVasca::createAthlete | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::createLane | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::createSession | dominio | verde | src\domain\cronometroVasca.test.ts |
+| cronometroVasca::serieCompletata | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::sessionNow | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::effectiveRipartenza | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::refreshSession | dominio | verde | src\domain\cronometroVasca.test.ts |
@@ -267,6 +272,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-26.
 | firebaseSync | dati/storage | verde | src\data\firebaseSync.test.ts |
 | kvStore | dati/storage | verde | src\data\kvStore.test.ts |
 | migrations | dati/storage | verde | src\data\migrations.test.ts |
+| nomi | dati/storage | verde | src\data\nomi.test.ts |
 | snapshotAutomatico | dati/storage | verde | src\data\snapshotAutomatico.test.ts |
 | staticData | dati/storage | non provato | — — motivo: wrapper di dati statici JSON: coperto dai test di dominio che leggono il dataset |
 | storage | dati/storage | verde | src\data\storage.test.ts |
