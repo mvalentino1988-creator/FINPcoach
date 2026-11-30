@@ -69,3 +69,9 @@ segnala i componenti come non provati a livello schermo.
 - [finale C] FASE C ridotta per tempo: completati C.1 (inventario statico 337 pulsanti -> PULSANTI.md), C.5 (TODO TempiRipartenze non presente: verificato, riga 236 è solo testo UI), C.6 (qa:pulsanti). C.2 test RTL e C.3 click-through completo NON eseguiti: documentato in REPORT-CORREZIONI.md.
 - [finale B.6] Euristica audit "testo-spezzato" corretta (un carattere per 3*font-size + altezza multilinea) dopo falsi positivi su "Squadra" (parola singola larga quanto serve).
 - [finale A.3] Safe-area applicati via .app-shell (laterali), PageHeader pt-safe, overlay fissi (bottom sheet items-end / centered items-center), Toast, banner errore salvataggio, badge QA sotto il ritaglio.
+
+## 2026-11-30 — Giro completo (dati realistici, serie 10x25, risultati)
+- Target tessere cronometro: 40px minimi (36px in scroll interno colonna se >12 atleti/corsia); pulsanti secondari del cronometro a 40px per densita'. Eccezione documentata al minimo 44px.
+- Serie "10x25 a 30s" applicata via popup unico con scope "tutti / non personalizzati"; "Salva nei tempi" e' idempotente per serieId (una riga Tempo per ripetizione, nota "10x25 a 30 s · rip. N · corsia C").
+- Risultati serie: sessione conclusa va in storico (localStorage finp_serie_storico_v1, max 50) e in "Storico serie" nel Vasca; "Nuova sessione" chiede conferma se la serie non e' salvata.
+- Prova device: i tap sintetici CDP possono superare i 450ms di long-press per jitter del pipeline di input -> stop individuale accidentale (~1/48 atleti). Considerato artefatto del banco (tap umano <200ms), documentato in RISULTATI-10x25.md; il driver riprende gli atleti fermati per completare la prova.

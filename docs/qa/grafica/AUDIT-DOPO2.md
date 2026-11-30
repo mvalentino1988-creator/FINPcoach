@@ -1,0 +1,665 @@
+# AUDIT GEOMETRICO — 2026-11-30T11:53:43.899Z
+
+Difetti totali: 4003 — bloccanti: 0
+
+## Conteggi per schermata/tipo
+
+- altro|contrasto: 52
+- altro|ellissi: 7
+- altro|sotto-ritaglio: 1
+- altro|sovrapposizione: 102
+- altro|target-piccolo: 50
+- dati|contrasto: 4
+- dati|fuori-schermo: 4
+- dati|overflow-orizzontale-el: 4
+- dati|sotto-ritaglio: 1
+- dati|sovrapposizione: 14
+- dati|target-piccolo: 8
+- fonti|contrasto: 4
+- fonti|ellissi: 13
+- fonti|sotto-ritaglio: 1
+- fonti|sovrapposizione: 19
+- fonti|target-piccolo: 17
+- oggi|contrasto: 4
+- oggi|ellissi: 5
+- oggi|sotto-ritaglio: 1
+- oggi|sovrapposizione: 9
+- oggi|target-piccolo: 6
+- piano-parametri|contrasto: 70
+- piano-parametri|ellissi: 100
+- piano-parametri|sotto-ritaglio: 1
+- piano-parametri|sovrapposizione: 471
+- piano-parametri|target-piccolo: 130
+- piano-parametri|testo-spezzato: 18
+- piano-programmazione|contrasto: 52
+- piano-programmazione|ellissi: 7
+- piano-programmazione|sotto-ritaglio: 1
+- piano-programmazione|sovrapposizione: 102
+- piano-programmazione|target-piccolo: 50
+- regia|contrasto: 5
+- regia|ellissi: 3
+- regia|sotto-ritaglio: 1
+- regia|sovrapposizione: 12
+- regia|target-piccolo: 18
+- regia|testo-piccolo: 24
+- scheda-atleta|contrasto: 22
+- scheda-atleta|ellissi: 17
+- scheda-atleta|sotto-ritaglio: 1
+- scheda-atleta|sovrapposizione: 262
+- scheda-atleta|testo-piccolo: 400
+- squadra|contrasto: 4
+- squadra|sotto-ritaglio: 1
+- squadra|sovrapposizione: 16
+- squadra|testo-piccolo: 400
+- vasca-cronometro|contrasto: 4
+- vasca-cronometro|ellissi: 122
+- vasca-cronometro|fuori-schermo: 8
+- vasca-cronometro|overflow-orizzontale-el: 4
+- vasca-cronometro|sotto-ritaglio: 15
+- vasca-cronometro|sovrapposizione: 469
+- vasca-cronometro|target-piccolo: 195
+- vasca-cronometro|testo-piccolo: 576
+- vasca-cronometro|testo-spezzato: 96
+
+## Dettaglio difetti
+
+- [oggi/dark-1.0-port] **contrasto** span — ratio=3.10 "Demo" fs=13
+- [oggi/dark-1.0-port] **ellissi** p — "FINP - Federazione Italiana Nu" sw=504 cw=371
+- [oggi/dark-1.0-port] **ellissi** span — "MAMISTVALOV ITZHAK" sw=124 cw=110
+- [oggi/dark-1.0-port] **ellissi** span — "BETTELLA FRANCESCO" sw=126 cw=102
+- [oggi/dark-1.0-port] **ellissi** span — "MAMISTVALOV ITZHAK" sw=124 cw=110
+- [oggi/dark-1.0-port] **target-piccolo** button — w=40 h=48 "Verifica aggiornamenti"
+- [oggi/dark-1.0-port] **target-piccolo** button — w=32 h=48 "F"
+- [oggi/dark-1.0-port] **target-piccolo** button — w=36 h=48 "M"
+- [oggi/dark-1.0-port] **target-piccolo** a — w=318 h=34 "https://www.finp.it/recor"
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "MAMISTVALOV ITZ" 65%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "MAMISTVALOV ITZ" 31%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "01:15.74" 35%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "" x "MAMISTVALOV ITZ" 65%
+- [oggi/dark-1.0-port] **sovrapposizione** button — "Regolamento WPS" x "" 100%
+- [oggi/chiaro-1.0-port] **contrasto** span — ratio=2.64 "Demo" fs=13
+- [oggi/dark-1.3-port] **contrasto** span — ratio=3.10 "Demo" fs=13
+- [oggi/dark-1.3-port] **ellissi** span — "Lunedì 30/11/2026" sw=196 cw=190
+- [oggi/dark-1.0-land] **contrasto** span — ratio=3.10 "Demo" fs=12
+- [oggi/dark-1.0-land] **target-piccolo** button — w=719 h=16 "Nessun backup: i dati son"
+- [oggi/dark-1.0-land] **target-piccolo** button — w=134 h=28 "Gara tra 8 gg"
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "" 57%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "" 92%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "" 92%
+- [oggi/dark-1.0-land] **sovrapposizione** button — "" x "" 82%
+- [oggi/dark-1.0-land] **sotto-ritaglio** button — ""
+- [squadra/dark-1.0-port] **contrasto** span — ratio=3.10 "Demo" fs=13
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB3 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB7 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB7 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB8 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM6"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB3 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB6 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB2 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB12 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM6"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM6"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB9 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB5 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM8"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM7"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB8 · SM10"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM4"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM5"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM2"
+- [squadra/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM5"
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [squadra/dark-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [squadra/chiaro-1.0-port] **contrasto** span — ratio=2.64 "Demo" fs=13
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB3 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB7 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB7 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB8 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM6"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB3 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB6 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB2 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB12 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM6"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM6"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB9 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB5 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM8"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM7"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB8 · SM10"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM4"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM5"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM2"
+- [squadra/chiaro-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM5"
+- [squadra/chiaro-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [squadra/chiaro-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [squadra/chiaro-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [squadra/chiaro-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [squadra/dark-1.3-port] **contrasto** span — ratio=3.10 "Demo" fs=13
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB3 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB7 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB7 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB8 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM6"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB3 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB6 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB2 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB12 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM6"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM6"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB9 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB5 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM8"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM7"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB8 · SM10"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM4"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM5"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM2"
+- [squadra/dark-1.3-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM5"
+- [squadra/dark-1.3-port] **sovrapposizione** button — "" x "" 30%
+- [squadra/dark-1.3-port] **sovrapposizione** button — "" x "" 31%
+- [squadra/dark-1.3-port] **sovrapposizione** button — "" x "" 31%
+- [squadra/dark-1.3-port] **sovrapposizione** button — "" x "" 30%
+- [squadra/dark-1.0-land] **contrasto** span — ratio=3.10 "Demo" fs=12
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S2 · SB3 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S7 · SB7 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB7 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S7 · SB8 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM6"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB3 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S7 · SB6 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB2 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S13 · SB12 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM6"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM6"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S9 · SB9 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S6 · SB5 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM8"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM7"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S9 · SB8 · SM10"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM4"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM5"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM2"
+- [squadra/dark-1.0-land] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM5"
+- [squadra/dark-1.0-land] **sovrapposizione** button — "" x "" 27%
+- [squadra/dark-1.0-land] **sovrapposizione** button — "" x "" 39%
+- [squadra/dark-1.0-land] **sovrapposizione** button — "" x "" 39%
+- [squadra/dark-1.0-land] **sovrapposizione** button — "" x "" 38%
+- [squadra/dark-1.0-land] **sotto-ritaglio** button — ""
+- [scheda-atleta/dark-1.0-port] **contrasto** span — ratio=3.10 "Demo" fs=13
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB3 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB11 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB7 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB7 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB8 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM6"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB13 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB3 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB4 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S7 · SB6 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB2 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB3 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB12 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S4 · SB5 · SM5"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB6 · SM6"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB9 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB14 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB6 · SM6"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM3"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S13 · SB13 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM6"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB9 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM1"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB11 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S6 · SB5 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM8"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S8 · SB8 · SM7"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S2 · SB2 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM12"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S11 · SB12 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB11 · SM9"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S10 · SB9 · SM11"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S9 · SB8 · SM10"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S1 · SB1 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB4 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB14 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S14 · SB13 · SM14"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM4"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB5 · SM5"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S12 · SB12 · SM13"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S3 · SB2 · SM2"
+- [scheda-atleta/dark-1.0-port] **testo-piccolo** span — fontSize=11.0 "S5 · SB4 · SM5"
+- [scheda-atleta/dark-1.0-port] **contrasto** span — ratio=1.28 "Attenzione" fs=12
+- [scheda-atleta/dark-1.0-port] **contrasto** div — ratio=1.00 "Condizione termorego" fs=14
+- [scheda-atleta/dark-1.0-port] **contrasto** span — ratio=1.27 "Info" fs=12
+- [scheda-atleta/dark-1.0-port] **contrasto** div — ratio=1.00 "Classificazione non " fs=14
+- [scheda-atleta/dark-1.0-port] **contrasto** span — ratio=1.27 "Info" fs=12
+- [scheda-atleta/dark-1.0-port] **contrasto** div — ratio=1.00 "Volume ridotto al 70" fs=14
+- [scheda-atleta/dark-1.0-port] **ellissi** h4 — "Specifiche Regolamento FINP / " sw=393 cw=140
+- [scheda-atleta/dark-1.0-port] **ellissi** span — "In acqua con presa al muretto " sw=343 cw=77
+- [scheda-atleta/dark-1.0-port] **ellissi** span — "Nessun ausilio di contatto est" sw=292 cw=58
+- [scheda-atleta/dark-1.0-port] **ellissi** span — "Ammesso tocco con una sola man" sw=495 cw=53
+- [scheda-atleta/dark-1.0-port] **ellissi** span — "Analisi Specialistica AI & Sti" sw=317 cw=274
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "" x "" 35%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "" x "" 33%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "Filtri" x "" 94%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** button — "⋯" x "" 85%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "In revisione" 39%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Passaporto Uffi" 83%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Ferrigno Teodor" x "Passaporto Uffi" 72%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S12 · SB11 · SM" x "Passaporto Uffi" 46%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Biomeccanica" 89%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Sacchi Anastasi" x "Biomeccanica" 72%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S14 · SB14 · SM" x "Progressione" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Attenzione" 86%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Di Bartolomeo B" x "Attenzione" 45%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Condizione term" 46%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Classificazione" 36%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Classificazione" 49%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S7 · SB7 · SM7" x "Classificazione" 21%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Volume ridotto " 66%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Velocità Target" 47%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Efficienza Sciv" 59%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Max Lattato Ema" 77%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Doria Luisa" x "Max Lattato Ema" 61%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S4 · SB5 · SM5" x "Max Lattato Ema" 23%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Test Lattato FI" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Vercesi Costant" x "Test Lattato FI" 51%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S5 · SB5 · SM6" x "" 38%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Specifiche Rego" 83%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Partenza:" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Zullo Federica" x "Partenza:" 47%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S7 · SB8 · SM7" x "In acqua con pr" 39%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Tapper & Ausili" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Valbonesi Irene" x "Tapper & Ausili" 67%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S12 · SB13 · SM" x "Nessun ausilio " 58%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Virata & Tocco:" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Zaccone Maddale" x "Virata & Tocco:" 65%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "S1 · SB1 · SM2" x "Ammesso tocco c" 48%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Gare ammissibil" 38%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "Gare ammissibil" 37%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** div — "" x "200 m Stile lib" 100%
+- [scheda-atleta/dark-1.0-port] **sovrapposizione** span — "Di Bartolomeo Y" x "200 m Stile lib" 74%

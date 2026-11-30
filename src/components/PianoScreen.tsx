@@ -131,6 +131,7 @@ export const PianoScreen: React.FC = () => {
   const [menuAltroOpen, setMenuAltroOpen] = useState(false);
   const [microFocusId, setMicroFocusId] = useState<number | null>(null);
   const [espandiTutti, setEspandiTutti] = useState(false);
+  const [gareAperte, setGareAperte] = useState(false);
 
   // Form nuova stagione
   const oggi = todayISO();
@@ -1351,15 +1352,22 @@ export const PianoScreen: React.FC = () => {
       {/* Gare della stagione e iscrizioni — sotto la timeline e il volume */}
       {stagione && gare.length > 0 && (
         <section className="overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
-          <div className="flex items-center gap-3 border-b border-border-hairline bg-surface-container-low px-4 py-3">
+          <button
+            type="button"
+            onClick={() => setGareAperte(v => !v)}
+            aria-expanded={gareAperte}
+            className="flex w-full items-center gap-3 border-b border-border-hairline bg-surface-container-low px-4 py-3 text-left"
+          >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
               <Flag size={17} />
             </span>
-            <div>
-              <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">Gare e iscrizioni</h2>
-              <p className="text-xs text-on-surface-variant">Iscrizioni per gara con eventi ammissibili (programma WPS) e avvisi su assenze.</p>
-            </div>
-          </div>
+            <span className="min-w-0 flex-1">
+              <span className="block font-headline-sm text-headline-sm font-bold text-on-surface">Gare e iscrizioni</span>
+              <span className="block text-xs text-on-surface-variant">{gare.length} gare · {iscrizioniGare.length} iscrizioni</span>
+            </span>
+            <ChevronRight size={18} className={`shrink-0 text-on-surface-variant transition-transform ${gareAperte ? 'rotate-90' : ''}`} />
+          </button>
+          {gareAperte && (
           <div className="space-y-2 p-4">
             {[...gare]
               .sort((a, b) => a.dal.localeCompare(b.dal))
@@ -1377,6 +1385,7 @@ export const PianoScreen: React.FC = () => {
                 </div>
               ))}
           </div>
+          )}
         </section>
       )}
 

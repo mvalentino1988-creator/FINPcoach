@@ -382,3 +382,23 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 - FASE A: completata tranne test esaustivo overlay (dispositivo non supporta l'emulazione cutout — verificato e documentato); FASE B: B.1-B.5 corretti, audit bloccanti=0; FASE C: solo C.1/C.5/C.6 (inventario + qa:pulsanti + TODO verificato); C.2/C.3 tagliati per tempo; FASE D saltata.
 - Prova device: .qa reinstallata, __finpInsets verificato in portrait e landscape (rotazione reale), audit CDP su 7 schermate; app di produzione install -r + avvio senza FATAL; impostazioni telefono ripristinate.
 - Non provato: click-through pulsanti, contrasto formale, screenshot visivi (audit solo geometrico), overlay cutout multipli, FASE D.
+
+---
+
+## Giro completo 2026-11-30 — dati realistici, serie 10×25, risultati
+
+### Fatto e verificato
+- **Contenuti dimostrativi realistici**: nomi/cognomi italiani deterministici (`src/data/nomi.ts`, test anti-omonimia vs `records.json`); seed, stress-100 e stress-300x3 senza marcatori artificiali; gare e stagione credibili; `meta.simulato` persistito + pillola "Demo" + doppia conferma all'importazione nell'app normale con snapshot automatico.
+- **Schermate essenziali**: Oggi (card unica, Attenzioni bottom sheet, Dettagli popup, riposo senza CTA/volumi), Squadra (barra unica + popup Filtri/⋯, righe compatte, scheda con tab), Piano (intestazione compatta, ⋯ menu, gare accordion), Dati/Fonti/Altro senza testi da sviluppatore.
+- **Regia corsie**: barra compatta, tray Non assegnati, Non presenti in popup, Suggerisci solo-presenti con limite corsia, "Presenti di oggi" in un tocco.
+- **Serie 10×25 a 30 s**: popup unico (preset, target ripetizioni, distanza, ripartenza generale, intervallo con scope), chip n/target, auto-stop, "Serie completata" → apertura automatica Risultati.
+- **Risultati serie**: filtri/ordinamenti/dettaglio/riepilogo, storico persistente, Salva nei tempi idempotente per serieId, copia/condividi/CSV.
+- **Verifiche**: 550/550 test, tsc pulito, eslint 0 errori; prova device .qa 48 atleti × 10 lap in portrait e font 1.3 (480/480 lap, p95 errore 510 ms, 0 tocchi persi, 0 errori, memoria stabile); layout-audit esteso (contrasto alpha, contorno ≤25%, overflow per elemento, insets sintetici).
+
+### Tagliato / non completato
+- FASE 6.3 Diagnostica in Altro e FASE 6.4 vibrazione lap/stop: non implementati (tempo).
+- Click-through completo dei 397 pulsanti: solo flussi principali via `device-pulsanti.mjs`; il resto resta "non verificato" in `PULSANTI.md`.
+- Audit DOPO2: restano difetti non bloccanti (sovrapposizioni minori, testi piccoli ereditati, ellissi su righe-gara — le righe gara sono a riga singola per specifica, il troncamento è atteso su nomi lunghi).
+
+### Non provato a mano
+- TalkBack, stampa reale su stampante, condividi verso app esterne (solo formato generato).

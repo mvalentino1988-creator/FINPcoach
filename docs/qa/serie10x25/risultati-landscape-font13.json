@@ -1,0 +1,338 @@
+{
+  "mode": "landscape-font13",
+  "durataSec": 422.43,
+  "atleti": 48,
+  "targetLaps": 10,
+  "taps": 480,
+  "lapsTotali": 480,
+  "atletiFermi": 48,
+  "risultatiAuto": true,
+  "lapErrorMs": {
+    "n": 480,
+    "min": 0,
+    "max": 671,
+    "p50": 76,
+    "p95": 345,
+    "mean": 107.75625
+  },
+  "lapErrorSigned": {
+    "n": 480,
+    "min": -18,
+    "max": 671,
+    "p50": 76,
+    "p95": 345,
+    "mean": 107.32708333333333
+  },
+  "cadenza": {
+    "n": 42,
+    "ok150": 42,
+    "diffs": [
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000
+    ]
+  },
+  "missedTaps": 0,
+  "resumesAccidentali": 0,
+  "rafLatencyMs": {
+    "n": 32,
+    "min": 4,
+    "max": 77,
+    "p50": 13,
+    "p95": 25,
+    "mean": 15.375
+  },
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "consoleErrorSamples": [],
+  "pageErrorSamples": [],
+  "jankyFrames": {
+    "total": 120,
+    "janky": 0
+  },
+  "memBefore": "TOTAL   264446",
+  "memAfter": "TOTAL   301490",
+  "salvaTempi": "menu=ok click=ok tempi 5928->6408",
+  "storico": 1,
+  "lapErrorsDetail": [
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 2,
+      "dur": 16407,
+      "trueMs": 16151,
+      "err": 256
+    },
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 4,
+      "dur": 15206,
+      "trueMs": 15013,
+      "err": 193
+    },
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 5,
+      "dur": 16835,
+      "trueMs": 16595,
+      "err": 240
+    },
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 6,
+      "dur": 16530,
+      "trueMs": 16026,
+      "err": 504
+    },
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 9,
+      "dur": 16725,
+      "trueMs": 16470,
+      "err": 255
+    },
+    {
+      "aid": "at-1",
+      "lane": 1,
+      "lap": 10,
+      "dur": 16054,
+      "trueMs": 15901,
+      "err": 153
+    },
+    {
+      "aid": "at-3",
+      "lane": 1,
+      "lap": 2,
+      "dur": 21773,
+      "trueMs": 21603,
+      "err": 170
+    },
+    {
+      "aid": "at-3",
+      "lane": 1,
+      "lap": 6,
+      "dur": 21887,
+      "trueMs": 21728,
+      "err": 159
+    },
+    {
+      "aid": "at-3",
+      "lane": 1,
+      "lap": 8,
+      "dur": 20706,
+      "trueMs": 20465,
+      "err": 241
+    },
+    {
+      "aid": "at-4",
+      "lane": 1,
+      "lap": 3,
+      "dur": 36741,
+      "trueMs": 36385,
+      "err": 356
+    },
+    {
+      "aid": "at-5",
+      "lane": 1,
+      "lap": 4,
+      "dur": 27991,
+      "trueMs": 27825,
+      "err": 166
+    },
+    {
+      "aid": "at-5",
+      "lane": 1,
+      "lap": 5,
+      "dur": 26754,
+      "trueMs": 26384,
+      "err": 370
+    },
+    {
+      "aid": "at-6",
+      "lane": 1,
+      "lap": 3,
+      "dur": 20304,
+      "trueMs": 19784,
+      "err": 520
+    },
+    {
+      "aid": "at-6",
+      "lane": 1,
+      "lap": 4,
+      "dur": 18290,
+      "trueMs": 17952,
+      "err": 338
+    },
+    {
+      "aid": "at-7",
+      "lane": 1,
+      "lap": 1,
+      "dur": 31861,
+      "trueMs": 31667,
+      "err": 194
+    },
+    {
+      "aid": "at-7",
+      "lane": 1,
+      "lap": 8,
+      "dur": 32337,
+      "trueMs": 32111,
+      "err": 226
+    },
+    {
+      "aid": "at-8",
+      "lane": 1,
+      "lap": 3,
+      "dur": 24934,
+      "trueMs": 24691,
+      "err": 243
+    },
+    {
+      "aid": "at-8",
+      "lane": 1,
+      "lap": 9,
+      "dur": 25824,
+      "trueMs": 25579,
+      "err": 245
+    },
+    {
+      "aid": "at-9",
+      "lane": 2,
+      "lap": 2,
+      "dur": 18172,
+      "trueMs": 17987,
+      "err": 185
+    },
+    {
+      "aid": "at-9",
+      "lane": 2,
+      "lap": 4,
+      "dur": 17114,
+      "trueMs": 16849,
+      "err": 265
+    },
+    {
+      "aid": "at-9",
+      "lane": 2,
+      "lap": 7,
+      "dur": 17725,
+      "trueMs": 17293,
+      "err": 432
+    },
+    {
+      "aid": "at-9",
+      "lane": 2,
+      "lap": 8,
+      "dur": 16922,
+      "trueMs": 16724,
+      "err": 198
+    },
+    {
+      "aid": "at-9",
+      "lane": 2,
+      "lap": 9,
+      "dur": 16829,
+      "trueMs": 16405,
+      "err": 424
+    },
+    {
+      "aid": "at-10",
+      "lane": 2,
+      "lap": 1,
+      "dur": 26649,
+      "trueMs": 26410,
+      "err": 239
+    },
+    {
+      "aid": "at-10",
+      "lane": 2,
+      "lap": 2,
+      "dur": 26037,
+      "trueMs": 25841,
+      "err": 196
+    },
+    {
+      "aid": "at-10",
+      "lane": 2,
+      "lap": 5,
+      "dur": 24335,
+      "trueMs": 24134,
+      "err": 201
+    },
+    {
+      "aid": "at-12",
+      "lane": 2,
+      "lap": 1,
+      "dur": 20620,
+      "trueMs": 20464,
+      "err": 156
+    },
+    {
+      "aid": "at-12",
+      "lane": 2,
+      "lap": 6,
+      "dur": 19993,
+      "trueMs": 19770,
+      "err": 223
+    },
+    {
+      "aid": "at-13",
+      "lane": 2,
+      "lap": 6,
+      "dur": 28353,
+      "trueMs": 28181,
+      "err": 172
+    },
+    {
+      "aid": "at-14",
+      "lane": 2,
+      "lap": 1,
+      "dur": 36502,
+      "trueMs": 36033,
+      "err": 469
+    }
+  ]
+}

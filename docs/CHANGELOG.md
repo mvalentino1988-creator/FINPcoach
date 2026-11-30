@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.3.0 — Dati dimostrativi realistici, serie 10×25 e risultati (2026-11-30)
+
+- **Contenuti demo realistici**: `src/data/nomi.ts` (137 nomi M + 134 F, 1287 cognomi deterministici con seme, verifica anti-omonimia contro `records.json`); seed e `gen-stress` senza marcatori "SIM-"; condizioni, note, gare ("Trofeo Città di Varese", "Coppa Italia Paralimpica - Fase regionale") e stagione "Stagione 2026/27" credibili.
+- **Flag demo esplicito**: `meta.simulato` persistito nel backup; pillola "Demo" in intestazione solo con dati dimostrativi; import di backup simulato nell'app normale richiede doppia conferma + snapshot automatico.
+- **Schermate essenziali**: Oggi (una card seduta, Attenzioni in bottom sheet, Dettagli in popup, riposo senza CTA), Squadra (barra unica ricerca+Filtri+⋯, riga atleta compatta, scheda con tab), Piano (intestazione compatta, ⋯ menu, gare in accordion), Dati/Fonti/Altro senza testi per sviluppatori.
+- **Regia corsie compatta**: barra unica (stepper, Suggerisci, Svuota, ⋯), tray "Non assegnati" comprimibile, "Non presenti" in popup, suggerisci solo presenti con limite per corsia (`MAX_ATLETI_CORISIA`), "Presenti di oggi" in un tocco.
+- **Cronometro serie**: popup "Serie" unico (preset 10×25 a 30 s, target ripetizioni, distanza 25/50/100, ripartenza generale, intervallo 0/5/10/15 s con scope tutti/non personalizzati); chip `n/target` e badge ↺ sulle tessere; auto-stop alla ripetizione target; "Serie completata" con apertura automatica dei risultati.
+- **Risultati serie**: schermata dedicata (filtro corsia, ordinamenti, dettaglio atleta, riepilogo squadra, copia/condividi/CSV/stampa), storico persistente (`finp_serie_storico_v1`, max 50) in "Storico serie" del Vasca, "Salva nei tempi" idempotente per `serieId` (una Tempo per ripetizione).
+- **QA**: `layout-audit.mjs` esteso (contrasto con alpha compositing corretto, contorno ≤25%, overflow orizzontale per elemento, simula ritagli `--safe-*`/`--cutout-*`); `device-serie-10x25.mjs` (prova 48 atleti × 10 lap con tap reali); `device-pulsanti.mjs` (click-through flussi principali); `PULSANTI.md` rigenerato (397 pulsanti); `PROVA-UTENTE.md` aggiornata.
+- **Device .qa**: prova serie 10×25 portrait+font13 — 480/480 lap, errore lap p95=510 ms, 0 tocchi persi, 0 errori console, memoria stabile, salvataggio idempotente.
+
 ## 0.2.3 — Collaudo a pieno regime 100/48 (2026-11-19)
 
 - **Stress test automatici**: dataset deterministico 100 atleti simulati / 48 presenti (`scripts/qa/gen-stress.mjs`, `src/test/stressDataset`); budget prestazione dominio e test di correttezza/corsie/piano atleta in `src/domain/stress.test.ts`.

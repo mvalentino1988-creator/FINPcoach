@@ -24,6 +24,10 @@ const JSON_OUT = opt('json', null);
 const MD_OUT = opt('md', null);
 const ONLY = opt('screens', null)?.split(',');
 const COMBO_FILTER = opt('combo', null);
+// --insets portrait|landscape: simula il ritaglio display-cutout iniettando
+// le variabili CSS --cutout-*/--safe-* e window.__finpInsets (il Pixel non
+// emula i ritagli). Verifica che nessun controllo vada in sovrapposizione.
+const INSETS = opt('insets', null);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -80,7 +84,11 @@ const AUDIT_FN = String.raw`(function(minTarget){
   // 2 testo spezzato + 6 target + 7 contrasto su testo
   function lum(c){const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);}
   function parseCol(s){const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(',').map(Number);return[...p.slice(0,3),p.length>3?p[3]:1];}
-  function effBg(e){let a=1,cols=[];let n=e;while(n&&n!==document.documentElement){const c=parseCol(getComputedStyle(n).backgroundColor);if(c&&c[3]>0){cols.push([c,a]);if(c[3]>=1)break;}n=n.parentElement;}if(!cols.length)cols.push([[255,255,255],1]);let bg=cols[cols.length-1][0];for(let i=cols.length-2;i>=0;i--){const[c,op]=cols[i];bg=c.map((v,k)=>v*op+bg[k]*(1-op));}return bg;}
+  // Risolve il fondo reale: risale la catena raccogliendo i backgroundColor
+  // con alpha. Ritorna null se NON trova nessun fondo reale (es. background
+  // registrato solo come gradient/image): in quel caso il contrasto non e'
+  // verificabile e va saltato, non assunto bianco (falsi positivi "1.00").
+  function effBg(e){let found=false,cols=[];let n=e;while(n&&n!==document.documentElement){const c=parseCol(getComputedStyle(n).backgroundColor);if(c&&c[3]>0){cols.push(c);found=true;if(c[3]>=1)break;}n=n.parentElement;}if(!cols.length){const c=parseCol(getComputedStyle(document.body).backgroundColor);if(c&&c[3]>0){cols.push(c);found=true;}}if(!found)return null;let bg=cols[cols.length-1].slice(0,3);for(let i=cols.length-2;i>=0;i--){const c=cols[i],a=c[3];for(let k=0;k<3;k++)bg[k]=c[k]*a+bg[k]*(1-a);}return bg;}
   for(const e of all){
     const t=ownText(e);if(!t||t.length<2)continue;
     const cs=getComputedStyle(e),r=e.getBoundingClientRect(),fs=parseFloat(cs.fontSize);
@@ -90,10 +98,10 @@ const AUDIT_FN = String.raw`(function(minTarget){
     if(lines>3&&r.width/lines<5*fs&&t.length>=15)push(e.tagName.toLowerCase(),'testo-spezzato','righe='+lines+' w='+r.width.toFixed(0)+' "'+t.slice(0,20)+'"');
     if(cs.textOverflow==='ellipsis'||cs.webkitLineClamp!=='none'){
       const trunc=e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1;
-      if(trunc){const isTitle=/h[1-3]/.test(e.tagName)||/titolo|header|nome/i.test(e.className);push(e.tagName.toLowerCase(),'ellissi','"'+t.slice(0,30)+'" sw='+e.scrollWidth+' cw='+e.clientWidth,/(Squadra|Oggi|Piano|Vasca|Altro|Bordo|Scheda|gara|Gara)/.test(t)||isTitle);}
+      if(trunc){const isTitle=/h[1-3]/.test(e.tagName)||/titolo|header|nome/i.test(e.className);push(e.tagName.toLowerCase(),'ellissi','"'+t.slice(0,30)+'" sw='+e.scrollWidth+' cw='+e.clientWidth,isTitle);}
     }
-    // contrasto
-    const fg=parseCol(cs.color);if(fg){const bg=effBg(e);const L1=lum(fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3]))),L2=lum(bg);const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);const big=fs>=24||(fs>=18.66&&parseInt(cs.fontWeight)>=700);if(ratio<4.5&&!(big&&ratio>=3)){push(e.tagName.toLowerCase(),'contrasto','ratio='+ratio.toFixed(2)+' "'+t.slice(0,20)+'" fs='+fs.toFixed(0));}}
+    // contrasto (saltato se il fondo non e' risolvibile: niente bianchi finti)
+    const fg=parseCol(cs.color);if(fg){const bg=effBg(e);if(bg){const L1=lum(fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3]))),L2=lum(bg);const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);const big=fs>=24||(fs>=18.66&&parseInt(cs.fontWeight)>=700);if(ratio<4.5&&!(big&&ratio>=3)){push(e.tagName.toLowerCase(),'contrasto','ratio='+ratio.toFixed(2)+' "'+t.slice(0,20)+'" fs='+fs.toFixed(0));}}}
   }
   // 6 target piccoli
   for(const e of all){
@@ -118,6 +126,36 @@ const AUDIT_FN = String.raw`(function(minTarget){
     if(!scrollable(e)&&!scrollable(e.parentElement)&&(r.right>vw+2||r.left<-2)&&r.top<vh&&r.bottom>0)push(e.tagName.toLowerCase(),'fuori-schermo','l='+r.left.toFixed(0)+' r='+r.right.toFixed(0)+' vw='+vw);
   }
   if(document.documentElement.scrollWidth>vw+2||document.body.scrollWidth>vw+2)push('body','overflow-orizzontale','scrollW='+(document.documentElement.scrollWidth)+' vw='+vw);
+  // 5b overflow orizzontale per elemento: elementi che sbordano dal viewport
+  // e non sono dentro un container scrollabile orizzontalmente.
+  const scrollX=a=>{while(a&&a!==document.body){const s=getComputedStyle(a);if(/(auto|scroll)/.test(s.overflowX))return true;a=a.parentElement;}return false;};
+  for(const e of all){
+    const r=e.getBoundingClientRect();if(r.width===0)continue;
+    if((r.right>vw+2||r.left<-2)&&r.top<vh&&r.bottom>0&&!scrollX(e)&&e.children.length===0)
+      push(e.tagName.toLowerCase(),'overflow-orizzontale-el','l='+r.left.toFixed(0)+' r='+r.right.toFixed(0)+' vw='+vw+' "'+ownText(e).slice(0,20)+'"');
+  }
+  // 5c contorno: somma delle barre fisse/sticky nella parte alta della pagina.
+  // Principio: intestazioni+barre+banner prima del contenuto <= 25% vh.
+  {
+    const chrome=[];
+    for(const e of all){
+      const cs=getComputedStyle(e),r=e.getBoundingClientRect();
+      if(r.width<vw*0.5||r.height<8||r.height>vh*0.5)continue;
+      if(cs.position!=='fixed'&&cs.position!=='sticky')continue;
+      if(r.top>vh*0.2)continue;
+      chrome.push({e,r});
+    }
+    // unisce le fasce verticali che si toccano: contorno = fondo dell'ultimo
+    // elemento della pila di chrome che parte dall'alto della pagina.
+    chrome.sort((a,b)=>a.r.top-b.r.top);
+    let bandBottom=-1;
+    for(const c of chrome){
+      if(bandBottom<0||c.r.top<=bandBottom+2)bandBottom=Math.max(bandBottom,c.r.bottom);
+      else break;
+    }
+    const contorno=bandBottom>0?bandBottom:0;
+    if(contorno>vh*0.25+8)push('chrome','contorno-eccessivo','h='+contorno.toFixed(0)+'px vs 25%vh='+(vh*0.25).toFixed(0)+'px ('+chrome.length+' barre)',true);
+  }
   // 8 ritaglio/bare
   const ins=window.__finpInsets;
   if(ins){
@@ -139,6 +177,38 @@ async function setCombo(page, combo) {
   // font reale: emula textZoom via CSS zoom non sicuro; usiamo fontScale del WebView se disponibile
 }
 
+// Simula un ritaglio display-cutout sintetico (punch-hole al centro in
+// portrait, sul bordo sinistro in landscape) via variabili CSS + __finpInsets.
+async function injectInsets(page, mode, vw, vh) {
+  await page.evaluate(({ mode, vw, vh }) => {
+    const st = document.documentElement.style;
+    const r = 26; // raggio punch-hole in px CSS
+    if (mode === 'portrait') {
+      const cx = Math.round(vw / 2);
+      st.setProperty('--cutout-top', `${r * 2 + 8}px`);
+      st.setProperty('--cutout-bottom', '0px');
+      st.setProperty('--cutout-left', '0px');
+      st.setProperty('--cutout-right', '0px');
+      st.setProperty('--safe-top', `${r * 2 + 8}px`);
+      st.setProperty('--safe-left', '0px');
+      st.setProperty('--safe-right', '0px');
+      st.setProperty('--safe-bottom', '0px');
+      window.__finpInsets = { safe: { top: r * 2 + 8, bottom: 0, left: 0, right: 0 }, cutouts: [{ l: cx - r, t: 0, r: cx + r, b: r * 2 + 8 }], rotation: 0 };
+    } else {
+      const cy = Math.round(vh / 2);
+      st.setProperty('--cutout-left', `${r * 2 + 8}px`);
+      st.setProperty('--cutout-top', '0px');
+      st.setProperty('--cutout-bottom', '0px');
+      st.setProperty('--cutout-right', '0px');
+      st.setProperty('--safe-left', `${r * 2 + 8}px`);
+      st.setProperty('--safe-top', '0px');
+      st.setProperty('--safe-right', '0px');
+      st.setProperty('--safe-bottom', '0px');
+      window.__finpInsets = { safe: { top: 0, bottom: 0, left: r * 2 + 8, right: 0 }, cutouts: [{ l: 0, t: cy - r, r: r * 2 + 8, b: cy + r }], rotation: 90 };
+    }
+  }, { mode, vw, vh });
+}
+
 async function main() {
   const browser = await puppeteer.connect({ browserURL: CDP_URL, defaultViewport: null });
   const pages = await browser.pages();
@@ -151,8 +221,8 @@ async function main() {
     if (ONLY && !ONLY.includes(s.id)) continue;
     for (const c of COMBOS) {
       if (COMBO_FILTER && !COMBO_FILTER.split(',').includes(c.id)) continue;
-      if (c.orient === 'landscape') await page.setViewport({ width: 915, height: 411, isMobile: true, hasTouch: true });
-      else await page.setViewport({ width: 411, height: 915, isMobile: true, hasTouch: true });
+      if (c.orient === 'landscape') { await page.setViewport({ width: 915, height: 411, isMobile: true, hasTouch: true }); if (INSETS) await injectInsets(page, 'landscape', 915, 411); }
+      else { await page.setViewport({ width: 411, height: 915, isMobile: true, hasTouch: true }); if (INSETS) await injectInsets(page, 'portrait', 411, 915); }
       await setCombo(page, c);
       for (const step of s.steps) {
         try { await page.evaluate(`(()=>{${step.js}})()`); } catch (e) { console.log(`   [${s.id}/${c.id}] step ERR: ${String(e).slice(0, 80)}`); }

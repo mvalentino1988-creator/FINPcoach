@@ -94,3 +94,9 @@ Formato: `id | stato (da fare/in corso/fatto/bloccato) | hash commit | nota`
 |------|-------|-------|------|
 | FASE 0 base | fatto | t+12 | .qa attiva con stress-100, prima2/ 15 screenshot, AUDIT-PRIMA2 (4624 difetti, 4 bloccanti — quasi tutti falsi positivi contrasto) |
 | FASE 1 contenuti | fatto | t+32 | nomi.ts (137M+134F nomi, 1287 cognomi), gen-stress senza SIM-, seed 48 nomi realistici, meta.simulato persistito + badge DEMO + doppia conferma import, customWorkouts validator fix, stress-100/300x3 rigenerati, nomi.test.ts verde |
+| FASE 2 schermate | fatto | t+55 | Squadra barra unica+popup filtri/menu, Oggi card seduta+attenzioni, Piano header compatto |
+| FASE 3 regia | fatto | t+70 | barra compatta, tray non assegnati, suggerisci solo presenti con limite corsia |
+| FASE 4+5 codice | fatto | t+95 | SeriePopup, serie nel dominio, auto-stop target, RisultatiSerie+storico+salva tempi, 550 test verdi |
+| FASE 4.5 device | fatto | t+200 | 4 run serie 10x25: portrait/landscape x font 1.0/1.3 — font13 480/480 lap, p95 errore 345-510ms, 0 tocchi persi, 0 errori; landscape+font13 pulita |
+| FASE 6 strumenti | fatto | t+215 | layout-audit esteso (contrasto alpha, contorno<=25%, overflow-el, insets sintetici), accordion Gare e iscrizioni, role=dialog scheda atleta, device-pulsanti 16 flussi ok, badge QA "DEMO" |
+| FASE 7 consegna | in corso | t+220 | build+install .qa ok, docs aggiornati, commit+push |

@@ -490,7 +490,7 @@ class MainActivity : ComponentActivity() {
                     if (document.getElementById('finp-qa-badge')) return;
                     var d = document.createElement('div');
                     d.id = 'finp-qa-badge';
-                    d.textContent = 'QA · dati simulati';
+                    d.textContent = 'QA · DEMO';
                     d.style.cssText = 'position:fixed;top:max(6px, calc(var(--safe-top, 0px) + 2px));left:50%;transform:translateX(-50%);z-index:2147483647;background:#DC2626;color:#fff;font:700 12px/1.5 sans-serif;padding:4px 14px;border-radius:0 0 10px 10px;pointer-events:none;letter-spacing:.05em;box-shadow:0 1px 4px rgba(0,0,0,.35);';
                     (document.body || document.documentElement).appendChild(d);
                   } catch (e) {}

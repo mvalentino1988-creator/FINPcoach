@@ -179,7 +179,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
             FINP<span className="text-on-surface font-normal">coach</span>
           </span>
           <span className="hidden min-[420px]:inline text-outline-variant text-xs shrink-0">·</span>
-          <span className="font-headline-sm text-headline-sm font-semibold text-on-surface min-w-0">
+          <span className="font-headline-sm text-headline-sm font-semibold text-on-surface min-w-0 whitespace-nowrap">
             {CONTESTO[currentTab]}
           </span>
         </button>
@@ -199,7 +199,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
-              <span className="font-label-caps text-label-caps uppercase text-on-surface">
+              <span className="hidden min-[430px]:inline font-label-caps text-label-caps uppercase text-on-surface">
                 {stagione.vascaMetri}m LIVE
               </span>
             </div>

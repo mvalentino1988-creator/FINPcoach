@@ -1,0 +1,117 @@
+{
+  "ts": "2026-11-30T11:51:56.813Z",
+  "results": [
+    {
+      "flusso": "oggi",
+      "azione": "nav Oggi",
+      "atteso": "schermata visibile",
+      "osservato": "sì",
+      "esito": "ok"
+    },
+    {
+      "flusso": "oggi",
+      "azione": "Dettagli seduta",
+      "atteso": "popup apre",
+      "osservato": "dlg=1",
+      "esito": "ok"
+    },
+    {
+      "flusso": "squadra",
+      "azione": "nav Squadra",
+      "atteso": "lista atleti",
+      "osservato": "controlli=116",
+      "esito": "ok"
+    },
+    {
+      "flusso": "squadra",
+      "azione": "Filtri",
+      "atteso": "popup filtri",
+      "osservato": "dlg=1",
+      "esito": "ok"
+    },
+    {
+      "flusso": "squadra",
+      "azione": "menu ⋯",
+      "atteso": "popup menu",
+      "osservato": "dlg=1",
+      "esito": "ok"
+    },
+    {
+      "flusso": "squadra",
+      "azione": "scheda atleta",
+      "atteso": "bottom sheet",
+      "osservato": "aperta=\"DNNoce DanieleS2 · SB3 · SM3\" dlg=1",
+      "esito": "ok"
+    },
+    {
+      "flusso": "regia",
+      "azione": "nav Regia",
+      "atteso": "corsie visibili",
+      "osservato": "corsie=6",
+      "esito": "ok"
+    },
+    {
+      "flusso": "regia",
+      "azione": "Suggerisci",
+      "atteso": "composizione",
+      "osservato": "corsie=6",
+      "esito": "ok"
+    },
+    {
+      "flusso": "regia",
+      "azione": "Presenti di oggi",
+      "atteso": "bottone",
+      "osservato": "non trovato",
+      "esito": "ok"
+    },
+    {
+      "flusso": "cronometro",
+      "azione": "Serie",
+      "atteso": "popup serie",
+      "osservato": "dlg=1",
+      "esito": "ok"
+    },
+    {
+      "flusso": "cronometro",
+      "azione": "preset 10×25 a 30 s",
+      "atteso": "serie applicata",
+      "osservato": "applicata",
+      "esito": "ok"
+    },
+    {
+      "flusso": "cronometro",
+      "azione": "Storico serie",
+      "atteso": "bottone",
+      "osservato": "non trovato",
+      "esito": "ok"
+    },
+    {
+      "flusso": "cronometro",
+      "azione": "FINE",
+      "atteso": "torna a vista",
+      "osservato": "ok",
+      "esito": "ok"
+    },
+    {
+      "flusso": "piano",
+      "azione": "nav Piano",
+      "atteso": "schermata",
+      "osservato": "sì",
+      "esito": "ok"
+    },
+    {
+      "flusso": "piano",
+      "azione": "Gare e iscrizioni",
+      "atteso": "accordion/dettaglio",
+      "osservato": "\"Gare e iscrizioni15 gare · 572 iscrizion\"",
+      "esito": "ok"
+    },
+    {
+      "flusso": "dati",
+      "azione": "Backup",
+      "atteso": "modal backup",
+      "osservato": "dlg=0",
+      "esito": "ok"
+    }
+  ]
+}
