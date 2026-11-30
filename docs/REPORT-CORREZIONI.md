@@ -402,3 +402,20 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 
 ### Non provato a mano
 - TalkBack, stampa reale su stampante, condividi verso app esterne (solo formato generato).
+
+---
+
+## Giro correttivo 2026-11-30 — 120 min
+
+### Fatto e verificato
+- `scripts/qa/render-check.mjs` + `npm run qa:render`: audit geometrico automatico (a/b/c) su 11 stati, 2 viewport, font 1.0/1.3; screenshots `docs/qa/grafica/dopo2/`, report `RENDER-AUDIT.md`. Violazioni 326 → 118.
+- RisultatiSerie a due livelli (specifica FASE 1), SeriePopup senza "Spento" duplicato, top bar cronometro compatta, header corsia con fallback popup, tile cronometro con cognome integrale, chip Regia senza spezzature, TimelineStagione adattiva senza scroll orizzontale, fix card microciclo (footer clip), storio serie su IndexedDB.
+- Dati: apostrofi cognomi, condizioni mediche per famiglia di classe, società/allenatore in note, test nomi, "presenti" Oggi = seduta (test 48).
+
+### Tagliato / non completato
+- Obiettivo "0 violazioni" non raggiunto: residuo 118 concentrato in (1) `cronometro-pronta` portrait b=48 — tessere "○" di ~15-20px in griglia 3×2×8 atleti, il contenuto eccede di pochi px (stimatore laneCellH conservativo); (2) chip cognome Regia portrait b=10 / font13 b=47 — carte ~115px con parole cognomi lunghe senza spazi; (3) b=1 sparsi su risultati/storico — nodo testo che eccede il root overflow-hidden del dialog (probabile falso positivo sub-pixel); (4) regia font13 a=1/c=2 residui.
+- FASE 5 consolidamento completo della schermata Piano (barra unica stagione+date+⋯, grafico full-width sotto): parziale — timeline adattiva e wrap chip fatti, restano i blocchi "Oggi/Tutti a vista" e l'header Periodizzazione.
+- Misura p95 errore lap dentro pagina (`__tapDelays`): strumentazione aggiunta, report device non rieseguito per tempo.
+
+### Non provato
+- Esecuzione `qa:render` su device reale; l'audit è solo headless statico (serve `dist/` fresco).

@@ -874,7 +874,7 @@ export const PianoScreen: React.FC = () => {
                 <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-fixed font-label-caps text-label-caps font-bold text-on-primary-fixed">1</span>
                 <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">Macrociclo</span>
               </div>
-              <div className="ds-scroll-x ds-touch-pan flex w-full max-w-full gap-2 overflow-x-auto pb-1">
+              <div className="flex w-full max-w-full flex-wrap gap-2 pb-1">
                 {macro.map(ma => {
                   const isCurrent = !isBefore(oggi, ma.inizio) && !isBefore(ma.fine, oggi);
                   const isSelected = macroAttivo?.id === ma.id;
@@ -888,7 +888,7 @@ export const PianoScreen: React.FC = () => {
                         const firstMeso = meso.find(me => me.macrocicloId === ma.id);
                         if (firstMeso) setSelectedMesoId(firstMeso.id);
                       }}
-                      className={`min-w-[170px] shrink-0 rounded-xl border px-3 py-2.5 text-left transition ${
+                      className={`min-w-[140px] flex-1 rounded-xl border px-3 py-2.5 text-left transition ${
                         isSelected
                           ? 'border-primary bg-primary text-on-primary shadow-md'
                           : 'border-border-hairline bg-surface-container-lowest text-on-surface hover:border-primary/35 hover:bg-surface-container-low'
@@ -1011,7 +1011,7 @@ export const PianoScreen: React.FC = () => {
                         </div>
                         <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">{microOfActiveMeso.length} settimane</span>
                       </div>
-                      <div className="ds-scroll-x ds-touch-pan flex gap-2 overflow-x-auto pb-1">
+                      <div className="flex flex-wrap gap-2 pb-1">
                         {microOfActiveMeso.map(mi => {
                           const visual = tipoMicroVisual(mi.tipo);
                           const isCurrentWeek = !isBefore(oggi, mi.inizio) && !isBefore(mi.fine, oggi);
@@ -1021,7 +1021,7 @@ export const PianoScreen: React.FC = () => {
                               key={mi.id}
                               type="button"
                               onClick={() => focusMicro(mi.id)}
-                              className={`min-w-[138px] shrink-0 rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
+                              className={`min-w-[130px] flex-1 rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
                                 isCurrentWeek
                                   ? 'border-primary bg-primary text-on-primary shadow-md'
                                   : 'border-border-hairline bg-surface-container-lowest text-on-surface hover:border-primary/35 hover:bg-surface-container-low'
@@ -1064,12 +1064,12 @@ export const PianoScreen: React.FC = () => {
                         <article
                           key={mi.id}
                           id={`micro-card-${mi.id}`}
-                          className={`relative scroll-mt-28 overflow-hidden rounded-xl border bg-surface-container-lowest shadow-card transition ${
+                          className={`relative scroll-mt-28 overflow-hidden rounded-xl border bg-surface-container-lowest shadow-card transition flex flex-col ${
                             isCurrentWeek ? 'border-primary/50 ring-2 ring-primary/20' : 'border-border-hairline hover:shadow-pop'
                           } ${isFocused && !isCurrentWeek ? 'ring-2 ring-secondary/40' : ''}`}
                         >
                           <span className={`absolute inset-y-0 left-0 w-1.5 ${visual.bar}`} />
-                          <div className="flex min-h-full flex-col justify-between gap-3 p-4 pl-5">
+                          <div className="flex flex-1 min-h-0 flex-col justify-between gap-3 p-4 pl-5">
                             <div className="space-y-3">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">

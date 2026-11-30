@@ -82,6 +82,50 @@ describe('dataset stress — sicurezza nomi e stringhe', () => {
     contieneVietato(backup, '', trovate);
     expect(trovate).toEqual([]);
   });
+
+  it('nessun carattere di escape o markup nei nomi e nelle note', () => {
+    const cattivi: string[] = [];
+    const check = (s: string, path: string) => {
+      if (/[\\<>]/.test(s) || / {2,}/.test(s) || /''/.test(s)) cattivi.push(`${path}: "${s}"`);
+    };
+    for (const a of atleti as { nome: string; cognome: string; note?: string }[]) {
+      check(a.nome, 'nome');
+      check(a.cognome, 'cognome');
+      if (a.note) check(a.note, 'note');
+    }
+    const liste = backup as {
+      condizioni?: { descrizione: string; limitazioni: string }[];
+      gare?: { nome: string; luogo: string }[];
+    };
+    for (const c of liste.condizioni ?? []) {
+      check(c.descrizione, 'condizione.descrizione');
+      check(c.limitazioni, 'condizione.limitazioni');
+    }
+    for (const g of liste.gare ?? []) {
+      check(g.nome, 'gara.nome');
+      check(g.luogo, 'gara.luogo');
+    }
+    expect(cattivi).toEqual([]);
+  });
+
+  it('condizioni mediche coerenti con la famiglia di classe', () => {
+    type A = { id: number; classeS?: number; classeSB?: number; classeSM?: number };
+    const athleteById = new Map((backup.atleti as A[]).map(a => [a.id, a]));
+    const condizioni = (backup.condizioni ?? []) as { atletaId: number; descrizione: string }[];
+    const errate: string[] = [];
+    for (const c of condizioni) {
+      const a = athleteById.get(c.atletaId);
+      const classe = a?.classeS ?? a?.classeSB ?? a?.classeSM ?? 9;
+      const d = c.descrizione.toLowerCase();
+      const eFisica = /amputaz|lesione|paralisi|spina bifida|distrofia|plesso|acondroplasia|nanismo|emiparesi/.test(d);
+      const eVisiva = /ipovisione|cecit|minorazione visiva/.test(d);
+      const eIntellettiva = /intellettiv/.test(d);
+      if (classe <= 10 && !(eFisica && !eVisiva && !eIntellettiva)) errate.push(`S${classe}: ${c.descrizione}`);
+      if (classe >= 11 && classe <= 13 && !(eVisiva && !eFisica)) errate.push(`S${classe}: ${c.descrizione}`);
+      if (classe === 14 && !eIntellettiva) errate.push(`S${classe}: ${c.descrizione}`);
+    }
+    expect(errate).toEqual([]);
+  });
 });
 
 describe('seed demo app — sicurezza nomi e stringhe', () => {

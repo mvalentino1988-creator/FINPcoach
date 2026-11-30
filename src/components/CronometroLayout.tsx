@@ -75,17 +75,17 @@ export const CronometroLayout: React.FC<Props> = ({
     {/* ============ BARRA SUPERIORE ============ */}
     <div
       ref={topBarRef}
-      className="shrink-0 flex items-center gap-2 px-1.5 pb-1.5"
+      className="shrink-0 flex items-center gap-1 px-1 pb-1.5"
       style={{ paddingTop: 'max(0.375rem, calc(var(--safe-top, 0px) + 0.125rem))' }}
     >
       <span
-        className={`w-2.5 h-2.5 rounded-full shrink-0 ${s.stato === 'in_corso' ? 'bg-status-live animate-pulse' : s.stato === 'ferma' ? 'bg-warning' : 'bg-outline'}`}
+        className={`w-2 h-2 rounded-full shrink-0 ${s.stato === 'in_corso' ? 'bg-status-live animate-pulse' : s.stato === 'ferma' ? 'bg-warning' : 'bg-outline'}`}
         aria-hidden
       />
       <output
         ref={generalTimeRef}
         aria-label="Tempo generale"
-        className="font-stat-timer-mobile text-2xl sm:text-3xl font-bold tabular-nums text-primary leading-none whitespace-nowrap"
+        className="font-stat-timer-mobile text-base sm:text-2xl font-bold tabular-nums text-primary leading-none whitespace-nowrap"
       >
         00:00.00
       </output>
@@ -94,23 +94,23 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenRipGlobal}
-        className="shrink-0 h-12 px-2.5 rounded-xl bg-surface-container border border-outline-variant/60 text-xs font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 h-10 px-1.5 rounded-xl bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
         aria-label="Ripartenza generale"
       >
-        <Timer size={14} />
+        <Timer size={13} />
         <span>{formatRipartenza(s.ripartenzaGenerale)}</span>
-        <ChevronDown size={12} className="text-on-surface-variant" />
+        <ChevronDown size={11} className="text-on-surface-variant" />
       </button>
 
       {/* Serie di ripetizioni */}
       <button
         type="button"
         onClick={onOpenSerie}
-        className="shrink-0 h-12 px-2.5 rounded-xl bg-surface-container border border-outline-variant/60 text-xs font-bold text-on-surface flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 h-10 w-10 rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center active:scale-95 transition"
         aria-label="Serie di ripetizioni"
+        title="Serie"
       >
-        <ListOrdered size={14} />
-        <span>Serie</span>
+        <ListOrdered size={15} />
       </button>
 
       <div className="flex-1" />
@@ -122,29 +122,32 @@ export const CronometroLayout: React.FC<Props> = ({
           onClick={onReloadSync}
           aria-label="Ricarica composizione dalla Regia"
           title="Ricarica composizione dalla Regia"
-          className="shrink-0 h-12 w-12 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
+          className="shrink-0 h-10 w-10 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
         >
-          <RefreshCw size={16} />
+          <RefreshCw size={15} />
         </button>
       )}
 
-      {/* Fine sessione */}
-      <button
-        type="button"
-        onClick={onFine}
-        disabled={inPronta}
-        className="shrink-0 h-12 px-2.5 rounded-xl bg-surface-container-high text-on-surface text-[12px] font-bold uppercase tracking-wide flex items-center gap-1 active:scale-95 transition disabled:opacity-60 whitespace-nowrap"
-      >
-        <Flag size={14} /> Fine
-      </button>
+      {/* Fine sessione (solo a sessione avviata: disabilitato in pronta) */}
+      {!inPronta && (
+        <button
+          type="button"
+          onClick={onFine}
+          className="shrink-0 h-10 w-10 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition"
+          aria-label="Fine sessione"
+          title="Fine"
+        >
+          <Flag size={15} />
+        </button>
+      )}
       {/* Azzera */}
       <button
         type="button"
         onClick={onRequestReset}
         aria-label="Azzera sessione"
-        className="shrink-0 h-12 w-12 rounded-xl bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
+        className="shrink-0 h-10 w-10 rounded-xl bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
       >
-        <RotateCcw size={17} />
+        <RotateCcw size={15} />
       </button>
     </div>
 
@@ -191,33 +194,41 @@ export const CronometroLayout: React.FC<Props> = ({
         const tileH = laneCellH(lane);
         const tileW = laneCellW();
         const compact = tileH < 68;
+        // Con corsie strette (griglia a 3+ colonne) il dettaglio completo
+        // "C1 · 3/8 · 30s · +5s" non ci sta: resta "C1 · 3/8" e il popup
+        // della corsia (tap sull'intestazione) mostra il dettaglio pieno.
+        const headerCompatto = tileW < 170;
         return (
           <section
             key={lane.numero}
             className="flex flex-col min-h-0 min-w-0 rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden"
           >
-            {/* Intestazione corsia */}
+            {/* Intestazione corsia: una riga "C1 · 3/8 · 30s · +5s" */}
             <button
               type="button"
               onClick={() => onOpenLaneSheet(lane)}
-              className="shrink-0 min-h-[48px] px-2 flex items-center justify-between gap-1 bg-surface-container-high/70 text-on-surface active:scale-[0.99] transition"
+              className="shrink-0 min-h-[40px] px-2 flex items-center gap-1 bg-surface-container-high/70 text-on-surface active:scale-[0.99] transition overflow-hidden"
               aria-label={`Corsia ${lane.numero}`}
             >
-              <span className="font-label-caps text-label-caps font-bold uppercase tracking-wider truncate">
+              <span className="font-label-caps text-label-caps font-bold uppercase tracking-wider whitespace-nowrap">
                 C{lane.numero}
               </span>
-              <span className="flex items-center gap-1 text-[12px] font-bold text-primary whitespace-nowrap">
-                {s.serie?.targetLaps != null && (
-                  <span className="text-on-surface-variant font-semibold">
-                    {lane.atleti.filter(a => a.fermo || a.laps.length >= (s.serie?.targetLaps ?? Infinity)).length}/{lane.atleti.length}
+              {s.serie?.targetLaps != null && (
+                <span className="text-[12px] font-bold text-primary whitespace-nowrap">
+                  · {lane.atleti.filter(a => a.fermo || a.laps.length >= (s.serie?.targetLaps ?? Infinity)).length}/{lane.atleti.length}
+                </span>
+              )}
+              {!headerCompatto && (
+                <>
+                  <span className="text-[12px] font-bold text-primary whitespace-nowrap">
+                    · {formatRipartenza(lane.ripartenzaCorsia ?? s.ripartenzaGenerale)}
                   </span>
-                )}
-                {formatRipartenza(lane.ripartenzaCorsia ?? s.ripartenzaGenerale)}
-                {lane.intervalloPartenza != null && (
-                  <span className="text-on-surface-variant">·↻{lane.intervalloPartenza}s</span>
-                )}
-                <ChevronDown size={11} className="text-on-surface-variant" />
-              </span>
+                  {lane.intervalloPartenza != null && lane.intervalloPartenza > 0 && (
+                    <span className="text-[12px] font-bold text-on-surface-variant whitespace-nowrap">· +{lane.intervalloPartenza}s</span>
+                  )}
+                </>
+              )}
+              <ChevronDown size={11} className="text-on-surface-variant ml-auto shrink-0" />
             </button>
 
             {/* Atleti */}

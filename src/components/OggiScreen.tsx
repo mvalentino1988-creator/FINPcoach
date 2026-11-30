@@ -24,6 +24,7 @@ import { ParametriSedutaModal } from './ParametriSedutaModal';
 import { codiciConsentiti, generaCodiciSeduta } from '../domain/generatoreCodiciSeduta';
 import { CODICI_ALLENAMENTO } from '../domain/codici';
 import { risolviParametriSeduta, seduteSettimana } from '../domain/parametriSeduta';
+import { isAssenteInData, presentiEffettiviInData } from '../domain/assenze';
 import { calcolaVolumeSessione, type SedutaSettimana } from '../domain/volumePrescritto';
 import { VolumeIndividuale } from '../domain/volumeIndividuale';
 import {
@@ -125,6 +126,7 @@ const OggiContent: React.FC = () => {
     log,
     impostazioni,
     parametriEffettivi,
+    assenze,
     impostaOverrideSeduta,
     impostaParametriGiorno,
     rimuoviOverrideSeduta,
@@ -227,7 +229,18 @@ const OggiContent: React.FC = () => {
   }, [atletaSel, etaAtletaSel, etaSquadra, faseSeduta, tipoSeduta, condizioni]);
 
   const logsOggi = useMemo(() => log.filter(l => l.data === oggi), [log, oggi]);
-  const presentiOggi = logsOggi.filter(l => l.presente).length;
+  // Un solo significato di "presenti": gli effettivi della seduta di oggi
+  // (stessa fonte di Regia/Cronometro: atletiPresentiIds meno gli assenti).
+  const { presentiOggi, assentiOggi, nonConvocatiOggi } = useMemo(() => {
+    const presentiIds = presentiEffettiviInData(oggi, atleti, assenze, parametriSeduta.atletiPresentiIds);
+    const convocati = new Set(parametriSeduta.atletiPresentiIds ?? atleti.map(a => a.id));
+    const assenti = atleti.filter(a => convocati.has(a.id) && isAssenteInData(a.id, oggi, assenze)).length;
+    return {
+      presentiOggi: presentiIds.length,
+      assentiOggi: assenti,
+      nonConvocatiOggi: atleti.length - convocati.size,
+    };
+  }, [oggi, atleti, assenze, parametriSeduta.atletiPresentiIds]);
 
   const seduteSvolteSettimana = useMemo(() => {
     return settimanaISO.filter(d => isBefore(d, oggi));
@@ -417,7 +430,7 @@ const OggiContent: React.FC = () => {
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase">
                 <Users size={14} className="text-tertiary" />
-                {presentiOggi}/{atleti.length} presenti
+                {presentiOggi}/{atleti.length} presenti{assentiOggi > 0 ? ` · ${assentiOggi} assenti` : ''}{nonConvocatiOggi > 0 ? ` · ${nonConvocatiOggi} non conv.` : ''}
               </span>
               <button
                 type="button"
@@ -503,6 +516,7 @@ const OggiContent: React.FC = () => {
                 ['Vasca', `${parametriSeduta.vascaMetri} m`],
                 ['Volume sett.', `${percVolumeSettimana}%`],
                 ['Presenze', `${presentiOggi}/${atleti.length}`],
+                ['Assenti', `${assentiOggi}`],
               ].map(([k, v]) => (
                 <div key={k} className="bg-surface-container-low rounded-lg p-2.5 min-w-0">
                   <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">{k}</div>

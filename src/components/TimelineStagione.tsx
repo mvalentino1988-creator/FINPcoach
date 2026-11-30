@@ -1,10 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Gara, Macrociclo, Mesociclo, Microciclo, Stagione } from '../types';
 import { daysBetween, formattaData, isInRange } from '../domain/dateUtils';
 import { faseSemantica, microSemantica } from '../lib/semantica';
 import { Flag } from 'lucide-react';
-
-const PX_PER_DAY = 9;
 
 const MACRO_TINT: { chip: string; solid: string }[] = [
   { chip: 'border bg-primary/10 text-primary border-primary/30', solid: 'bg-primary/60' },
@@ -25,21 +23,36 @@ export interface TimelineStagioneProps {
   onSelezionaMicro?: (m: Microciclo) => void;
 }
 
-const pos = (inizio: string, iso: string) => Math.max(0, daysBetween(inizio, iso)) * PX_PER_DAY;
-const span = (inizio: string, dal: string, al: string) =>
-  (daysBetween(inizio, al) - daysBetween(inizio, dal) + 1) * PX_PER_DAY;
-
 /**
  * Timeline stagionale: macro / meso / micro come barre posizionate nel tempo,
- * gare come marker, linea "oggi". Solo presentazione: il tocco riusa i
- * selettori gia' esistenti nella schermata Piano.
+ * gare come marker, linea "oggi". La larghezza si adatta al contenitore
+ * (nessuno scroll orizzontale): pxPerDay = larghezza / giorni totali.
+ * Solo presentazione: il tocco riusa i selettori gia' esistenti nella
+ * schermata Piano.
  */
 export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
   stagione, macro, meso, micro, gare, oggi,
   onSelezionaMacro, onSelezionaMeso, onSelezionaMicro,
 }) => {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [containerW, setContainerW] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const update = () => setContainerW(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const totaleDays = Math.max(1, daysBetween(stagione.inizio, stagione.fine) + 1);
-  const larghezza = totaleDays * PX_PER_DAY;
+  // Adatta alla larghezza disponibile: niente scroll orizzontale.
+  const pxPerDay = containerW > 0 ? Math.max(1.1, (containerW - 8) / totaleDays) : 1.1;
+  const larghezza = Math.max(containerW, totaleDays * pxPerDay);
+  const pos = (inizio: string, iso: string) => Math.max(0, daysBetween(inizio, iso)) * pxPerDay;
+  const span = (inizio: string, dal: string, al: string) =>
+    (daysBetween(inizio, al) - daysBetween(inizio, dal) + 1) * pxPerDay;
   const xOggi = pos(stagione.inizio, oggi);
   const showOggi = xOggi >= 0 && xOggi <= larghezza;
 
@@ -64,7 +77,7 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
         </span>
       </div>
 
-      <div className="ds-hscroll ds-touch-pan -mx-1 px-1">
+      <div ref={wrapRef} className="overflow-hidden">
         <div className="relative" style={{ width: larghezza, minWidth: '100%' }}>
           {showOggi && (
             <div
@@ -72,7 +85,7 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
               style={{ left: xOggi }}
               title="Oggi"
             >
-              <span className="absolute -top-0.5 left-1 font-label-caps text-[12px] font-bold text-primary uppercase whitespace-nowrap">oggi</span>
+              <span className="absolute top-0 left-1 font-label-caps text-[12px] font-bold text-primary uppercase whitespace-nowrap">oggi</span>
             </div>
           )}
 
@@ -107,10 +120,16 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
                   type="button"
                   onClick={() => onSelezionaMeso?.(me.id)}
                   title={`${f.label} · ${formattaData(me.inizio)} – ${formattaData(me.fine)}`}
-                  className={`absolute top-0 h-5 rounded ${f.solid} opacity-80`}
+                  className={`absolute top-0 h-5 rounded ${f.solid} opacity-80 flex items-center overflow-hidden`}
                   style={{ left: pos(stagione.inizio, me.inizio), width: w }}
                   aria-label={f.label}
-                />
+                >
+                  {w >= 46 && (
+                    <span className="px-1 font-label-caps text-[10px] font-bold uppercase text-white/90 leading-none truncate">
+                      {f.label}
+                    </span>
+                  )}
+                </button>
               );
             })}
           </div>
@@ -233,11 +252,17 @@ export const GraficoVolumeSettimane: React.FC<GraficoVolumeProps> = ({ micro }) 
         ))}
       </div>
       <div className="flex gap-1 mt-1">
-        {settimane.map(s => (
-          <span key={s.micro.id} className="flex-1 text-center font-label-caps text-[12px] text-on-surface-variant leading-none">
-            S{s.indice + 1}
-          </span>
-        ))}
+        {settimane.map((s, i) => {
+          // Con tante settimane le etichette sono troppo vicine: se ne
+          // mostrano al massimo ~12, equidistanziate.
+          const passo = Math.max(1, Math.ceil(settimane.length / 12));
+          const mostra = i % passo === 0 || i === settimane.length - 1;
+          return (
+            <span key={s.micro.id} className="flex-1 text-center font-label-caps text-[12px] text-on-surface-variant leading-none">
+              {mostra ? `S${s.indice + 1}` : ''}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

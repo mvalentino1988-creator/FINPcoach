@@ -41,6 +41,17 @@ describe('schermate principali con 100 atleti', () => {
     expect(container.textContent!.length).toBeGreaterThan(50);
   });
 
+  it('Oggi mostra i presenti effettivi della seduta (48 sul dataset, giorno di prova 2026-11-19)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-19T09:00:00'));
+    try {
+      renderConDati(<OggiScreen />);
+      expect(document.body.textContent).toContain('48/100 presenti');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('AtletiScreen mostra la rosa e la ricerca filtra', () => {
     renderConDati(<AtletiScreen />);
     expect(document.body.textContent).toContain(String((backup.atleti as { cognome: string }[])[0].cognome));

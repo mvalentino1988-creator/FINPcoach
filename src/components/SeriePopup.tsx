@@ -119,9 +119,9 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
         <div>
           <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Intervallo di partenza tra atleti in corsia</span>
           <div className="flex flex-wrap gap-1.5">
-            {[null, 0, ...INTERVALLO_PRESETS].map(v => (
+            {[null, ...INTERVALLO_PRESETS].map(v => (
               <button key={v ?? 'off'} type="button" onClick={() => setIntervallo(v)} className={chip(intervallo === v)}>
-                {v == null || v === 0 ? 'Spento' : `${v} s`}
+                {v == null ? 'Spento' : `${v} s`}
               </button>
             ))}
           </div>

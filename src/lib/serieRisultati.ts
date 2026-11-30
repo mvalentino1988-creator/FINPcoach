@@ -1,4 +1,5 @@
 import { VascaSession, buildSummary, formatMs } from '../domain/cronometroVasca';
+import { kvGet, kvSet } from '../data/kvStore';
 
 /**
  * Dati normalizzati di una serie di ripetizioni (sessione live o storico).
@@ -8,6 +9,8 @@ export interface SerieAtletaResult {
   atletaId: number | null;
   cognome: string;
   laneNumero: number;
+  /** Posizione nell'ordine di partenza (indice in buildSummary); opzionale per storico vecchio. */
+  ordine?: number;
   /** Durate dei giri in ms, nell'ordine. */
   laps: number[];
   best: number | null;
@@ -29,7 +32,7 @@ export interface SerieResultData {
 
 export function daSessione(s: VascaSession, vascaMetri: number, iso = new Date().toISOString().slice(0, 10)): SerieResultData {
   const target = s.serie?.targetLaps ?? null;
-  const atleti: SerieAtletaResult[] = buildSummary(s, Date.now()).map(item => {
+  const atleti: SerieAtletaResult[] = buildSummary(s, Date.now()).map((item, idx) => {
     const laps = item.laps.map(l => l.dur);
     const validi = laps.filter(d => d > 0);
     const best = validi.length ? Math.min(...validi) : null;
@@ -38,6 +41,7 @@ export function daSessione(s: VascaSession, vascaMetri: number, iso = new Date()
       atletaId: item.athlete.atletaId,
       cognome: item.athlete.cognome,
       laneNumero: item.laneNumero,
+      ordine: idx,
       laps,
       best,
       media,
@@ -70,7 +74,7 @@ export interface SerieStoricoEntry extends SerieResultData {
 
 export function leggiSerieStorico(): SerieStoricoEntry[] {
   try {
-    const raw = localStorage.getItem(STORICO_KEY);
+    const raw = kvGet(STORICO_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as SerieStoricoEntry[]) : [];
@@ -83,7 +87,7 @@ export function salvaSerieStorico(entry: SerieStoricoEntry): void {
   try {
     const lista = leggiSerieStorico().filter(e => e.id !== entry.id);
     lista.unshift(entry);
-    localStorage.setItem(STORICO_KEY, JSON.stringify(lista.slice(0, STORICO_MAX)));
+    kvSet(STORICO_KEY, JSON.stringify(lista.slice(0, STORICO_MAX)));
   } catch {
     /* quota */
   }

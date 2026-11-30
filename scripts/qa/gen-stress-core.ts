@@ -266,6 +266,28 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   const ECCEZIONI = ['*', 'T', 'A', 'Y', 'E', '7', '9'];
   const COGNOMI_LUNGHI = COGNOMI.filter(c => c.length > 12 && c.length <= 19);
 
+  // Società fittizie plausibili e allenatori (iniziale + cognome reale
+  // della lista, nessun riferimento a persone note).
+  const SOCIETA = [
+    'Nuoto Veronese',
+    'Centro Nuoto dei Laghi',
+    'Polisportiva Riva',
+    'Nuotatori Riuniti',
+    'Sporting Club Acquazzone',
+    'Gruppo Amatori',
+    'Nuoto Castello',
+    'Associazione Argonauti',
+    'Nuotatori del Parco',
+    'Sporting Acqua',
+  ];
+  const ALLENATORI_COGNOMI = ['Marini', 'Fontana', 'Serra', 'Gallo', 'Neri', 'Rinaldi', 'Sala', 'Villa'];
+  const notaDisponibilita = (rng2: Rng): string => {
+    const soc = rng2.pick(SOCIETA);
+    const all = `${rng2.pick(['A.', 'M.', 'R.', 'S.', 'L.'])} ${rng2.pick(ALLENATORI_COGNOMI)}`;
+    const extra = rng2.chance(0.5) ? ` ${rng2.pick(NOTE_POOL)}`.trim() : '';
+    return `Società ${soc} · Allenatore ${all}.${extra ? ` ${extra}` : ''}`;
+  };
+
   const atleti: Atleta[] = [];
   const combinazioniUsate = new Set<string>();
   for (let i = 1; i <= N_ATLETI; i++) {
@@ -318,7 +340,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
       classeSM,
       stato: rng.chance(0.82) ? 'UFFICIALE' : 'IN_ATTESA',
       fattoreVolume: Math.round((0.6 + rng.f() * 0.4) * 100) / 100,
-      note: rng.pick(NOTE_POOL),
+      note: notaDisponibilita(rng),
       volumeAuto: rng.chance(0.75),
       ...(rng.chance(0.15)
         ? { codiciEccezione: [rng.pick(ECCEZIONI), ...(rng.chance(0.3) ? [rng.pick(ECCEZIONI)] : [])] }
@@ -327,17 +349,91 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   }
 
   // ---------------- Condizioni mediche (~40 atleti) ----------------
-  const CONDIZIONI = [
-    ['Minorazione visiva', 'Allenamenti con illuminazione ridotta e segnali acustici in vasca.'],
-    ['Limitazione arti inferiori', 'Evitare pull-buoy nei primissimi anni; tecnica di virata curata.'],
-    ['Condizione neurologica', 'Recupero più lungo tra le serie intense.'],
-    ['Condizione cardiorespiratoria', 'Monitorare RPE oltre 8; niente serie lattacido estreme.'],
-    ['Condizione osteoarticolare', 'Limitare i chilometri di rana e farfalla ad alto volume.'],
-    ['Condizione visiva parziale', 'Tappetini di segnalazione sempre posizionati al muro.'],
-    ['Condizione metabolica', 'Idratazione controllata; evitare doppie sedute consecutive intense.'],
-    ['Condizione muscolo-scheletrica', 'Carico di spalle monitorato; niente pull-infiniti.'],
-    ['Condizione termoregolazione', 'Attenzione a vasca fredda e recupero post-allenamento.'],
-    ['Condizione coordinazione', 'Esercizi di virata semplificati nelle prime settimane.'],
+  // Coerenti con la famiglia di classe dell'atleta (S1-S10 fisiche,
+  // S11-S13 visive, S14 intellettiva). Le limitazioni sono testi da
+  // allenatore, variati: niente frasi uguali ripetute.
+  interface CondPool { descrizione: string; varianti: string[] }
+  const CONDIZIONI_FISICHE: CondPool[] = [
+    { descrizione: 'Amputazione transtibiale destra', varianti: [
+      'Protesi laminare in vasca; spinta di virata controllata per non perdere l\'assetto.',
+      'Ausili galleggianti sotto le ascelle nelle prime serie; virate a muro ridotte.',
+      'Rischio lesioni da pressione sulla cute residua: controllo a fine seduta.',
+    ]},
+    { descrizione: 'Amputazione transtibiale sinistra', varianti: [
+      'Carico sbilanciato sul moncone: alternare i lati nelle partenze.',
+      'Bretelle di assetto in piscina per le serie di rana.',
+      'Tenere la cute residua asciutta tra una serie e l\'altra.',
+    ]},
+    { descrizione: 'Amputazione transfemorale', varianti: [
+      'Protesi da allenamento con ginocchio bloccato; niente virate a muro piene.',
+      'Ausili galleggianti sempre in vasca; supervisione nelle virate subacquee.',
+      'Controllo dell\'equilibrio sul bordo vasca prima di ogni ingresso.',
+    ]},
+    { descrizione: 'Lesione midollare dorsale (paraplegia)', varianti: [
+      'Spasticità variabile: serie intense solo dopo riscaldamento completo.',
+      'Ausili galleggianti per il controllo dell\'assetto in scivolata.',
+      'Rischio lesioni da pressione: cambio posizione a bordo vasca ogni serie.',
+      'Termoregolazione ridotta: limitare le sedute in vasca fredda.',
+    ]},
+    { descrizione: 'Paralisi cerebrale spastica emiplegica destra', varianti: [
+      'Emiparesi destra: preferire lo stile dorso nelle serie lunghe.',
+      'Spasticità al mattino: stretching assistito prima di entrare in vasca.',
+      'Esercizi di virata semplificati nelle prime settimane del ciclo.',
+    ]},
+    { descrizione: 'Paralisi cerebrale atetoide', varianti: [
+      'Movimenti involontari: ripetizioni brevi con più recuperi.',
+      'Ausili di assetto in vasca per limitare i movimenti discinetici.',
+      'Serie intense solo con un allenatore a fianco.',
+    ]},
+    { descrizione: 'Spina bifida con idrocefalo derivato', varianti: [
+      'Derivazione VP: evitare tuffi e spinte brusche dalla partenza.',
+      'Ausili galleggianti su addome e cosce per la posizione prona.',
+      'Monitorare cefalea e nausea a fine seduta.',
+    ]},
+    { descrizione: 'Distrofia muscolare progressiva', varianti: [
+      'Carico graduale: niente serie lattacido estreme, recupero raddoppiato.',
+      'Termoregolazione compromessa: idratazione controllata in vasca.',
+      'Affaticamento precoce: segnalare subito affaticamento respiratorio.',
+    ]},
+    { descrizione: 'Lesione del plesso brachiale arto superiore destro', varianti: [
+      'Carico di spalle monitorato: niente pull-buoy né pinze a braccio teso.',
+      'Bretelle di assetto per ridurre lo stress sulla spalla.',
+      'Tecnica di virata a muro con presa ridotta lato destro.',
+    ]},
+    { descrizione: 'Acondroplasia (nanismo)', varianti: [
+      'Proporzioni ridotte: corsie laterali preferite per le virate.',
+      'Protesi acustica rimossa in vasca; segnali tattili per la partenza.',
+      'Niente tuffi; entrate in vasca sempre con gradino o sollevamento.',
+    ]},
+    { descrizione: 'Emiparesi lato sinistro', varianti: [
+      'Emiparesi sinistra: stile dorso nelle serie lunghe.',
+      'Spasticità variabile: riscaldamento lungo prima delle serie intense.',
+      'Esercizi di virata semplificati; supervisione sulle virate rapide.',
+    ]},
+  ];
+  const CONDIZIONI_VISIVE: CondPool[] = [
+    { descrizione: 'Ipovisione grave occhio destro', varianti: [
+      'Tappetini acustici sempre posizionati al muro; virate con riferimento laterale.',
+      'Partenza segnalata verbalmente; corsia assegnata dal centro vasca.',
+      'Illuminazione ridotta per favorire l\'adattamento notturno.',
+    ]},
+    { descrizione: 'Cecità parziale bilaterale (S11)', varianti: [
+      'Tappetini e segnalatori acustici in vasca per tutte le serie.',
+      'Virate a muro con indicatore sonoro a batteria sempre carica.',
+      'Allenatore a fianco nelle serie di virata.',
+    ]},
+    { descrizione: 'Minorazione visiva bilaterale con risparmio centrale', varianti: [
+      'Pannelli chiari sul bordo vasca per l\'orientamento laterale.',
+      'Partenze a comando vocale; tempo di reazione sempre anticipato.',
+      'Evitare la vasca con luci al neon per la fotofobia.',
+    ]},
+  ];
+  const CONDIZIONI_INTELLETTIVE: CondPool[] = [
+    { descrizione: 'Disabilità intellettiva moderata', varianti: [
+      'Istruzioni brevi e ripetute; un allenatore a fianco in vasca.',
+      'Routine fissa di riscaldamento; segnali semplici per virata e partenza.',
+      'Affiancamento costante per la sicurezza in vasca.',
+    ]},
   ];
   const condizioni: CondizioneMedica[] = [];
   const atletiConCondizione = new Set<number>();
@@ -346,8 +442,11 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   }
   let condId = 1;
   for (const atletaId of [...atletiConCondizione].sort((a, b) => a - b)) {
-    const [descrizione, limitazioni] = rng.pick(CONDIZIONI);
-    condizioni.push({ id: condId++, atletaId, descrizione, limitazioni, attiva: true });
+    const atleta = atleti[atletaId - 1];
+    const classe = atleta?.classeS ?? atleta?.classeSB ?? atleta?.classeSM ?? 9;
+    const pool = classe <= 10 ? CONDIZIONI_FISICHE : classe <= 13 ? CONDIZIONI_VISIVE : CONDIZIONI_INTELLETTIVE;
+    const cond = rng.pick(pool);
+    condizioni.push({ id: condId++, atletaId, descrizione: cond.descrizione, limitazioni: rng.pick(cond.varianti), attiva: true });
   }
 
   // ---------------- Assenze (~60 atleti) ----------------

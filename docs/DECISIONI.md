@@ -75,3 +75,10 @@ segnala i componenti come non provati a livello schermo.
 - Serie "10x25 a 30s" applicata via popup unico con scope "tutti / non personalizzati"; "Salva nei tempi" e' idempotente per serieId (una riga Tempo per ripetizione, nota "10x25 a 30 s · rip. N · corsia C").
 - Risultati serie: sessione conclusa va in storico (localStorage finp_serie_storico_v1, max 50) e in "Storico serie" nel Vasca; "Nuova sessione" chiede conferma se la serie non e' salvata.
 - Prova device: i tap sintetici CDP possono superare i 450ms di long-press per jitter del pipeline di input -> stop individuale accidentale (~1/48 atleti). Considerato artefatto del banco (tap umano <200ms), documentato in RISULTATI-10x25.md; il driver riprende gli atleti fermati per completare la prova.
+
+## 2026-11-30 — Giro correttivo (120 min)
+- Font 1.3 simulato con CSS `zoom:1.3` su documentElement in render-check (approssimazione accessibile; non cambia viewport).
+- Storico serie spostato da localStorage a kvStore/IndexedDB: la migrazione esistente cancellava la chiave legacy al boot.
+- Intestazione corsia cronometro: sotto ~170px di cella si mostra solo "C1 · 3/8"; cadenza completa e' nel popup corsia (tap).
+- Chip atleta Regia: indice e rimozione in overlay assoluto; cognome a larghezza piena, font 11px, clamp 3 righe.
+- Zone scrollabili (overflow auto/scroll) escluse dalle asserzioni di taglio: il clipping e' intenzionale.

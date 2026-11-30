@@ -72,7 +72,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
           <span className={`w-6 h-6 rounded-md ${accent.chip} text-[12px] font-bold flex items-center justify-center shrink-0`}>
             {c.numero}
           </span>
-          <span className="font-label-caps text-[12px] text-on-surface-variant font-bold uppercase truncate">
+          <span className="font-label-caps text-[12px] text-on-surface-variant font-bold uppercase truncate min-w-0">
             {c.atletiIds.length} atleti
           </span>
           {c.ripartenzaCorsia != null && (
@@ -184,14 +184,16 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                   onPointerUp={onLongPressEnd}
                   onPointerLeave={onLongPressEnd}
                   onPointerCancel={onLongPressEnd}
-                  className={`flex items-center gap-1 px-1 py-0.5 min-h-[40px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
+                  className={`relative flex items-center gap-1 px-1 py-0.5 min-h-[40px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
                     selezionato === id ? 'border-primary ring-2 ring-primary/30' : 'border-outline-variant/30'
                   }`}
                 >
-                  <span className="w-4 h-4 rounded bg-surface-container-high text-on-surface-variant text-[12px] font-bold flex items-center justify-center shrink-0">
+                  {/* Ordine e rimozione in overlay: il cognome usa tutta la
+                      larghezza utile e non viene mai spezzato a meta' parola. */}
+                  <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded bg-surface-container-high text-on-surface-variant text-[10px] font-bold flex items-center justify-center pointer-events-none">
                     {idx + 1}
                   </span>
-                  <span className="font-body-bold text-[12px] text-on-surface line-clamp-2 leading-tight break-words min-w-0 flex-1" title={a.cognome}>
+                  <span className="font-body-bold text-[11px] text-on-surface line-clamp-3 leading-tight break-words min-w-0 flex-1 pl-5 pr-10" title={a.cognome}>
                     {a.cognome}
                   </span>
                   {mostraPersonale && (
@@ -207,9 +209,9 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                         update(cur => rimuoviDaCorsia(cur, id));
                       }}
                       aria-label={`Rimuovi ${a.cognome} dalla corsia ${c.numero}`}
-                      className="w-12 h-12 -m-2 rounded text-on-surface-variant hover:text-error flex items-center justify-center shrink-0"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded text-on-surface-variant hover:text-error flex items-center justify-center shrink-0"
                     >
-                      <Minus size={11} />
+                      <Minus size={13} />
                     </button>
                   )}
                 </div>

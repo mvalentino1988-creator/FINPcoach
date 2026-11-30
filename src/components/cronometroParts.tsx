@@ -95,7 +95,11 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     }, LONG_PRESS_MS);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e?: React.PointerEvent) => {
+    if (e) {
+      // Strumentazione QA: istante di generazione del tocco (clock performance).
+      (window as unknown as { __lastTapTs?: number }).__lastTapTs = e.timeStamp;
+    }
     clearPress();
     if (longFired.current) return;
     if (Date.now() - downAt.current < 700) onTap();
@@ -171,14 +175,14 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           )}
         </div>
         <div className="flex items-center gap-1 min-w-0">
-          <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`}>{meta.symbol}</span>
+          <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
           {a.autoLate && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
           )}
           {a.targetLaps != null && (
-            <span className="text-[11px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
+            <span className="text-[12px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
           )}
-          <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface-variant tabular-nums leading-none" style={{ fontSize: 12 }}>
+          <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums leading-none ml-auto" style={{ fontSize: 14 }}>
             —
           </span>
         </div>

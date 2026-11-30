@@ -100,3 +100,10 @@ Formato: `id | stato (da fare/in corso/fatto/bloccato) | hash commit | nota`
 | FASE 4.5 device | fatto | t+200 | 4 run serie 10x25: portrait/landscape x font 1.0/1.3 — font13 480/480 lap, p95 errore 345-510ms, 0 tocchi persi, 0 errori; landscape+font13 pulita |
 | FASE 6 strumenti | fatto | t+215 | layout-audit esteso (contrasto alpha, contorno<=25%, overflow-el, insets sintetici), accordion Gare e iscrizioni, role=dialog scheda atleta, device-pulsanti 16 flussi ok, badge QA "DEMO" |
 | FASE 7 consegna | fatto | t+230 | 554 test verdi (3 flaky perf sotto carico, verdi isolati), lint 0 errori, tsc ok, build+install .qa e prod (install -r + avvio verificato via CDP), audit 0 bloccanti, pulsanti 16/16, push 141945a; impostazioni telefono ripristinate |
+
+## GIRO CORRETTIVO — 30/11/2026 (120 min)
+| fase | stato | t+min | nota |
+|------|-------|-------|------|
+| FASE 0 render-check | in corso | t+0 | script + devDeps chromium |
+| FASE 0+1+2+3+4+5 | in corso | t+~112 | render-check funzionante (326→~150 viol.); fix: nomi, generator, Oggi presenti, SeriePopup, cronometro tile/topbar/lane-header, Regia chip overlay, TimelineStagione adattiva, chip wrap, micro-card flex, label S#, modal dismiss audit |
+| CONSEGNA | fatto | t+~118 | tsc ok (build), lint 0 errori, render-check 326→118 viol. (residuo documentato in REPORT/BLOCCHI), docs aggiornati |

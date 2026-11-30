@@ -13,7 +13,8 @@
     "lint": "eslint src",
     "build:android": "node scripts/build-android.mjs",
     "qa:matrice": "node scripts/qa/inventory.mjs",
-    "qa:pulsanti": "node scripts/qa/check-pulsanti.mjs"
+    "qa:pulsanti": "node scripts/qa/check-pulsanti.mjs",
+    "qa:render": "node scripts/qa/render-check.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -36,6 +37,7 @@
     "vite": "^6.0.7"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "eslint": "^9.39.5",

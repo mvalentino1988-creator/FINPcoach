@@ -484,6 +484,17 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       if (!nextLane || !nextA) return;
       const before = nextA.laps.length;
       const res = tapAthlete(next, nextLane, nextA, sessionNow(next));
+      if (res === 'lap') {
+        // Strumentazione QA: ritardo tra generazione del tocco (event.timeStamp)
+        // e l'istante registrato dal dominio (Date.now nel gestore).
+        const ts = (window as unknown as { __lastTapTs?: number }).__lastTapTs;
+        if (ts != null) {
+          const delay = Date.now() - (performance.timeOrigin + ts);
+          const arr = ((window as unknown as { __tapDelays?: { id: string; delay: number }[] }).__tapDelays ??= []);
+          arr.push({ id: athleteId, delay });
+          if (arr.length > 2000) arr.splice(0, arr.length - 2000);
+        }
+      }
       if (res === 'ignored') {
         // Feedback visivo leggero: tap durante il recupero (o atleta fermo).
         setIgnoredSignals(m => ({ ...m, [athleteId]: Date.now() }));
@@ -890,12 +901,17 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       const rows = layoutOrient === 'landscape' ? 1 : C <= 3 ? 1 : C <= 6 ? 2 : 3;
       const gap = 6;
       const cellH = (cellHTotal - (rows - 1) * gap) / rows;
-      const headerH = 30;
+      // L'header corsia reale è ~41px (min-h-40 + bordo): la stima deve
+      // restare >= reale, altrimenti le tessere sono dimensionate per
+      // un'altezza maggiore di quella disponibile e il testo viene tagliato.
+      const headerH = 42;
       const n = Math.max(1, lane.atleti.length);
       const gapA = 4;
+      // In 'pronta' ogni corsia ha in piu' il pulsante "Atleta" (~52px).
+      const extraPronta = sessionRef.current.stato === 'pronta' && lane.atleti.length > 0 ? 56 : 0;
       // Margine di sicurezza: la stima resta sotto l'altezza reale cosi'
       // il layout non va mai in overflow per differenze di 1-2px.
-      return Math.max(0, (cellH - headerH - gapA * (n - 1)) / n - 6);
+      return Math.max(0, (cellH - headerH - extraPronta - gapA * (n - 1)) / n - 6);
     },
     [layoutOrient, laneCount, gridSize],
   );

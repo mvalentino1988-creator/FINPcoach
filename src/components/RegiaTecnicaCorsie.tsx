@@ -300,7 +300,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       {/* Barra unica compatta: data, assegnati, LIVE */}
       <div className="regia-head shrink-0 flex items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+          <span className="font-headline-sm text-headline-sm font-bold text-on-surface min-w-0">
             Regia · Vasca {vascaMetri} m
           </span>
           <span className="font-label-caps text-[12px] text-on-surface-variant uppercase shrink-0">

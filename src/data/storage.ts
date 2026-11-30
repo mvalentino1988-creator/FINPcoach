@@ -524,9 +524,6 @@ export class FINPStorage {
       { id: 20, nome: 'Valentina', cognome: 'Costa', dataNascita: '2006-11-23', classeS: 14, classeSB: 14, classeSM: 14, stato: 'UFFICIALE', fattoreVolume: 0.95, note: 'Disabilità intellettivo-relazionale.', volumeAuto: true }
     ];
 
-    const nomiExtra = ['Pietro', 'Beatrice', 'Giovanni', 'Emma', 'Riccardo', 'Caterina', 'Filippo', 'Aurora', 'Gabriele', 'Greta', 'Leonardo', 'Giorgia', 'Matteo', 'Alice', 'Tommaso', 'Martina', 'Edoardo', 'Gaia', 'Samuele', 'Rebecca', 'Mattia', 'Nicole', 'Christian', 'Aurora', 'Diego', 'Ludovica', 'Niccolò', 'Ginevra', 'Enea', 'Asia', 'Mirko', 'Noemi', 'Daniele', 'Vittoria', 'Manuel', 'Beatrice', 'Kevin', 'Camilla', 'Ivan', 'Serena', 'Alex', 'Diana', 'Eugenio', 'Irene'];
-    const cognomiExtra = ['Amato', 'Bruno', 'Caruso', 'Damiani', 'Esposito', 'Fabbri', 'Gallo', 'Giuliani', 'Leone', 'Lombardi', 'Mancini', 'Marchetti', 'Martini', 'Messina', 'Monti', 'Moretti', 'Neri', 'Pagano', 'Palumbo', 'Parisi', 'Pellegrini', 'Rizzo', 'Riva', 'Ruggiero', 'Sanna', 'Santoro', 'Sartori', 'Serra', 'Silvestri', 'Sorrentino', 'Testa', 'Tomei', 'Valentini', 'Valente', 'Vasta', 'Venturi', 'Villa', 'Vitale', 'Zanetti', 'Zanni', 'Zanon', 'Zoli', 'Zucchi', 'Zunino'];
-
     // PRNG deterministico per i nomi degli atleti 21-48: combinazioni
     // nome+cognome realistiche e univoche (verificate contro i record
     // in src/data/nomi.test.ts).

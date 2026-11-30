@@ -14,6 +14,15 @@ type Ordine = 'corsia' | 'best' | 'media' | 'cognome';
 
 const formattaSecondi = (ms: number) => (ms / 1000).toFixed(2);
 
+/** Formato compatto per cella: "ss.cc" sotto il minuto, "m:ss.d" oltre. */
+const fmtLap = (ms: number): string => {
+  const s = ms / 1000;
+  if (s < 60) return s.toFixed(2);
+  const m = Math.floor(s / 60);
+  const r = s - m * 60;
+  return `${m}:${r.toFixed(1).padStart(4, '0')}`;
+};
+
 export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLettura }) => {
   const [corsiaFiltro, setCorsiaFiltro] = useState<number | 'tutte'>('tutte');
   const [ordine, setOrdine] = useState<Ordine>('corsia');
@@ -30,7 +39,7 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
     if (ordine === 'best') list.sort((x, y) => (x.best ?? Infinity) - (y.best ?? Infinity) || by(x, y));
     else if (ordine === 'media') list.sort((x, y) => (x.media ?? Infinity) - (y.media ?? Infinity) || by(x, y));
     else if (ordine === 'cognome') list.sort(by);
-    else list.sort((x, y) => x.laneNumero - y.laneNumero || by(x, y));
+    else list.sort((x, y) => x.laneNumero - y.laneNumero || (x.ordine ?? Infinity) - (y.ordine ?? Infinity) || by(x, y));
     return list;
   }, [data, corsiaFiltro, ordine]);
 
@@ -159,7 +168,7 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
           aria-label="Ordina per"
           className="h-11 px-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-[13px] font-bold text-on-surface"
         >
-          <option value="corsia">Per corsia</option>
+          <option value="corsia">Corsia e partenza</option>
           <option value="best">Miglior tempo</option>
           <option value="media">Media</option>
           <option value="cognome">Cognome</option>
@@ -211,48 +220,42 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
         <div className="flex flex-col gap-1">
           {filtrati.map(a => {
             const meta = a.media;
+            const nMax = Math.max(data.targetLaps ?? 0, a.laps.length, 1);
+            const celle = Array.from({ length: Math.ceil(nMax / 5) * 5 }, (_, i) => a.laps[i] ?? null);
             return (
               <div key={`${a.laneNumero}-${a.cognome}`} className="rounded-xl bg-surface-container-low overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setDettaglio(a)}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[56px] max-h-[64px] text-left active:bg-surface-container"
+                  className="w-full px-2.5 py-2 text-left active:bg-surface-container"
                   aria-label={`Dettaglio ${a.cognome}`}
                 >
-                  <span className="w-7 shrink-0 text-center font-label-caps text-[12px] font-bold text-on-surface-variant">C{a.laneNumero}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-headline-sm text-[14px] font-bold text-on-surface truncate">{a.cognome}</span>
-                    <span className="flex items-center gap-1.5">
-                      {a.best != null && (
-                        <span className="font-label-caps text-[11px] font-bold text-primary uppercase">best {formattaMsPub(a.best)}</span>
-                      )}
-                      {meta != null && (
-                        <span className="font-label-caps text-[11px] text-on-surface-variant uppercase">media {formattaMsPub(meta)}</span>
-                      )}
-                      {a.completato && <span className="text-[11px] text-success" title="Completato">✓</span>}
+                  {/* Livello 1: corsia, cognome intero, best/media */}
+                  <span className="flex items-start gap-2">
+                    <span className="w-7 shrink-0 pt-0.5 text-center font-label-caps text-[12px] font-bold text-on-surface-variant">C{a.laneNumero}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-headline-sm text-[14px] font-bold leading-tight text-on-surface break-words">
+                        {a.cognome}{a.completato && <span className="text-success" title="Completato"> ✓</span>}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-2 font-label-caps text-[11px] font-bold uppercase">
+                        {a.best != null && <span className="text-primary">Best {formattaMsPub(a.best)}</span>}
+                        {meta != null && <span className="text-on-surface-variant">Media {formattaMsPub(meta)}</span>}
+                      </span>
                     </span>
+                    <ChevronDown size={14} className="text-on-surface-variant shrink-0 mt-1 -rotate-90" />
                   </span>
-                  {/* Le 10 ripetizioni in due righe da 5 */}
-                  <span className="shrink-0 flex flex-col gap-0.5 tabular-nums" style={{ fontSize: 12 }}>
-                    <span className="flex gap-1">
-                      {a.laps.slice(0, 5).map((d, i) => (
-                        <span key={i} className={`w-9 text-center rounded px-0.5 ${inRitardo(a, d) ? 'bg-error-container text-error font-bold' : 'text-on-surface'}`} title={inRitardo(a, d) ? 'In ritardo' : undefined}>
-                          {formattaSecondi(d)}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="flex gap-1">
-                      {a.laps.slice(5, 10).map((d, i) => (
-                        <span key={i + 5} className={`w-9 text-center rounded px-0.5 ${inRitardo(a, d) ? 'bg-error-container text-error font-bold' : 'text-on-surface'}`} title={inRitardo(a, d) ? 'In ritardo' : undefined}>
-                          {formattaSecondi(d)}
-                        </span>
-                      ))}
-                      {Array.from({ length: Math.max(0, 5 - (a.laps.length - 5)) }).map((_, i) => (
-                        <span key={`e${i}`} className="w-9" />
-                      ))}
-                    </span>
+                  {/* Livello 2: ripetizioni in griglia 5 x N a larghezza piena */}
+                  <span className="mt-1.5 grid grid-cols-5 gap-1 tabular-nums" style={{ fontSize: 12 }}>
+                    {celle.map((d, i) => (
+                      <span
+                        key={i}
+                        className={`text-center rounded px-0.5 leading-5 ${d == null ? 'invisible' : inRitardo(a, d) ? 'bg-error-container text-error font-bold' : 'text-on-surface bg-surface-container'}`}
+                        title={d != null && inRitardo(a, d) ? 'In ritardo' : undefined}
+                      >
+                        {d != null ? `${fmtLap(d)}${inRitardo(a, d) ? ' !' : ''}` : '·'}
+                      </span>
+                    ))}
                   </span>
-                  <ChevronDown size={14} className="text-on-surface-variant shrink-0 -rotate-90" />
                 </button>
               </div>
             );
