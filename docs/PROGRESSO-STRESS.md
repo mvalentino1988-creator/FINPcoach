@@ -19,4 +19,4 @@ Start: 1796115083 (09:51:27)
 | FASE 3 | fatto | t+~75 | chip una riga font-fit, header "N · count", Svuota in menu ⋯, griglia landscape 6col, CSS compattazione |
 | FASE 4 | tagliata | - | oltre budget; 4.2 parziale gia' fatto nel commit precedente (classi plausibili) |
 | FASE 5 | fatto | - | render-check: seed resume_asked+onboarded, tempi variati, dialog-check, asserzioni d; violazioni 2869->0 |
-| CONSEGNA | in corso | - | 557/557 test, tsc/lint ok, render-check 0/28 violazioni; device+push pending |
+| CONSEGNA | fatto | - | 557/557 test, tsc/lint ok, render-check 0/28, .qa+prod install -r, push 4ce31c1 |
