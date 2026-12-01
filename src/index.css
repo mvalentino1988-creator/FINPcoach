@@ -2715,10 +2715,76 @@ body.vasca-live .orient-notice {
   display: none !important;
 }
 
+/* VASCA PRONTA — stessa logica del live: in attesa del VIA la vista
+   cronometro con composizione usa tutto lo schermo (header, toggle
+   Cronometro/Regia e navigazione nascosti; uscita dal pulsante "Esci"). */
+body.vasca-ready .app-shell > header,
+body.vasca-ready nav[aria-label="Navigazione principale"],
+body.vasca-ready aside {
+  display: none !important;
+}
+
+body.vasca-ready .app-main {
+  padding-bottom: 0.5rem !important;
+}
+
+body.vasca-ready .bordo-chrome,
+body.vasca-ready .orient-notice {
+  display: none !important;
+}
+
 /* ============================================================================
    REGIA — su schermi bassi (orientamento orizzontale) le sezioni superiori
    comprimono per lasciare spazio utile all'area corsie.
    ============================================================================ */
+/* REGIA — una schermata per 6 corsie x 8 atleti: si compatta l'header
+   pagina (titolo "Bordo Vasca" nascosto in Regia) e si riducono le altezze
+   fisse; in schermi bassi (landscape) la compressione e' piu' spinta. */
+.regia-active .bordo-title {
+  display: none;
+}
+
+@media (max-height: 1000px) {
+  .regia-screen {
+    gap: 0.375rem;
+  }
+  .regia-head {
+    min-height: 0;
+  }
+  .regia-date {
+    display: none;
+  }
+  .regia-commands button {
+    min-height: 42px !important;
+  }
+  .regia-tray-btn {
+    min-height: 42px !important;
+  }
+  .regia-cta button {
+    min-height: 46px !important;
+  }
+}
+
+@media (max-height: 560px) {
+  .regia-commands button {
+    min-height: 36px !important;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .regia-tray-btn {
+    min-height: 34px !important;
+  }
+  .regia-cta button {
+    min-height: 40px !important;
+    font-size: 13px;
+  }
+  .regia-chip {
+    min-height: 24px !important;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 @media (max-height: 550px) {
   .regia-screen {
     gap: 0.25rem;

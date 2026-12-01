@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock, LockOpen, MoreHorizontal, Minus } from 'lucide-react';
+import { nomeConIniziale, fontFit } from '../lib/nomi';
 import { Atleta } from '../types';
 import {
   AssegnazioneVasca,
@@ -40,6 +41,18 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
   onTapCorsia, onTapAtleta, onLongPressStart, onLongPressEnd, onDropAtleta,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Larghezza reale della lista atleti: serve a calcolare il font del chip
+  // (il nome ha priorita' — il font si riduce prima di troncare).
+  const listRef = useRef<HTMLDivElement>(null);
+  const [listW, setListW] = useState(0);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setListW(el.clientWidth));
+    ro.observe(el);
+    setListW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
   const accent = LANE_ACCENTS[(c.numero - 1) % LANE_ACCENTS.length];
   const piena = c.atletiIds.length >= MAX_ATLETI_CORISIA;
   const evidenziata = selezionato != null;
@@ -66,14 +79,16 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
       } ${c.bloccata ? 'opacity-90' : ''}`}
     >
       <div className={`absolute top-0 left-0 bottom-0 w-1 ${accent.bar}`} />
-      <div className="p-2 pl-3 flex flex-col gap-1.5 min-h-0">
-        {/* Intestazione corsia minimale: numero + conteggio + menu */}
-        <div className="flex items-center gap-1.5">
+      <div className="p-1.5 pl-2.5 flex flex-col gap-1 min-h-0">
+        {/* Intestazione corsia: numero + conteggio corto + menu, una riga.
+            Mai testo troncato: il conteggio e' solo il numero ("8"), il
+            significato e' nel titolo/accessibilita'. */}
+        <div className="flex items-center gap-1 min-w-0">
           <span className={`w-6 h-6 rounded-md ${accent.chip} text-[12px] font-bold flex items-center justify-center shrink-0`}>
             {c.numero}
           </span>
-          <span className="font-label-caps text-[12px] text-on-surface-variant font-bold uppercase truncate min-w-0">
-            {c.atletiIds.length} atleti
+          <span className="font-label-caps text-[12px] text-on-surface-variant font-bold shrink-0" title={`${c.atletiIds.length} atleti`}>
+            · {c.atletiIds.length}
           </span>
           {c.ripartenzaCorsia != null && (
             <span className="px-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-[11px] font-bold shrink-0" title="Ripartenza corsia">
@@ -92,7 +107,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               onClick={e => { e.stopPropagation(); setMenuOpen(v => !v); }}
               aria-expanded={menuOpen}
               aria-label={`Opzioni corsia ${c.numero}`}
-              className="w-11 h-11 -my-1 -mr-1 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
+              className="w-9 h-9 -my-0.5 -mr-0.5 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
             >
               <MoreHorizontal size={15} />
             </button>
@@ -151,13 +166,20 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
             {selezionato != null && !c.bloccata ? 'Tocca per assegnare' : 'Vuota'}
           </div>
         ) : (
-          <div className="flex flex-col gap-1">
+          <div ref={listRef} className="flex flex-col gap-0.5">
             {c.atletiIds.map((id, idx) => {
               const a = atletaPerId.get(id);
               if (!a) return null;
               const rip = c.bloccata ? null : ripartenzaEreditata(corrente, c.numero, id);
               const personale = corrente.ripartenzeAtleta[id];
               const mostraPersonale = personale != null && personale !== rip;
+              // Solo cognome con iniziale, una riga: il font si riduce (fino a
+              // ~10px) prima di troncare; mai a meta' parola.
+              const nomeChip = nomeConIniziale(a.cognome);
+              // Spazio riservato: badge ordine (~18), rimozione (~44),
+              // chip ripartenza (~36 se presente), padding e gap.
+              const riservato = 18 + 44 + (mostraPersonale ? 38 : 0) + 16;
+              const chipFont = listW > 0 ? fontFit(nomeChip, Math.max(24, listW - riservato), 13, 10) : 12;
               return (
                 <div
                   key={id}
@@ -184,17 +206,21 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                   onPointerUp={onLongPressEnd}
                   onPointerLeave={onLongPressEnd}
                   onPointerCancel={onLongPressEnd}
-                  className={`relative flex items-center gap-1 px-1 py-0.5 min-h-[40px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
+                  className={`regia-chip relative flex items-center gap-1 px-1 py-0.5 min-h-[34px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
                     selezionato === id ? 'border-primary ring-2 ring-primary/30' : 'border-outline-variant/30'
                   }`}
                 >
-                  {/* Ordine e rimozione in overlay: il cognome usa tutta la
-                      larghezza utile e non viene mai spezzato a meta' parola. */}
+                  {/* Ordine e rimozione in overlay: il nome usa tutta la
+                      larghezza utile, una riga sola, mai spezzato. */}
                   <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded bg-surface-container-high text-on-surface-variant text-[10px] font-bold flex items-center justify-center pointer-events-none">
                     {idx + 1}
                   </span>
-                  <span className="font-body-bold text-[11px] text-on-surface line-clamp-3 leading-tight break-words min-w-0 flex-1 pl-5 pr-10" title={a.cognome}>
-                    {a.cognome}
+                  <span
+                    className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-5 pr-10"
+                    style={{ fontSize: chipFont }}
+                    title={a.cognome}
+                  >
+                    {nomeChip}
                   </span>
                   {mostraPersonale && (
                     <span className="px-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-[12px] font-bold shrink-0" title="Ripartenza personale">

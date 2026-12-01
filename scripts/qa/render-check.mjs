@@ -76,6 +76,12 @@ const MAPPA = {
 // Assegnazione Regia: 6 corsie x 8 atleti sui primi 48 presenti del giorno prova.
 const prova = bk.impostazioni?.overrideSedute?.['2026-11-19'];
 const presentiIds = prova?.atletiPresentiIds ?? [];
+// Nomira di stress per la geometria: un cognome di 8 e uno di 19 caratteri
+// (anche nei chip Regia, che leggono bk.atleti).
+bk.atleti = (bk.atleti ?? []).map((a, i) =>
+  i === 0 ? { ...a, cognome: 'DellaSpinaMontesano' }
+    : i === 1 ? { ...a, cognome: 'Ferrante' }
+      : a);
 const atletiPerId = new Map((bk.atleti ?? []).map(a => [a.id, a]));
 const assegnazione = {
   data: '2026-11-19', vascaMetri: 25, numeroCorsie: 6,
@@ -111,19 +117,31 @@ function makeSession(kind) {
     const ids = presentiIds.slice(li * 8, li * 8 + 8);
     const atleti = ids.map((aid, ai) => {
       const a = atletiPerId.get(aid);
-      const cognome = a?.cognome ?? `Atleta${aid}`;
+      let cognome = a?.cognome ?? `Atleta${aid}`;
+      // Nomira di stress anche nelle tessere (live1): 8 e 19 caratteri.
+      if (kind === 'live1' && li === 0 && ai === 0) cognome = 'Ferrante';
+      if (kind === 'live1' && li === 0 && ai === 1) cognome = 'DellaSpinaMontesano';
+      // Tempi di gara variati: 15-37 s per le ripetizioni normali.
+      const durRep = 15000 + ((ai * 7 + li * 13) % 23) * 1000;
       const laps = [];
       const nLaps = kind === 'live4' ? 4 + ((ai + li) % 5) : kind === 'live3' ? target : (ai + li) % 4;
       for (let k = 0; k < nLaps; k++) {
         const t = FIXED_TS - (nLaps - k) * 40000 + (ai * 7000) % 30000;
-        laps.push(lap(t, t - 27000));
+        laps.push(lap(t, t - durRep));
       }
       // miscela stati: nuoto / ripartenza / ritardo / attesa / fermo
       const modo = (ai + li) % 7;
       if (kind === 'done') {
-        return athleteSession(aid, cognome, li, { laps: Array.from({ length: target }, (_, k) => lap(FIXED_TS - (target - k) * 42000, FIXED_TS - (target - k) * 42000 - 27000)), started: true });
+        return athleteSession(aid, cognome, li, { laps: Array.from({ length: target }, (_, k) => { const t = FIXED_TS - (target - k) * 42000 + ((ai * 5 + k * 3) % 9000); return lap(t, t - durRep); }), started: true });
       }
-      if (modo === 0) return athleteSession(aid, cognome, li, { laps, repStart: FIXED_TS - 18000 - ai * 900 });
+      if (modo === 0) {
+        // ~1/3 dei nuotatori "lenti": 62-90 s in corso (mai 27.00 fisso).
+        const lento = (ai + li) % 3 === 0;
+        const repStart = lento
+          ? FIXED_TS - (62000 + ((ai + li) % 4) * 7000)
+          : FIXED_TS - durRep - (ai * 400) % 5000;
+        return athleteSession(aid, cognome, li, { laps, repStart });
+      }
       if (modo === 1) return athleteSession(aid, cognome, li, { laps, restUntil: FIXED_TS + 12000 + ai * 3000 });
       if (modo === 2) return athleteSession(aid, cognome, li, { laps, repStart: FIXED_TS - 52000 - ai * 1500 }); // oltre 30s = ritardo
       if (modo === 3) return athleteSession(aid, cognome, li, { laps, started: false, repStart: null });
@@ -313,8 +331,106 @@ const ASSERT_JS = `(() => {
       out.c.push({ tipo: 'interattivo-fuori', tag: el.tagName, testo: (el.textContent||el.getAttribute('aria-label')||'').trim().slice(0,40), right: Math.round(r.right) });
     }
   }
+
+  // --- (d) nomi sempre visibili, niente testo a larghezza 0, tempi lunghi ---
+  out.d = [];
+  const tilePadre = (el) => el.closest('[role="button"]') || el.parentElement;
+  for (const el of document.querySelectorAll('.tile-name, .chip-name')) {
+    if (!visibile(el)) continue;
+    const r = el.getBoundingClientRect();
+    const entry = { testo: el.textContent.trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) };
+    if (r.width < 1 || r.height < 1) {
+      out.d.push({ tipo: 'nome-nulls', ...entry });
+      continue;
+    }
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 12;
+    // Se troncato con ellissi resta visibile se largo almeno ~4 caratteri.
+    if (el.scrollWidth > el.clientWidth + 1 && r.width < 4 * fs * 0.5) {
+      out.d.push({ tipo: 'nome-poco-visibile', ...entry });
+    }
+    // Il nome (ed ogni sua parola) deve stare dentro la tessera/chip.
+    const tile = tilePadre(el);
+    const tr = tile ? tile.getBoundingClientRect() : null;
+    if (tr && (r.left < tr.left - 1.5 || r.right > tr.right + 1.5)) {
+      out.d.push({ tipo: 'nome-fuori-tessera', ...entry });
+    }
+    if (tr) {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let tn; let spezzate = 0;
+      while ((tn = tw.nextNode())) {
+        for (const m of tn.textContent.matchAll(/\\S+/g)) {
+          const word = m[0];
+          if (word.length < 3) continue;
+          const wr = document.createRange();
+          wr.setStart(tn, m.index); wr.setEnd(tn, m.index + word.length);
+          const wrects = [...wr.getClientRects()].filter(x => x.width > 0.5);
+          const tops = new Set(wrects.map(x => Math.round(x.top)));
+          if (tops.size > 1) spezzate++;
+          for (const x of wrects) {
+            if (x.left < tr.left - 1.5 || x.right > tr.right + 1.5) {
+              out.d.push({ tipo: 'parola-fuori', parola: word.slice(0, 20), ...entry });
+              break;
+            }
+          }
+        }
+      }
+      if (spezzate > 0) out.d.push({ tipo: 'nome-spezzato', n: spezzate, ...entry });
+    }
+  }
+
+  // Nessun testo visibile con larghezza/altezza ~0 (i nodi "morti" del DOM).
+  for (const el of document.querySelectorAll('body *')) {
+    if (!testoProprio(el)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) <= 0.05) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 0.5 || r.height < 0.5) {
+      out.d.push({ tipo: 'testo-larghezza-0', tag: el.tagName, cls: (el.className || '').toString().slice(0, 50), testo: testoProprio(el).slice(0, 30) });
+    }
+  }
+
+  // Tempi lunghi (>= 1:00) non devono andare a capo.
+  // Copre "MM:SS.cc" di formatMs (>=01:00) e "m:ss" ("rip 1:05").
+  const LUNGO_RE = /\b(?:0[1-9]|[1-9]\d*):\d{2}(?:\.\d{2})?\b/;
+  for (const el of document.querySelectorAll('body *')) {
+    const t = testoProprio(el);
+    if (!LUNGO_RE.test(t)) continue;
+    if (!visibile(el)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tops = new Set([...range.getClientRects()].filter(r2 => r2.width > 0.5).map(r2 => Math.round(r2.top)));
+    if (tops.size > 1) {
+      out.d.push({ tipo: 'tempo-lungo-a-capo', testo: t.slice(0, 40) });
+    }
+  }
   return out;
 })()`;
+
+// Dialoghi visibili: role=dialog con measure reale + l'overlay "Sessione
+// interrotta" (che non ha role=dialog: lo segnala l'heading).
+const DIALOG_JS = `(() => {
+  const out = [...document.querySelectorAll('[role="dialog"]')]
+    .filter(el => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none';
+    })
+    .map(el => el.getAttribute('aria-label') || '(senza label)');
+  const interrotta = [...document.querySelectorAll('h1,h2,h3')]
+    .some(h => /Sessione interrotta/.test(h.textContent || '') && h.getBoundingClientRect().height > 0);
+  if (interrotta) out.push('SESSIONE_INTERROTTA');
+  const onboarding = [...document.querySelectorAll('h1,h2,h3,button')]
+    .some(h => /Inizia ad Allenare|Benvenuto in FINP/i.test(h.textContent || ''));
+  if (onboarding) out.push('ONBOARDING');
+  return out;
+})()`;
+
+// Dialoghi attesi per stato (i risultati serie aprono il loro overlay).
+const DIALOG_ATTESI = {
+  'risultati-10': ['Risultati serie'],
+  'risultati-3': ['Risultati serie'],
+  'storico': ['Risultati serie', 'Serie di ripetizioni', 'Storico serie'],
+};
 
 // ------------------------------------------------------------- navigazione
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -433,6 +549,7 @@ async function main() {
         }, {
           ls: {
             finp_mode: 'live',
+            finp_onboarded: 'true',
             finp_theme_mode: 'scuro',
             finp_backup_meta: JSON.stringify({ simulato: true }),
             finp_altro_sezione: 'piano',
@@ -466,30 +583,43 @@ async function main() {
             await page.reload({ waitUntil: 'networkidle2' });
             await sleep(1600);
           }
-          // Chiude il modal "Sessione interrotta" se presente: Riprendi
-          // carica la sessione appena iniettata (o l'ultima salvata).
+          // "Sessione interrotta" e' atteso dopo ogni reload con sessione
+          // iniettata: si sceglie "Riprendi" (tiene la sessione del test).
+          // Se restasse aperto, DIALOG_JS lo segnala come inatteso -> fail.
           await page.evaluate(() => {
-            const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Riprendi');
+            const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Riprendi' && x.getBoundingClientRect().height > 0);
             b?.click();
           });
-          await sleep(400);
+          await sleep(500);
           for (const step of st.steps) await step(page);
           if (st.waitAuto) await sleep(2500); // apertura automatica risultati
 
+          // Dialoghi: fallisce se ce n'e' uno non atteso; lo screenshot si
+          // salva solo quando non copre la scena.
+          const dialogs = await page.evaluate(DIALOG_JS);
+          const attesi = DIALOG_ATTESI[st.id] ?? [];
+          const inattesi = dialogs.filter(d => !attesi.includes(d));
           const nomeFile = `${st.id}-${view.id}${zoom13 ? '-font13' : ''}`;
-          const shot = join(OUT, `${nomeFile}.jpg`);
-          await page.screenshot({ path: shot, type: 'jpeg', quality: 72 });
+          let shot = null;
+          if (inattesi.length === 0) {
+            shot = join(OUT, `${nomeFile}.jpg`);
+            await page.screenshot({ path: shot, type: 'jpeg', quality: 72 });
+          } else {
+            console.log(`${nomeFile}: SCARTATO — dialogo inatteso ${JSON.stringify(inattesi)}`);
+          }
 
-          const viol = await page.evaluate(ASSERT_JS);
-          const n = viol.a.length + viol.b.length + viol.c.length;
+          const viol = inattesi.length
+            ? { a: [], b: [], c: [{ tipo: 'dialogo-inatteso', labels: inattesi }], d: [], warnings: [] }
+            : await page.evaluate(ASSERT_JS);
+          const n = viol.a.length + viol.b.length + viol.c.length + (viol.d?.length ?? 0);
           totaleViolazioni += n;
           report.push({
-            file: `${nomeFile}.jpg`, stato: st.id, view: view.id, zoom13,
-            a: viol.a.length, b: viol.b.length, c: viol.c.length,
+            file: shot ? `${nomeFile}.jpg` : '(saltato)', stato: st.id, view: view.id, zoom13,
+            a: viol.a.length, b: viol.b.length, c: viol.c.length, d: viol.d?.length ?? 0,
             warnings: viol.warnings.length,
-            dettagli: { a: viol.a.slice(0, 5), b: viol.b.slice(0, 5), c: viol.c.slice(0, 8) },
+            dettagli: { a: viol.a.slice(0, 5), b: viol.b.slice(0, 5), c: viol.c.slice(0, 8), d: (viol.d ?? []).slice(0, 8) },
           });
-          console.log(`${nomeFile}: a=${viol.a.length} b=${viol.b.length} c=${viol.c.length} warn=${viol.warnings.length}`);
+          console.log(`${nomeFile}: a=${viol.a.length} b=${viol.b.length} c=${viol.c.length} d=${viol.d?.length ?? 0} warn=${viol.warnings.length}`);
         }
         await page.close();
       }
@@ -502,10 +632,10 @@ async function main() {
   // ------------------------------------------------------------- report
   let md = `# Render audit — ${new Date().toISOString()}\n\n`;
   md += `Viewport: 411x923 (portrait) e 923x411 (landscape), tema scuro, data finta 2026-11-19, dataset stress-100.\n\n`;
-  md += `| Screenshot | Stato | View | Font | a) testo spezzato | b) testo tagliato | c) ellissi/overflow | Warning |\n`;
-  md += `|---|---|---|---|---|---|---|---|\n`;
+  md += `| Screenshot | Stato | View | Font | a) testo spezzato | b) testo tagliato | c) ellissi/overflow | d) nomi/zero-width/tempi | Warning |\n`;
+  md += `|---|---|---|---|---|---|---|---|---|\n`;
   for (const r of report) {
-    md += `| ${r.file} | ${r.stato} | ${r.view} | ${r.zoom13 ? '1.3' : '1.0'} | ${r.a} | ${r.b} | ${r.c} | ${r.warnings} |\n`;
+    md += `| ${r.file} | ${r.stato} | ${r.view} | ${r.zoom13 ? '1.3' : '1.0'} | ${r.a} | ${r.b} | ${r.c} | ${r.d} | ${r.warnings} |\n`;
   }
   md += `\n## Dettagli violazioni (prime 5 per categoria)\n\n`;
   for (const r of report) {

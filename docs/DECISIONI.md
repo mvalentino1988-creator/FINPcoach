@@ -82,3 +82,11 @@ segnala i componenti come non provati a livello schermo.
 - Intestazione corsia cronometro: sotto ~170px di cella si mostra solo "C1 · 3/8"; cadenza completa e' nel popup corsia (tap).
 - Chip atleta Regia: indice e rimozione in overlay assoluto; cognome a larghezza piena, font 11px, clamp 3 righe.
 - Zone scrollabili (overflow auto/scroll) escluse dalle asserzioni di taglio: il clipping e' intenzionale.
+
+## GIRO CORRETTIVO 2 (01/12/2026)
+- check-assets: "firebaseapp.com" generico NON e' segreto (compare nel chunk vendor-firebase SDK come testo di aiuto): la guardia fallisce su chiavi AIza*, su domini firebaseapp.com/web.app FUORI dal chunk vendor e su file .env. Il dominio di progetto va beccato lo stesso perche' finisce nel bundle applicativo.
+- Nome atleta in contesti compatti: "Cognome N." (ultimo token = nome). Cognome e' lo username completo "Cognome Nome" passato a createAthlete.
+- Font del nome: si riduce fino a ~10px prima di troncare con ellissi; MAI word-break a meta' parola (overflow-wrap normale, truncate solo come ultima spiaggia). Oltre il floor il testo resta leggibile perche' i cognomi reali <= ~19 caratteri.
+- 'pronta' live: body.vasca-ready nasconde chrome app come vasca-live; uscita con pulsante "Esci" nella top bar (non in cabina di regia: la vista e' gia' secondaria).
+- Regia: "Svuota" spostato nel menu ⋯ (barra comandi su una riga); chip = solo cognome una riga, font calcolato su larghezza reale (ResizeObserver); intestazione corsia "N · count" senza ellissi.
+- render-check: "Riprendi" sul modale "Sessione interrotta" e' il percorso atteso (tiene la sessione iniettata); "Nuova" lo cancellerebbe. Dialog inattesi => screenshot saltato + violazione.

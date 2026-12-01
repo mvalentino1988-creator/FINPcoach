@@ -10,3 +10,13 @@ Start: 1796115083 (09:51:27)
 | FASE 4 piano/dati | pending | - | se c'è tempo |
 | FASE 5 render-check | pending | - | 0 violazioni falsi positivi |
 | CONSEGNA | pending | - | push a t+90 max |
+
+## Aggiornamento GIRO CORRETTIVO 2
+| fase | stato | t+min | nota |
+|------|-------|-------|------|
+| FASE 0 | fatto | t+15 | aeeb616: rebuild pulita, check-assets su postbuild/sync/pre-commit; chiave ancora in cronologia -> da revocare in Cloud Console |
+| FASE 1 | fatto | t+35 | 557/557 test verdi (fix: import jsdomEnv per ResizeObserver) |
+| FASE 2 | fatto | t+~70 | tile 2 righe "Cognome N."+n/10 / tempo+rip Xs+stato; vasca-ready nasconde chrome in pronta; "+ATLETA" nascosti con composizione |
+| FASE 3 | fatto | t+~75 | chip una riga font-fit, header "N · count", Svuota in menu ⋯, griglia landscape 6col, CSS compattazione |
+| FASE 4 | tagliata | - | oltre budget; 4.2 parziale gia' fatto nel commit precedente (classi plausibili) |
+| FASE 5 | in corso | - | render-check: onboarding seed, tempi variati, dialog-check, asserzioni nomi/zero-width/tempi lunghi |

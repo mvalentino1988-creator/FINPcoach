@@ -183,6 +183,18 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al mount
   }, []);
 
+  // Vista "pronta" live: con la vista cronometro attiva e una composizione
+  // presente si nasconde il chrome dell'app (header, toggle, navigazione);
+  // il pulsante "Esci" nella top bar lo ripristina.
+  useEffect(() => {
+    document.body.classList.toggle('vasca-ready', attivo && session.stato === 'pronta');
+    return () => document.body.classList.remove('vasca-ready');
+  }, [attivo, session.stato]);
+
+  const exitPronta = useCallback(() => {
+    document.body.classList.remove('vasca-ready');
+  }, []);
+
   // -------------------------------------------------------------------------
   // Undo (snapshot)
   // -------------------------------------------------------------------------
@@ -303,7 +315,10 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
             if (st === 'in_nuoto' || st === 'in_ritardo') {
               txt = formatMs(currentRepMs(s, lane, a, now) ?? 0);
             } else if (st === 'in_ripartenza' && a.restUntil != null) {
-              txt = formatClock(a.restUntil - now);
+              // Recupero: "rip 12s" / "rip 1:05" invece del solo countdown.
+              const ms = Math.max(0, a.restUntil - now);
+              const sec = Math.ceil(ms / 1000);
+              txt = sec >= 60 ? `rip ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `rip ${sec}s`;
             } else if (st === 'fermo' || st === 'in_attesa') {
               const lap = lastLapMs(a);
               txt = lap != null ? formatMs(lap) : '—';
@@ -904,11 +919,14 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       // L'header corsia reale è ~41px (min-h-40 + bordo): la stima deve
       // restare >= reale, altrimenti le tessere sono dimensionate per
       // un'altezza maggiore di quella disponibile e il testo viene tagliato.
-      const headerH = 42;
+      const headerH = 38;
       const n = Math.max(1, lane.atleti.length);
-      const gapA = 4;
-      // In 'pronta' ogni corsia ha in piu' il pulsante "Atleta" (~52px).
-      const extraPronta = sessionRef.current.stato === 'pronta' && lane.atleti.length > 0 ? 56 : 0;
+      const gapA = 2;
+      // In 'pronta' con composizione i controlli "+ ATLETA"/"+ Corsia" sono
+      // nascosti (vista live): niente altezza extra da sottrarre.
+      const nascondiControlli = sessionRef.current.stato === 'pronta'
+        && sessionRef.current.lanes.some(l => l.atleti.length > 0);
+      const extraPronta = !nascondiControlli && sessionRef.current.stato === 'pronta' && lane.atleti.length > 0 ? 56 : 0;
       // Margine di sicurezza: la stima resta sotto l'altezza reale cosi'
       // il layout non va mai in overflow per differenze di 1-2px.
       return Math.max(0, (cellH - headerH - extraPronta - gapA * (n - 1)) / n - 6);
@@ -1025,6 +1043,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       undo={undo}
       undoDepth={undoDepth}
       undoPulse={undoPulse}
+      onExitPronta={exitPronta}
       overlays={<>
       {/* ============ OVERLAY: reset ============ */}
       {confirmReset && (

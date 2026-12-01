@@ -303,7 +303,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           <span className="font-headline-sm text-headline-sm font-bold text-on-surface min-w-0">
             Regia · Vasca {vascaMetri} m
           </span>
-          <span className="font-label-caps text-[12px] text-on-surface-variant uppercase shrink-0">
+          <span className="regia-date font-label-caps text-[12px] text-on-surface-variant uppercase shrink-0">
             {formattaData(oggi)}
           </span>
           {bloccata && (
@@ -358,9 +358,10 @@ export const RegiaTecnicaCorsie: React.FC = () => {
         </div>
       )}
 
-      {/* Barra comandi compatta */}
-      <div className="regia-commands shrink-0 flex items-center gap-1.5 flex-wrap">
-        {/* Stepper corsie */}
+      {/* Barra comandi su UNA riga: stepper, Suggerisci, menu ⋯ (Svuota e
+          le altre azioni secondarie stanno nel menu per non andare a capo). */}
+      <div className="regia-commands shrink-0 flex items-center gap-1.5 flex-nowrap overflow-hidden">
+        {/* Stepper corsie: altezza contenuta, i bottoni restano >= 40px touch */}
         <div className="flex items-center rounded-lg bg-surface-container p-0.5 shadow-sm">
           <button
             type="button"
@@ -394,15 +395,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
         >
           <Sliders size={14} /> Suggerisci
         </button>
-        <button
-          type="button"
-          disabled={bloccata}
-          onClick={() => setConfermaSvuota(true)}
-          className="flex items-center gap-1 px-3 min-h-[48px] rounded-lg bg-surface-container text-on-surface-variant text-[12px] font-bold disabled:opacity-50"
-        >
-          <Trash2 size={14} /> Svuota
-        </button>
-        <div className="relative ml-auto">
+        <div className="relative ml-auto shrink-0">
           <button
             type="button"
             onClick={() => { setMenuOpen(v => !v); setTrayAperto(false); }}
@@ -416,6 +409,9 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             <>
               <button type="button" aria-label="Chiudi menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
               <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-60 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5">
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setConfermaSvuota(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-error hover:bg-error-container/40">
+                  <Trash2 size={15} /> Svuota tutte le corsie
+                </button>
                 <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); stampa(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[13px] font-bold text-on-surface hover:bg-surface-container-low">
                   <Printer size={15} className="text-primary" /> Stampa composizione
                 </button>
@@ -461,7 +457,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           type="button"
           onClick={() => setTrayAperto(v => !v)}
           aria-expanded={trayAperto}
-          className="w-full flex items-center justify-between gap-2 px-3 min-h-[48px]"
+          className="regia-tray-btn w-full flex items-center justify-between gap-2 px-3 min-h-[48px]"
         >
           <span className="flex items-center gap-2 font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">
             <UserCheck size={15} className="text-primary" />
@@ -494,10 +490,10 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-2 flex flex-col min-w-0">
         <div className={
           numeroCorsie <= 4
-            ? 'grid grid-cols-2 sm:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+            ? 'grid grid-cols-2 sm:grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
             : numeroCorsie <= 6
-              ? 'grid grid-cols-3 lg:grid-cols-6 content-start gap-2 pr-0.5 pb-1'
-              : 'grid grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+              ? 'grid grid-cols-3 [@media(orientation:landscape)]:grid-cols-6 lg:grid-cols-6 content-start gap-2 pr-0.5 pb-1'
+              : 'grid grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
         }>
           {corrente.corsie.map(c => (
             <RegiaCorsiaCard

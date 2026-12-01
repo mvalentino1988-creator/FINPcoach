@@ -12,6 +12,7 @@ import {
 } from '../domain/cronometroVasca';
 import { Copy, Plus, Save, Trash2, X } from 'lucide-react';
 import { STATO_VASCA } from '../lib/semantica';
+import { nomeConIniziale, fontFit } from '../lib/nomi';
 
 const LONG_PRESS_MS = 450;
 
@@ -105,6 +106,9 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     if (Date.now() - downAt.current < 700) onTap();
   };
 
+  // Nome in forma "Cognome N." e font di riga calcolati con le utility condivise.
+  const nomeMostrato = useMemo(() => nomeConIniziale(a.cognome), [a.cognome]);
+
   // Font del cognome: ridotto se il nome più lungo non sta nella tessera.
   const nameFont = useMemo(() => {
     const len = Math.max(1, a.cognome.trim().length);
@@ -114,6 +118,14 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     // Il font non scende mai sotto 12px: oltre si tronca con ellissi.
     return Math.min(13, Math.max(12, 12 * scale));
   }, [a.cognome, tileW]);
+
+  // Font della riga "Cognome N." nelle tessere compatte: priorita' al nome,
+  // si scende fino a ~10px prima di troncare (mai a meta' parola).
+  const nameFontCompact = useMemo(() => {
+    const counterW = a.targetLaps != null ? 30 : 0;
+    const avail = Math.max(24, tileW - 14 - counterW - 4);
+    return fontFit(nomeMostrato, avail, 13, 10);
+  }, [nomeMostrato, tileW, a.targetLaps]);
 
   // Con tessere basse i testi secondari vengono nascosti del tutto
   // (mai tagliati a meta'): il layout deve restare leggibile.
@@ -154,43 +166,45 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   } ${ignoredFlash ? 'ring-2 ring-warning' : ''}`;
 
   if (compact && tileH >= 34) {
-    // Due righe: cognome (con simbolo di stato) sopra, tempo sotto.
-    // Senza area stop dedicata: il nome usa tutta la larghezza e va
-    // su due righe se necessario (fino a ~16 caratteri a 12px).
+    // Due righe: riga 1 = "Cognome N." (nowrap, priorita' di spazio) con
+    // "n/10" a destra; riga 2 = tempo in corso a sinistra, stato a destra.
+    // Il cognome non ha flex-shrink a 0: si riduce il font fino a ~10px e
+    // solo oltre si tronca con ellissi (mai a meta' parola).
     return (
       <div
         {...tileHandlers}
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
         className={`${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
       >
-        <div className="flex items-start gap-1 min-w-0">
-          <span
-            className="font-semibold text-on-surface min-w-0 flex-1 leading-tight break-words"
-            style={{ fontSize: 12, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as React.CSSProperties}
-          >
-            {a.cognome}
-          </span>
-          {canStop && !a.fermo && (
-            <span aria-hidden className="shrink-0 text-[12px] leading-none text-on-surface-variant/50 mt-0.5">■</span>
-          )}
-        </div>
         <div className="flex items-center gap-1 min-w-0">
-          <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
-          {a.autoLate && (
-            <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
-          )}
+          <span
+            className="tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none truncate"
+            style={{ fontSize: nameFontCompact }}
+          >
+            {nomeMostrato}
+          </span>
           {a.targetLaps != null && (
             <span className="text-[12px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
           )}
-          <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums leading-none ml-auto" style={{ fontSize: 14 }}>
+          {canStop && !a.fermo && (
+            <span aria-hidden className="shrink-0 text-[12px] leading-none text-on-surface-variant/50">■</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 min-w-0">
+          <span ref={registerNode(a.id, 'time')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none" style={{ fontSize: 15 }}>
             —
           </span>
+          {a.autoLate && (
+            <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
+          )}
+          <span aria-hidden className={`text-[13px] leading-none shrink-0 ml-auto ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
         </div>
       </div>
     );
   }
 
   if (compact) {
+    // Tessera di emergenza (<34px): una riga, cognome troncato.
     return (
       <div
         {...tileHandlers}
@@ -205,8 +219,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           {a.targetLaps != null && (
             <span className="text-[11px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
           )}
-          <span className="font-semibold text-on-surface truncate" style={{ fontSize: 12 }}>
-            {a.cognome}
+          <span className="tile-name font-semibold text-on-surface truncate" style={{ fontSize: 12 }}>
+            {nomeMostrato}
           </span>
         </span>
         <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums shrink-0" style={{ fontSize: 13 }}>
@@ -229,7 +243,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     >
       {/* 1) Cognome */}
       <div className="flex items-start justify-between gap-1 min-w-0">
-        <span className="font-semibold text-on-surface whitespace-nowrap truncate leading-tight min-w-0 flex-1" style={{ fontSize: nameFont }}>
+        <span className="tile-name font-semibold text-on-surface whitespace-nowrap truncate leading-tight min-w-0 flex-1" style={{ fontSize: nameFont }}>
           {a.cognome}
         </span>
         {stopBtn}

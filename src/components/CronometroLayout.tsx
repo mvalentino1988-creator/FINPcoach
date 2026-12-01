@@ -10,6 +10,7 @@ import {
   Timer,
   ChevronDown,
   RefreshCw,
+  X,
 } from 'lucide-react';
 import {
   VascaSession,
@@ -58,6 +59,8 @@ interface Props {
   undo: () => void;
   undoDepth: number;
   undoPulse: number;
+  /** In stato 'pronta' con composizione: uscita dalla vista live (ripristina chrome). */
+  onExitPronta?: () => void;
   overlays: React.ReactNode;
   sheetNode: React.ReactNode;
   summaryNode: React.ReactNode;
@@ -68,9 +71,14 @@ export const CronometroLayout: React.FC<Props> = ({
   orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
   onOpenRipGlobal, onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
   onToggleFermo, onReloadSync, onFine, onRequestReset, addLane, onLapGenerale,
-  stopBtnHandlers, onResume, onVia, undo, undoDepth, undoPulse,
+  stopBtnHandlers, onResume, onVia, undo, undoDepth, undoPulse, onExitPronta,
   overlays, sheetNode, summaryNode,
-}) => (
+}) => {
+  // In 'pronta' con composizione la vista e' "live": si nascondono i blocchi
+  // "+ ATLETA"/"+ Corsia" (la composizione arriva dalla Regia) per dare
+  // altezza alle tessere.
+  const nascondiControlliPronta = inPronta && lanesVisibili.some(l => l.atleti.length > 0);
+  return (
   <div className="flex flex-col h-full min-h-0 w-full select-none bg-surface text-on-surface overflow-hidden">
     {/* ============ BARRA SUPERIORE ============ */}
     <div
@@ -140,6 +148,18 @@ export const CronometroLayout: React.FC<Props> = ({
           <Flag size={15} />
         </button>
       )}
+      {/* Esci dalla vista live (solo in 'pronta': ripristina header/nav) */}
+      {inPronta && onExitPronta && (
+        <button
+          type="button"
+          onClick={onExitPronta}
+          className="shrink-0 h-10 px-2 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[12px] font-bold whitespace-nowrap active:scale-95 transition"
+          aria-label="Esci dalla vista cronometro"
+        >
+          <X size={13} /> Esci
+        </button>
+      )}
+
       {/* Azzera */}
       <button
         type="button"
@@ -160,7 +180,7 @@ export const CronometroLayout: React.FC<Props> = ({
     {/* ============ GRIGLIA CORSI E ATLETI ============ */}
     <div
       ref={gridRef}
-      className="flex-1 min-h-0 grid gap-1.5 px-0.5"
+      className="flex-1 min-h-0 grid gap-1 px-0.5"
       style={gridStyle}
     >
       {inPronta && lanesVisibili.every(l => l.atleti.length === 0) && (
@@ -207,7 +227,7 @@ export const CronometroLayout: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onOpenLaneSheet(lane)}
-              className="shrink-0 min-h-[40px] px-2 flex items-center gap-1 bg-surface-container-high/70 text-on-surface active:scale-[0.99] transition overflow-hidden"
+              className="shrink-0 min-h-[36px] px-2 flex items-center gap-1 bg-surface-container-high/70 text-on-surface active:scale-[0.99] transition overflow-hidden"
               aria-label={`Corsia ${lane.numero}`}
             >
               <span className="font-label-caps text-label-caps font-bold uppercase tracking-wider whitespace-nowrap">
@@ -232,7 +252,7 @@ export const CronometroLayout: React.FC<Props> = ({
             </button>
 
             {/* Atleti */}
-            <div className="flex-1 min-h-0 flex flex-col gap-1 p-1">
+            <div className="flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5">
               {lane.atleti.map(a => (
                 <AthleteCard
                   key={a.id}
@@ -269,7 +289,7 @@ export const CronometroLayout: React.FC<Props> = ({
               )}
             </div>
 
-            {inPronta && lane.atleti.length > 0 && (
+            {inPronta && lane.atleti.length > 0 && !nascondiControlliPronta && (
               <button
                 type="button"
                 onClick={() => onOpenPicker(lane)}
@@ -282,7 +302,7 @@ export const CronometroLayout: React.FC<Props> = ({
         );
       })}
 
-      {inPronta && s.lanes.length < MAX_LANES && !(inPronta && lanesVisibili.every(l => l.atleti.length === 0)) && (
+      {inPronta && s.lanes.length < MAX_LANES && !nascondiControlliPronta && !(inPronta && lanesVisibili.every(l => l.atleti.length === 0)) && (
         <button
           type="button"
           onClick={addLane}
@@ -356,4 +376,5 @@ export const CronometroLayout: React.FC<Props> = ({
     {sheetNode}
     {summaryNode}
   </div>
-);
+  );
+};
