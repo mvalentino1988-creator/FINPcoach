@@ -14,7 +14,10 @@
     "build:android": "node scripts/build-android.mjs",
     "qa:matrice": "node scripts/qa/inventory.mjs",
     "qa:pulsanti": "node scripts/qa/check-pulsanti.mjs",
-    "qa:render": "node scripts/qa/render-check.mjs"
+    "qa:render": "node scripts/qa/render-check.mjs",
+    "check:assets": "node scripts/check-assets.mjs",
+    "precommit-check": "node scripts/check-assets.mjs",
+    "postbuild": "node scripts/check-assets.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
