@@ -252,17 +252,22 @@ export const GraficoVolumeSettimane: React.FC<GraficoVolumeProps> = ({ micro }) 
         ))}
       </div>
       <div className="flex gap-1 mt-1">
-        {settimane.map((s, i) => {
-          // Con tante settimane le etichette sono troppo vicine: se ne
-          // mostrano al massimo ~12, equidistanziate.
+        {(() => {
           const passo = Math.max(1, Math.ceil(settimane.length / 12));
-          const mostra = i % passo === 0 || i === settimane.length - 1;
-          return (
-            <span key={s.micro.id} className="flex-1 text-center font-label-caps text-[12px] text-on-surface-variant leading-none">
-              {mostra ? `S${s.indice + 1}` : ''}
+          const mostrati = settimane.map((s, i) => i % passo === 0 || i === settimane.length - 1);
+          const primo = mostrati.indexOf(true);
+          const ultimo = mostrati.lastIndexOf(true);
+          return settimane.map((s, i) => (
+            <span
+              key={s.micro.id}
+              className={`flex-1 min-w-0 font-label-caps text-[12px] text-on-surface-variant leading-none ${
+                !mostrati[i] ? 'text-center' : i === primo ? 'text-left' : i === ultimo ? 'text-right' : 'text-center'
+              }`}
+            >
+              {mostrati[i] ? `S${s.indice + 1}` : ''}
             </span>
-          );
-        })}
+          ));
+        })()}
       </div>
     </div>
   );

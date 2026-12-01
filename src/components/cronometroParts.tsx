@@ -109,6 +109,21 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   // Nome in forma "Cognome N." e font di riga calcolati con le utility condivise.
   const nomeMostrato = useMemo(() => nomeConIniziale(a.cognome), [a.cognome]);
 
+  // Larghezza reale della tessera: le decisioni sul contenuto secondario
+  // (simbolo di stato, font del tempo) usano il clientWidth misurato, cosi'
+  // restano corrette anche con font di sistema ingrandito (zoom/fontScale).
+  const tileRef = useRef<HTMLDivElement | null>(null);
+  const [realW, setRealW] = useState(0);
+  useEffect(() => {
+    const el = tileRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setRealW(el.clientWidth));
+    ro.observe(el);
+    setRealW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const wEff = realW > 0 ? realW : tileW;
+
   // Font del cognome: ridotto se il nome più lungo non sta nella tessera.
   const nameFont = useMemo(() => {
     const len = Math.max(1, a.cognome.trim().length);
@@ -173,6 +188,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     return (
       <div
         {...tileHandlers}
+        ref={tileRef}
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
         className={`${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
       >
@@ -191,13 +207,13 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           )}
         </div>
         <div className="flex items-center gap-1 min-w-0">
-          <span ref={registerNode(a.id, 'time')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none" style={{ fontSize: 15 }}>
+          <span ref={registerNode(a.id, 'time')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none min-w-0" style={{ fontSize: tileW < 115 ? 12 : tileW < 150 ? 13 : 15 }}>
             —
           </span>
           {a.autoLate && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
           )}
-          <span aria-hidden className={`text-[13px] leading-none shrink-0 ml-auto ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
+          <span aria-hidden className={`text-[12px] leading-none shrink-0 ml-auto ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
         </div>
       </div>
     );
@@ -208,22 +224,22 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     return (
       <div
         {...tileHandlers}
+        ref={tileRef}
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
         className={`${tileBorder} pl-1.5 pr-1.5 flex items-center justify-between gap-1`}
       >
-        <span className="flex items-center gap-1 min-w-0">
-          <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`}>{meta.symbol}</span>
-          {a.autoLate && (
+        <span className="flex items-center gap-1 min-w-0 flex-1">
+          {wEff >= 95 && (
+            <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`}>{meta.symbol}</span>
+          )}
+          {a.autoLate && wEff >= 95 && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
           )}
-          {a.targetLaps != null && (
-            <span className="text-[11px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
-          )}
-          <span className="tile-name font-semibold text-on-surface truncate" style={{ fontSize: 12 }}>
+          <span className="tile-name font-semibold text-on-surface truncate min-w-0 flex-1" style={{ fontSize: 12 }}>
             {nomeMostrato}
           </span>
         </span>
-        <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums shrink-0" style={{ fontSize: 13 }}>
+        <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums shrink-0" style={{ fontSize: wEff < 95 ? 10 : 12 }}>
           —
         </span>
       </div>

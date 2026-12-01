@@ -79,11 +79,11 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
       } ${c.bloccata ? 'opacity-90' : ''}`}
     >
       <div className={`absolute top-0 left-0 bottom-0 w-1 ${accent.bar}`} />
-      <div className="p-1.5 pl-2.5 flex flex-col gap-1 min-h-0">
+      <div className="p-1 pl-2 flex flex-col gap-1 min-h-0">
         {/* Intestazione corsia: numero + conteggio corto + menu, una riga.
             Mai testo troncato: il conteggio e' solo il numero ("8"), il
             significato e' nel titolo/accessibilita'. */}
-        <div className="flex items-center gap-1 min-w-0">
+        <div className="flex items-center gap-0.5 min-w-0">
           <span className={`w-6 h-6 rounded-md ${accent.chip} text-[12px] font-bold flex items-center justify-center shrink-0`}>
             {c.numero}
           </span>
@@ -107,7 +107,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               onClick={e => { e.stopPropagation(); setMenuOpen(v => !v); }}
               aria-expanded={menuOpen}
               aria-label={`Opzioni corsia ${c.numero}`}
-              className="w-9 h-9 -my-0.5 -mr-0.5 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
+              className="w-9 h-9 -my-0.5 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
             >
               <MoreHorizontal size={15} />
             </button>

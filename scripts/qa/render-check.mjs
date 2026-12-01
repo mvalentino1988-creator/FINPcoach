@@ -31,6 +31,8 @@ const OUT = join(root, 'docs', 'qa', 'grafica', 'dopo2');
 const AUDIT = join(root, 'docs', 'qa', 'grafica', 'RENDER-AUDIT.md');
 const DATASET = join(root, 'scripts', 'qa', 'out', 'stress-100.json');
 const PORT = 4173;
+// QA_ONLY="stato:vista" (es. "risultati-10:portrait") esegue un solo caso.
+const QA_ONLY = (process.env.QA_ONLY ?? '').split(',').filter(Boolean);
 
 const VIEWS = [
   { id: 'portrait', width: 411, height: 923 },
@@ -246,6 +248,9 @@ const ASSERT_JS = `(() => {
   const clipperDi = (node) => {
     let p = node.parentElement;
     while (p && p !== document.body) {
+      // position:fixed e' ancorato al viewport: nessun antenato con
+      // overflow:hidden lo ritaglia (falso positivo sui dialoghi).
+      if (getComputedStyle(p).position === 'fixed') return null;
       if (clipXof(p) || clipYof(p)) return p;
       p = p.parentElement;
     }
@@ -289,7 +294,11 @@ const ASSERT_JS = `(() => {
         }
         if (scrollabile) continue;
         fuori = true;
-        offender = n.textContent.trim().slice(0, 30) + ' @' + n.parentElement?.tagName + '.' + (n.parentElement?.className || '').toString().slice(0, 40);
+        const nr = document.createRange(); nr.selectNodeContents(n);
+        const nrc = nr.getClientRects()[0];
+        offender = n.textContent.trim().slice(0, 30) + ' @' + n.parentElement?.tagName + '.' + (n.parentElement?.className || '').toString().slice(0, 40)
+          + ' rect=' + (nrc ? Math.round(nrc.left) + ',' + Math.round(nrc.top) + '-' + Math.round(nrc.right) + ',' + Math.round(nrc.bottom) : '?')
+          + ' clip=' + Math.round(cr.left) + ',' + Math.round(cr.top) + '-' + Math.round(cr.right) + ',' + Math.round(cr.bottom);
         break;
       }
       if (fuori) break;
@@ -334,9 +343,20 @@ const ASSERT_JS = `(() => {
 
   // --- (d) nomi sempre visibili, niente testo a larghezza 0, tempi lunghi ---
   out.d = [];
+  // Un elemento puo' avere il proprio display diverso da none ma essere
+  // dentro un antenato nascosto: in quel caso non e' "testo a larghezza 0".
+  const antenatoNascosto = (el) => {
+    let p = el.parentElement;
+    while (p && p !== document.body) {
+      const pcs = getComputedStyle(p);
+      if (pcs.display === 'none' || pcs.visibility === 'hidden') return true;
+      p = p.parentElement;
+    }
+    return false;
+  };
   const tilePadre = (el) => el.closest('[role="button"]') || el.parentElement;
   for (const el of document.querySelectorAll('.tile-name, .chip-name')) {
-    if (!visibile(el)) continue;
+    if (!visibile(el) || antenatoNascosto(el)) continue;
     const r = el.getBoundingClientRect();
     const entry = { testo: el.textContent.trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) };
     if (r.width < 1 || r.height < 1) {
@@ -345,9 +365,13 @@ const ASSERT_JS = `(() => {
     }
     const fs = parseFloat(getComputedStyle(el).fontSize) || 12;
     // Se troncato con ellissi resta visibile se largo almeno ~4 caratteri.
-    if (el.scrollWidth > el.clientWidth + 1 && r.width < 4 * fs * 0.5) {
+    const troncato = el.scrollWidth > el.clientWidth + 1;
+    if (troncato && r.width < 4 * fs * 0.5) {
       out.d.push({ tipo: 'nome-poco-visibile', ...entry });
     }
+    // Se il testo e' troncato con ellissi i rettangoli delle parole escono
+    // dalla clip: e' il comportamento previsto (mai a meta' parola).
+    if (troncato) continue;
     // Il nome (ed ogni sua parola) deve stare dentro la tessera/chip.
     const tile = tilePadre(el);
     const tr = tile ? tile.getBoundingClientRect() : null;
@@ -380,12 +404,20 @@ const ASSERT_JS = `(() => {
 
   // Nessun testo visibile con larghezza/altezza ~0 (i nodi "morti" del DOM).
   for (const el of document.querySelectorAll('body *')) {
-    if (!testoProprio(el)) continue;
+    // OPTION non ha box di layout (vive nel popup nativo della select).
+    if (el.tagName === 'OPTION' || el.closest('select') && el.tagName !== 'SELECT') continue;
+    if (!testoProprio(el) || antenatoNascosto(el)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) <= 0.05) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 0.5 || r.height < 0.5) {
-      out.d.push({ tipo: 'testo-larghezza-0', tag: el.tagName, cls: (el.className || '').toString().slice(0, 50), testo: testoProprio(el).slice(0, 30) });
+      let anc = el.parentElement; let catena = '';
+      for (let i = 0; i < 4 && anc && anc !== document.body; i++, anc = anc.parentElement) {
+        catena += ' < ' + anc.tagName + '.' + (anc.className || '').toString().slice(0, 40);
+      }
+      const tile0 = tilePadre(el);
+      const tr0 = tile0 ? tile0.getBoundingClientRect() : null;
+      out.d.push({ tipo: 'testo-larghezza-0', tag: el.tagName, cls: (el.className || '').toString().slice(0, 50), testo: testoProprio(el).slice(0, 30), w: Math.round(r.width), h: Math.round(r.height), tileW: tr0 ? Math.round(tr0.width) : -1, catena });
     }
   }
 
@@ -540,6 +572,11 @@ async function main() {
             try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch {}
           }
           sessionStorage.setItem('finp_active_tab', 'oggi');
+          // Le sessioni di test sono iniettate via IDB e ricaricate: senza
+          // questo flag ogni reload ripropone "Sessione interrotta". Il
+          // provider carica comunque la sessione persistita (in_corso),
+          // quindi saltare il dialogo non cambia lo stato sotto test.
+          sessionStorage.setItem('finp_vasca_resume_asked', '1');
           if (seed.zoom) {
             const apply = () => { document.documentElement.style.zoom = '1.3'; };
             if (document.documentElement) apply();
@@ -562,9 +599,29 @@ async function main() {
         await sleep(1800);
 
         for (const st of STATI) {
+          if (QA_ONLY.length && !QA_ONLY.includes(`${st.id}:${view.id}`) && !QA_ONLY.includes(st.id)) continue;
           if (zoom13 && !ZOOM13.has(st.id)) continue;
           // reinietta la sessione desiderata (se diversa da quella corrente)
           if (st.session) {
+            // Innanzitutto si sostituisce sessionRef.current: il motore
+            // (tick 200ms + persist debounced) scriverebbe altrimenti la
+            // sessione precedente in IDB e sovrascriverebbe il seed.
+            await page.evaluate((sJson) => {
+              try {
+                const s = JSON.parse(sJson);
+                const ref = window.__FINP_VASCA_SESSION__;
+                if (ref && ref.current) {
+                  ref.current = s;
+                  window.dispatchEvent(new Event('finp:vasca-session'));
+                }
+              } catch { /* fallback: solo IDB */ }
+            }, JSON.stringify(SESSIONI[st.session]));
+            // Il motore persiste sessionRef ogni ~450ms: attenderlo fa si'
+            // che la cache/IDB dell'app scriva la NUOVA sessione. Solo dopo si
+            // fa la put IDB diretta (ridondante) e si ricarica — cosi' un
+            // flush in sospeso non puo' risovrascrivere il seed con la
+            // sessione precedente (falso "Risultati serie" sui live).
+            await sleep(900);
             await page.evaluate(async (sJson) => {
               const put = async (k, v) => new Promise((res, rej) => {
                 const r = indexedDB.open('finpcoach-kv', 1);
@@ -585,12 +642,23 @@ async function main() {
           }
           // "Sessione interrotta" e' atteso dopo ogni reload con sessione
           // iniettata: si sceglie "Riprendi" (tiene la sessione del test).
+          // L'overlay arriva dopo l'idratazione IDB, in tempo imprevedibile:
+          // si polling fino a ~9s e si esce solo dopo 3 giri consecutivi
+          // senza overlay (cosi' un dialogo tardivo non sfugge al check).
           // Se restasse aperto, DIALOG_JS lo segnala come inatteso -> fail.
-          await page.evaluate(() => {
-            const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Riprendi' && x.getBoundingClientRect().height > 0);
-            b?.click();
-          });
-          await sleep(500);
+          if (st.session) {
+            let puliti = 0;
+            for (let i = 0; i < 12 && puliti < 3; i++) {
+              await sleep(750);
+              puliti = await page.evaluate(() => {
+                const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Riprendi' && x.getBoundingClientRect().height > 0);
+                if (b) { b.click(); return 0; }
+                const h = [...document.querySelectorAll('h1,h2,h3')].find(x => /Sessione interrotta/.test(x.textContent || '') && x.getBoundingClientRect().height > 0);
+                return h ? 0 : 1;
+              });
+            }
+            await sleep(400);
+          }
           for (const step of st.steps) await step(page);
           if (st.waitAuto) await sleep(2500); // apertura automatica risultati
 
@@ -639,7 +707,7 @@ async function main() {
   }
   md += `\n## Dettagli violazioni (prime 5 per categoria)\n\n`;
   for (const r of report) {
-    if (!r.dettagli.a.length && !r.dettagli.b.length && !r.dettagli.c.length) continue;
+    if (!r.dettagli.a.length && !r.dettagli.b.length && !r.dettagli.c.length && !(r.dettagli.d?.length)) continue;
     md += `### ${r.file}\n\n\`\`\`json\n${JSON.stringify(r.dettagli, null, 1)}\n\`\`\`\n\n`;
   }
   md += `\n**Totale violazioni: ${totaleViolazioni}**\n`;

@@ -90,3 +90,9 @@ segnala i componenti come non provati a livello schermo.
 - 'pronta' live: body.vasca-ready nasconde chrome app come vasca-live; uscita con pulsante "Esci" nella top bar (non in cabina di regia: la vista e' gia' secondaria).
 - Regia: "Svuota" spostato nel menu ⋯ (barra comandi su una riga); chip = solo cognome una riga, font calcolato su larghezza reale (ResizeObserver); intestazione corsia "N · count" senza ellissi.
 - render-check: "Riprendi" sul modale "Sessione interrotta" e' il percorso atteso (tiene la sessione iniettata); "Nuova" lo cancellerebbe. Dialog inattesi => screenshot saltato + violazione.
+
+## Giro correttivo 2 (2026-12-01)
+- Render-check: il flag `finp_vasca_resume_asked` viene seedato in sessionStorage per sopprimere "Sessione interrotta" (la sessione iniettata resta attiva via provider); il polling con click "Riprendi" resta come rete di sicurezza.
+- `<option>` escluso dall'asserzione testo-larghezza-0 (nessun box di layout nel popup nativo della select).
+- FASE 4.1 (blocco Periodizzazione) tagliata; fixato solo il clip della label "S40" (min-w-0 + allineamento bordi).
+- FASE 4.2/4.3 saltate per tempo.

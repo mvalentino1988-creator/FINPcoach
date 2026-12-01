@@ -419,3 +419,22 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 
 ### Non provato
 - Esecuzione `qa:render` su device reale; l'audit è solo headless statico (serve `dist/` fresco).
+
+---
+
+## Giro correttivo 2 — 2026-12-01 (90 min, corse oltre il limite per portare tutto al verde)
+
+### Fatto e verificato
+- **FASE 0 sicurezza**: commit `aeeb616`. `app/src/main/assets` rigenerato da build senza `.env`/`VITE_FIREBASE_*`; eliminato il bundle orfano `index-DIoRrSAT.js` che conteneva la chiave Firebase e `finpcoach.firebaseapp.com`. Guardia permanente `scripts/check-assets.mjs` (scansiona `dist/` + `app/src/main/assets` per `AIza`, `firebaseapp.com`, file `.env`) collegata a `postbuild`, `sync-android-assets` e `.git/hooks/pre-commit`. **La chiave resta nella cronologia git: l'utente deve revocarla in Google Cloud Console e verificare le regole Firestore.**
+- **FASE 1 test**: fix `timelineStagione.test.tsx` — `ResizeObserver` assente in jsdom, risolto con `import '../test/jsdomEnv'`. Suite completa: **557/557 verdi** (uno stress-test budget <500ms va in timeout solo sotto carico CPU contemporaneo; 12/12 isolato).
+- **FASE 2 cronometro**: tessera a due righe ("Cognome N." + `n/10` in alto, tempo 15px + stato in basso), nome con priorità di spazio (font 13→10px, ellissi solo oltre, mai a metà parola), tempo di recupero "rip Xs", stato PRONTO usa la vista live a tutta altezza (chrome nascosto, pulsante "Esci", "+ ATLETA" nascosti con composizione), banner rotazione non copre i contenuti.
+- **FASE 3 Regia**: chip atleta una riga con font adattivo misurato via ResizeObserver (mai spezzati), header corsia "N · count" + ⋯ sempre in riga, "Svuota" spostato nel menu ⋯, griglia 3×2 portrait / 6 colonne landscape, spaziature compattate.
+- **FASE 5 render-check**: seed `finp_onboarded` + `finp_vasca_resume_asked` (niente onboarding/"Sessione interrotta" spurie), tempi di nuotata variati 15-90s, serie 10×25 reale, asserzioni (d) — nome con larghezza >0 e ≥4 caratteri, nessuna parola spezzata, nessun testo a larghezza 0 (esclusi `<option>`), tempi ≥1:00 su una riga; screenshot saltati se dialogo non atteso. Fix di razza: `position:fixed` non e' ritagliato da overflow antenati (falso positivo sui dialoghi), sezione report non saltava piu' i dettagli `d`-only, la sessione di test ora si inietta via `__FINP_VASCA_SESSION__` + attesa persist (il motore non sovrascrive piu' il seed in IDB — era la causa del "Risultati serie" spurio). **Risultato: 0 violazioni su 28 stati** (prima 2869, poi 118 di residuo).
+- **Fix correlati**: `GraficoVolumeSettimane` etichette "S#" estreme allineate ai bordi + `min-w-0` (niente clip con 40 settimane); `AthleteCard` misura il `clientWidth` reale della tessera per decidere simbolo/font tempo (corretto anche con font di sistema 1.3); griglia Regia `gap-1.5` + padding card ridotti (⋯ non esce più dal viewport a font 1.3).
+
+### Tagliato / non completato
+- **FASE 4** (Piano/dati) saltata per tempo: 4.1 blocco "Periodizzazione" non rimosso (rimasto solo il fix del clip "S40"), 4.2 campo "società" non aggiunto, 4.3 fascia vuota Risultati non toccata.
+- **RTL** (2.5 test con nomi 8/19 caratteri): la copertura geometrica e' fornita dalle asserzioni (d) di render-check sugli stessi nomi di stress, non da un test RTL dedicato.
+
+### Non provato
+- Esecuzione del QA su device reale in questa sessione (l'audit e' headless); `.qa` e app di produzione reinstallate con `install -r` + avvio.

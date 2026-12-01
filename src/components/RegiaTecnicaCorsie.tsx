@@ -490,10 +490,10 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-2 flex flex-col min-w-0">
         <div className={
           numeroCorsie <= 4
-            ? 'grid grid-cols-2 sm:grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+            ? 'grid grid-cols-2 sm:grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-1.5 pr-0.5 pb-1'
             : numeroCorsie <= 6
-              ? 'grid grid-cols-3 [@media(orientation:landscape)]:grid-cols-6 lg:grid-cols-6 content-start gap-2 pr-0.5 pb-1'
-              : 'grid grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-2 pr-0.5 pb-1'
+              ? 'grid grid-cols-3 [@media(orientation:landscape)]:grid-cols-6 lg:grid-cols-6 content-start gap-1.5 pr-0.5 pb-1'
+              : 'grid grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-1.5 pr-0.5 pb-1'
         }>
           {corrente.corsie.map(c => (
             <RegiaCorsiaCard

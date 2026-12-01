@@ -139,3 +139,13 @@ Lavoro di rifinitura in 10 blocchi: correttezza, sicurezza dei dati, accessibili
 - **Piano**: `TimelineStagione` a larghezza adattiva (pxPerDay misurato via ResizeObserver, nessuno scroll orizzontale), etichetta "oggi" corretta, etichette S# del grafico volume limitate a ~12, fix card microciclo (footer non più tagliato quando la card è stirata dalla griglia), chip macro/micro a capo.
 - **Dati demo**: 18 cognomi con apostrofo escapato corretti ("D'Amato"), condizioni mediche coerenti per famiglia di classe (S1–S10 fisiche, S11–S13 visive, S14 intellettiva) con note tecniche da allenatore, società/allenatore nelle note, test di sicurezza nomi, "presenti" in Oggi allineato a `presentiEffettiviInData` (48 della seduta), storico serie su IndexedDB (era perso alla migrazione).
 - **Verifiche**: 550+ test verdi, tsc/lint ok; violazioni render 326 → 118 (residuo documentato: chip Regia a 6 corsie portrait e tessere "pronta" dense a font 1.3).
+
+## 0.2.7 — Giro correttivo 2: sicurezza asset, test, nomi nelle tessere, Regia, render-check (2026-12-01)
+
+- **Sicurezza**: `scripts/check-assets.mjs` (guardia "AIza"/firebaseapp.com/.env) collegata a `postbuild`, `sync-android-assets` e hook `pre-commit`; asset Android rigenerati da build pulita senza `.env`; rimossa `index-DIoRrSAT.js` orfana che conteneva la chiave Firebase. La chiave resta nella cronologia git: da revocare in Google Cloud Console.
+- **Test**: fix `timelineStagione.test.tsx` (manca `ResizeObserver` in jsdom → import `test/jsdomEnv`); suite completa 557/557 verde.
+- **Cronometro**: tessera a due righe ("Cognome N." + `n/10` / tempo + `rip Xs` + stato), nome con priorità di spazio e font ridotto fino a 12px, mai spezzato; stato "pronta" usa la stessa vista live (chrome nascosto, tessere ≥40px, pulsante "Esci"); banner rotazione non copre i contenuti.
+- **Regia**: chip atleta su una riga con font adattivo (mai a metà parola), intestazione corsia "N · count" + ⋯ sempre in riga, "Svuota" spostato nel menu ⋯, griglia 3×2 portrait / 6 colonne landscape con tutto in una schermata, spaziature compattate.
+- **Grafico volume**: etichette "S#" estreme allineate ai bordi e `min-w-0` (niente più clip a destra con 40 settimane).
+- **Render-check**: seed `finp_onboarded` + `finp_vasca_resume_asked` (niente onboarding/"Sessione interrotta" spurie), tempi di nuotata variati 15-90s, serie 10×25 reale, asserzioni (d) nuove: nome larghezza>0 e ≥4 caratteri, nessuna parola spezzata, nessun testo a larghezza 0 (esclusi `<option>`), tempi ≥1:00 su una riga; screenshot saltati se presente un dialogo non atteso.
+- **Verifiche**: tsc/lint verdi, 557 test, `qa:render` su 28 stati senza violazioni.
