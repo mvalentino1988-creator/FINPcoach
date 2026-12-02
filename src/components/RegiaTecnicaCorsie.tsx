@@ -296,7 +296,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
   const sheetCorsia = sheetAtleta?.corsia != null ? corsiaPerNumero(corrente, sheetAtleta.corsia) : null;
 
   return (
-    <div className={`regia-screen flex flex-1 min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain${bloccata ? ' regia-bloccata' : ''}`}>
+    <div className={`regia-screen flex flex-1 min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain${bloccata ? ' regia-bloccata' : ''}`}>
       {/* Barra unica compatta: data, assegnati, LIVE */}
       <div className="regia-head shrink-0 flex items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-2 min-w-0">
@@ -368,7 +368,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             disabled={bloccata || numeroCorsie <= 1}
             onClick={() => cambiaNumeroCorsie(-1)}
             aria-label="Riduci corsie"
-            className="w-12 h-12 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
+            className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
           >
             <Minus size={15} />
           </button>
@@ -380,7 +380,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             disabled={bloccata || numeroCorsie >= MAX_CORISIE}
             onClick={() => cambiaNumeroCorsie(1)}
             aria-label="Aumenta corsie"
-            className="w-12 h-12 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
+            className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
           >
             <Plus size={15} />
           </button>
@@ -457,7 +457,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           type="button"
           onClick={() => setTrayAperto(v => !v)}
           aria-expanded={trayAperto}
-          className="regia-tray-btn w-full flex items-center justify-between gap-2 px-3 min-h-[48px]"
+          className="regia-tray-btn w-full flex items-center justify-between gap-2 px-3 min-h-[42px]"
         >
           <span className="flex items-center gap-2 font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">
             <UserCheck size={15} className="text-primary" />
@@ -487,7 +487,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       </div>
 
       {/* Corsie */}
-      <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-2 flex flex-col min-w-0">
+      <section className="shrink-0 rounded-xl bg-surface-container-lowest shadow-sm p-1.5 flex flex-col min-w-0">
         <div className={
           numeroCorsie <= 4
             ? 'grid grid-cols-2 sm:grid-cols-4 [@media(orientation:landscape)]:grid-cols-4 content-start gap-1.5 pr-0.5 pb-1'
@@ -520,7 +520,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           type="button"
           disabled={assegnati.size === 0}
           onClick={() => vaiAVistaVasca('cronometro')}
-          className="w-full min-h-[52px] rounded-xl bg-primary text-on-primary font-headline-sm text-[15px] font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition disabled:opacity-50"
+          className="w-full min-h-[46px] rounded-xl bg-primary text-on-primary font-headline-sm text-[15px] font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition disabled:opacity-50"
         >
           <Play size={18} />
           Vai al cronometro{assegnati.size > 0 ? ` · ${assegnati.size} atleti` : ''}

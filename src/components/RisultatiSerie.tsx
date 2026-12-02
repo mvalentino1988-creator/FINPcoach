@@ -220,8 +220,9 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
         <div className="flex flex-col gap-1">
           {filtrati.map(a => {
             const meta = a.media;
-            const nMax = Math.max(data.targetLaps ?? 0, a.laps.length, 1);
-            const celle = Array.from({ length: Math.ceil(nMax / 5) * 5 }, (_, i) => a.laps[i] ?? null);
+            // Niente fascia vuota: si mostrano solo le ripetizioni reali
+            // (niente padding a multipli di 5 che lasciano righe vuote).
+            const celle = a.laps;
             return (
               <div key={`${a.laneNumero}-${a.cognome}`} className="rounded-xl bg-surface-container-low overflow-hidden">
                 <button
@@ -245,6 +246,7 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
                     <ChevronDown size={14} className="text-on-surface-variant shrink-0 mt-1 -rotate-90" />
                   </span>
                   {/* Livello 2: ripetizioni in griglia 5 x N a larghezza piena */}
+                  {a.laps.length > 0 && (
                   <span className="mt-1.5 grid grid-cols-5 gap-1 tabular-nums" style={{ fontSize: 12 }}>
                     {celle.map((d, i) => (
                       <span
@@ -256,6 +258,7 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
                       </span>
                     ))}
                   </span>
+                  )}
                 </button>
               </div>
             );

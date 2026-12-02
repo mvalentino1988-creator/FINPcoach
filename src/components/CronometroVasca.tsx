@@ -139,6 +139,8 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const [layoutOrient, setLayoutOrient] = useState<'portrait' | 'landscape'>('portrait');
   const [pickerQuery, setPickerQuery] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [stopAsk, setStopAsk] = useState(false);
+  const [stopHold, setStopHold] = useState(false);
   const [overrideAsk, setOverrideAsk] = useState<{ scope: 'lane' | 'global'; lane?: VascaLane; apply: (s: VascaSession) => void } | null>(null);
   const overrideChoiceRef = useRef<'keep' | 'overwrite' | null>(null);
 
@@ -963,38 +965,48 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const inPronta = s.stato === 'pronta';
   const lanesVisibili = s.lanes.filter(l => l.atleti.length > 0 || inPronta);
 
+  // STOP: tocco singolo apre il bottom sheet di conferma; la pressione
+  // lunga (con anello di avanzamento) resta scorciatoia per fermare subito.
+  const requestStop = useCallback(() => {
+    vibrate([0, 25]);
+    setStopAsk(true);
+  }, []);
+
+  const confirmStop = useCallback(() => {
+    setStopAsk(false);
+    handleStopGenerale();
+    vibrate([0, 80]);
+  }, [handleStopGenerale]);
+
   const stopBtnHandlers = useMemo(() => {
-    let lastTap = 0;
     let timer: number | null = null;
     let longFired = false;
+    const clear = () => {
+      if (timer != null) window.clearTimeout(timer);
+      timer = null;
+      setStopHold(false);
+    };
     return {
       onPointerDown: () => {
         longFired = false;
+        setStopHold(true);
         timer = window.setTimeout(() => {
           longFired = true;
+          clear();
           handleStopGenerale();
+          vibrate([0, 80]);
         }, 600);
       },
       onPointerUp: () => {
-        if (timer != null) window.clearTimeout(timer);
-        timer = null;
-        if (longFired) return;
-        const t = Date.now();
-        if (t - lastTap < DOUBLE_TAP_MS) {
-          lastTap = 0;
-          handleStopGenerale();
-        } else {
-          lastTap = t;
-        }
+        clear();
+        if (longFired) { longFired = false; return; }
+        requestStop();
       },
-      onPointerLeave: () => {
-        if (timer != null) window.clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/immutability -- timer è una variabile locale del useMemo usata come debounce dei gesture handler
-        timer = null;
-      },
+      onPointerCancel: clear,
+      onPointerLeave: clear,
       onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
     };
-  }, [handleStopGenerale]);
+  }, [handleStopGenerale, requestStop]);
 
   const handleLapGenerale = () => {
     const cur = cloneSession(sessionRef.current);
@@ -1038,6 +1050,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       addLane={addLane}
       onLapGenerale={handleLapGenerale}
       stopBtnHandlers={stopBtnHandlers}
+      stopHold={stopHold}
       onResume={handleResume}
       onVia={handleVia}
       undo={undo}
@@ -1103,6 +1116,21 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
               >
                 Nuova
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ OVERLAY: conferma STOP generale ============ */}
+      {stopAsk && s.stato === 'in_corso' && (
+        <div className="fixed inset-0 z-[66] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <button type="button" aria-label="Chiudi finestra" tabIndex={-1} onClick={() => setStopAsk(false)} className="absolute inset-0 cursor-default" />
+          <div className="relative bg-surface-container-lowest rounded-2xl p-5 max-w-sm w-full border border-outline-variant shadow-float" role="dialog" aria-modal="true" aria-label="Fermare tutti i cronometri?">
+            <h3 className="font-headline-sm text-base font-bold mb-2">Fermare tutti i cronometri?</h3>
+            <p className="text-sm text-on-surface-variant mb-4">Tutti i tempi si congelano: potrai riprendere senza perdere i parziali.</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setStopAsk(false)} className="flex-1 h-14 rounded-xl bg-surface-container font-bold text-[15px]">Annulla</button>
+              <button type="button" onClick={confirmStop} className="flex-1 h-14 rounded-xl bg-error text-on-error font-bold text-[15px]">Ferma tutti</button>
             </div>
           </div>
         </div>

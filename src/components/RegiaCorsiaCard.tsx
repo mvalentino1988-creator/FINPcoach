@@ -178,8 +178,8 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               const nomeChip = nomeConIniziale(a.cognome);
               // Spazio riservato: badge ordine (~18), rimozione (~44),
               // chip ripartenza (~36 se presente), padding e gap.
-              const riservato = 18 + 44 + (mostraPersonale ? 38 : 0) + 16;
-              const chipFont = listW > 0 ? fontFit(nomeChip, Math.max(24, listW - riservato), 13, 10) : 12;
+              const riservato = 16 + 44 + (mostraPersonale ? 38 : 0) + 14;
+              const chipFont = listW > 0 ? fontFit(nomeChip, Math.max(24, listW - riservato), 13, 12) : 12;
               return (
                 <div
                   key={id}
@@ -206,17 +206,17 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                   onPointerUp={onLongPressEnd}
                   onPointerLeave={onLongPressEnd}
                   onPointerCancel={onLongPressEnd}
-                  className={`regia-chip relative flex items-center gap-1 px-1 py-0.5 min-h-[34px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
+                  className={`regia-chip relative flex items-center gap-1 px-1 py-0 min-h-[30px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
                     selezionato === id ? 'border-primary ring-2 ring-primary/30' : 'border-outline-variant/30'
                   }`}
                 >
                   {/* Ordine e rimozione in overlay: il nome usa tutta la
                       larghezza utile, una riga sola, mai spezzato. */}
-                  <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded bg-surface-container-high text-on-surface-variant text-[10px] font-bold flex items-center justify-center pointer-events-none">
+                  <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded bg-surface-container-high text-on-surface-variant text-[9px] font-bold flex items-center justify-center pointer-events-none">
                     {idx + 1}
                   </span>
                   <span
-                    className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-5 pr-10"
+                    className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-4 pr-10"
                     style={{ fontSize: chipFont }}
                     title={a.cognome}
                   >

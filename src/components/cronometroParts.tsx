@@ -75,16 +75,20 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   const pressTimer = useRef<number | null>(null);
   const longFired = useRef(false);
   const downAt = useRef(0);
+  // Anello di avanzamento della pressione lunga (modalità compatta).
+  const [lpHold, setLpHold] = useState(false);
 
   const clearPress = () => {
     if (pressTimer.current != null) window.clearTimeout(pressTimer.current);
     pressTimer.current = null;
+    setLpHold(false);
   };
 
   const handlePointerDown = () => {
     downAt.current = Date.now();
     longFired.current = false;
     if (pronta) return;
+    setLpHold(true);
     pressTimer.current = window.setTimeout(() => {
       longFired.current = true;
       navigator.vibrate?.([0, 30]);
@@ -126,21 +130,25 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
 
   // Font del cognome: ridotto se il nome più lungo non sta nella tessera.
   const nameFont = useMemo(() => {
-    const len = Math.max(1, a.cognome.trim().length);
+    const len = Math.max(1, nomeMostrato.trim().length);
     const widthAt12 = len * 6.6;
     const avail = Math.max(26, tileW - 22);
     const scale = Math.min(1.1, avail / widthAt12);
     // Il font non scende mai sotto 12px: oltre si tronca con ellissi.
     return Math.min(13, Math.max(12, 12 * scale));
-  }, [a.cognome, tileW]);
+  }, [nomeMostrato, tileW]);
 
   // Font della riga "Cognome N." nelle tessere compatte: priorita' al nome,
-  // si scende fino a ~10px prima di troncare (mai a meta' parola).
+  // si scende fino a 12px prima di troncare (mai a meta' parola).
   const nameFontCompact = useMemo(() => {
     const counterW = a.targetLaps != null ? 30 : 0;
-    const avail = Math.max(24, tileW - 14 - counterW - 4);
-    return fontFit(nomeMostrato, avail, 13, 10);
-  }, [nomeMostrato, tileW, a.targetLaps]);
+    const stopW = canStop && !a.fermo ? 14 : 0;
+    const avail = Math.max(24, tileW - 14 - counterW - stopW - 4);
+    return fontFit(nomeMostrato, avail, 13, 12);
+  }, [nomeMostrato, tileW, a.targetLaps, canStop, a.fermo]);
+
+  // Nome lungo (>16 caratteri): va a capo solo tra parole, mai spezzato.
+  const nomeLungo = nomeMostrato.length > 16;
 
   // Con tessere basse i testi secondari vengono nascosti del tutto
   // (mai tagliati a meta'): il layout deve restare leggibile.
@@ -180,10 +188,32 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     status === 'in_ritardo' ? 'border-warning' : status === 'in_ripartenza' ? 'border-primary' : status === 'in_nuoto' ? 'border-secondary' : 'border-outline-variant'
   } ${ignoredFlash ? 'ring-2 ring-warning' : ''}`;
 
+  // Anello di avanzamento della pressione lunga (solo tessere compatte con
+  // stop individuale disponibile). Riempie in LONG_PRESS_MS.
+  const lpRing = compact && canStop && !a.fermo ? (
+    <svg
+      aria-hidden
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+    >
+      <rect
+        x="1.5" y="1.5" width="97" height="97" rx="6"
+        fill="none"
+        stroke="var(--color-primary)"
+        strokeWidth="2.5"
+        pathLength={100}
+        strokeDasharray={100}
+        strokeDashoffset={lpHold ? 0 : 100}
+        style={{ transition: `stroke-dashoffset ${LONG_PRESS_MS}ms linear` }}
+      />
+    </svg>
+  ) : null;
+
   if (compact && tileH >= 34) {
-    // Due righe: riga 1 = "Cognome N." (nowrap, priorita' di spazio) con
-    // "n/10" a destra; riga 2 = tempo in corso a sinistra, stato a destra.
-    // Il cognome non ha flex-shrink a 0: si riduce il font fino a ~10px e
+    // Due righe: riga 1 = "Cognome N." a tutta larghezza meno il segno ■;
+    // riga 2 = tempo a sinistra, "n/10" al centro, stato a destra.
+    // Il cognome non ha flex-shrink a 0: si riduce il font fino a 12px e
     // solo oltre si tronca con ellissi (mai a meta' parola).
     return (
       <div
@@ -192,28 +222,29 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
         className={`${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
       >
+        {lpRing}
         <div className="flex items-center gap-1 min-w-0">
           <span
-            className="tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none truncate"
+            className={`tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none ${nomeLungo && tileH >= 48 ? 'line-clamp-2' : 'truncate'}`}
             style={{ fontSize: nameFontCompact }}
           >
             {nomeMostrato}
           </span>
-          {a.targetLaps != null && (
-            <span className="text-[12px] font-bold text-on-surface-variant tabular-nums shrink-0">{a.laps.length}/{a.targetLaps}</span>
-          )}
           {canStop && !a.fermo && (
             <span aria-hidden className="shrink-0 text-[12px] leading-none text-on-surface-variant/50">■</span>
           )}
         </div>
-        <div className="flex items-center gap-1 min-w-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 min-w-0">
           <span ref={registerNode(a.id, 'time')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none min-w-0" style={{ fontSize: tileW < 115 ? 12 : tileW < 150 ? 13 : 15 }}>
             —
           </span>
           {a.autoLate && (
             <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
           )}
-          <span aria-hidden className={`text-[12px] leading-none shrink-0 ml-auto ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
+          <span className="text-center text-[12px] font-bold text-on-surface-variant tabular-nums leading-none">
+            {a.targetLaps != null ? `${a.laps.length}/${a.targetLaps}` : ''}
+          </span>
+          <span aria-hidden className={`text-[12px] leading-none shrink-0 text-right ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
         </div>
       </div>
     );
@@ -257,10 +288,14 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
       onContextMenu={e => e.preventDefault()}
       className={`relative flex-1 min-h-0 rounded-lg bg-surface-container-lowest border border-outline-variant/50 px-1.5 py-1 flex flex-col justify-between overflow-hidden active:scale-[0.99] transition ${ignoredFlash ? 'ring-2 ring-warning' : ''}`}
     >
-      {/* 1) Cognome */}
+      {/* 1) Cognome (iniziale): a tutta larghezza meno il tasto ■;
+          oltre 16 caratteri va a capo solo tra parole, mai a meta'. */}
       <div className="flex items-start justify-between gap-1 min-w-0">
-        <span className="tile-name font-semibold text-on-surface whitespace-nowrap truncate leading-tight min-w-0 flex-1" style={{ fontSize: nameFont }}>
-          {a.cognome}
+        <span
+          className={`tile-name font-semibold text-on-surface leading-tight min-w-0 flex-1 ${nomeLungo ? 'line-clamp-2 break-words' : 'whitespace-nowrap truncate'}`}
+          style={{ fontSize: nameFont }}
+        >
+          {nomeMostrato}
         </span>
         {stopBtn}
       </div>

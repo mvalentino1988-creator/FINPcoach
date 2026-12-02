@@ -131,6 +131,7 @@ export const PianoScreen: React.FC = () => {
   const [menuAltroOpen, setMenuAltroOpen] = useState(false);
   const [microFocusId, setMicroFocusId] = useState<number | null>(null);
   const [espandiTutti, setEspandiTutti] = useState(false);
+  const [menuPeriodo, setMenuPeriodo] = useState(false);
   const [gareAperte, setGareAperte] = useState(false);
 
   // Form nuova stagione
@@ -751,48 +752,6 @@ export const PianoScreen: React.FC = () => {
 
       {vistaPiano === 'programmazione' && (
       <section className="overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
-        <div className="flex flex-col gap-3 border-b border-border-hairline bg-surface-container-low px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">
-              <Layers size={19} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-label-caps text-label-caps uppercase tracking-[0.14em] text-primary">Periodizzazione</p>
-              <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">Macrocicli, mesocicli e microcicli</h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-highest px-3 py-1.5 font-label-caps text-label-caps uppercase text-on-surface-variant">
-              <Gauge size={13} className="text-secondary" />
-              {macro.length} macro · {meso.length} meso · {micro.length} sett.
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (macroCorrente) {
-                  setSelectedMacroId(macroCorrente.id);
-                  const cMe = meso.filter(me => me.macrocicloId === macroCorrente.id).find(me => !isBefore(oggi, me.inizio) && !isBefore(me.fine, oggi));
-                  if (cMe) setSelectedMesoId(cMe.id);
-                }
-                setEspandiTutti(false);
-              }}
-              className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-primary-fixed-dim bg-primary-fixed px-3 font-headline-sm text-label-lg font-bold text-on-primary-fixed transition hover:bg-primary-fixed-dim"
-            >
-              <Sparkles size={15} /> Oggi
-            </button>
-            <button
-              type="button"
-              onClick={() => setEspandiTutti(!espandiTutti)}
-              className={`inline-flex h-11 items-center gap-1.5 rounded-lg px-3 font-headline-sm text-label-lg font-bold transition ${
-                espandiTutti ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
-              }`}
-            >
-              {espandiTutti ? 'Menu' : 'Tutti a vista'}
-            </button>
-          </div>
-        </div>
-
         {stagione && (
           <div className="mx-4 mt-4 space-y-3 sm:mx-5">
             <TimelineStagione
@@ -819,6 +778,48 @@ export const PianoScreen: React.FC = () => {
                   setSelectedMesoId(me.id);
                 }
               }}
+              azioni={
+                <span className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuPeriodo(v => !v)}
+                    aria-label="Opzioni periodizzazione"
+                    aria-expanded={menuPeriodo}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant"
+                  >
+                    <MoreHorizontal size={16} />
+                  </button>
+                  {menuPeriodo && (
+                    <>
+                      <button type="button" aria-label="Chiudi menu" className="fixed inset-0 z-10 bg-transparent" onClick={() => setMenuPeriodo(false)} />
+                      <span className="absolute right-0 top-10 z-20 flex w-44 flex-col rounded-xl bg-surface-container-lowest p-1 shadow-lg ring-1 ring-border-hairline">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuPeriodo(false);
+                            if (macroCorrente) {
+                              setSelectedMacroId(macroCorrente.id);
+                              const cMe = meso.filter(me => me.macrocicloId === macroCorrente.id).find(me => !isBefore(oggi, me.inizio) && !isBefore(me.fine, oggi));
+                              if (cMe) setSelectedMesoId(cMe.id);
+                            }
+                            setEspandiTutti(false);
+                          }}
+                          className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-on-surface hover:bg-surface-container"
+                        >
+                          Oggi
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setEspandiTutti(!espandiTutti); setMenuPeriodo(false); }}
+                          className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-on-surface hover:bg-surface-container"
+                        >
+                          {espandiTutti ? 'Menu' : 'Tutti a vista'}
+                        </button>
+                      </span>
+                    </>
+                  )}
+                </span>
+              }
             />
             <GraficoVolumeSettimane micro={micro} />
           </div>

@@ -51,9 +51,12 @@ interface Props {
   stopBtnHandlers: {
     onPointerDown: () => void;
     onPointerUp: () => void;
+    onPointerCancel?: () => void;
     onPointerLeave: () => void;
     onContextMenu: (e: React.MouseEvent) => void;
   };
+  /** Vero mentre si tiene premuto STOP (anello di avanzamento 600ms). */
+  stopHold?: boolean;
   onResume: () => void;
   onVia: () => void;
   undo: () => void;
@@ -71,7 +74,7 @@ export const CronometroLayout: React.FC<Props> = ({
   orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
   onOpenRipGlobal, onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
   onToggleFermo, onReloadSync, onFine, onRequestReset, addLane, onLapGenerale,
-  stopBtnHandlers, onResume, onVia, undo, undoDepth, undoPulse, onExitPronta,
+  stopBtnHandlers, stopHold = false, onResume, onVia, undo, undoDepth, undoPulse, onExitPronta,
   overlays, sheetNode, summaryNode,
 }) => {
   // In 'pronta' con composizione la vista e' "live": si nascondono i blocchi
@@ -174,6 +177,12 @@ export const CronometroLayout: React.FC<Props> = ({
     {orientNotice && (
       <div className="orient-notice shrink-0 mx-1.5 mb-1 px-2.5 py-1 rounded-lg bg-warning-container text-on-warning-container text-[12px] font-semibold text-center">
         Ruota il telefono per più spazio
+      </div>
+    )}
+
+    {s.stato === 'ferma' && (
+      <div className="shrink-0 mx-1.5 mb-1 px-2.5 py-1.5 rounded-lg bg-warning-container/80 border border-warning/40 text-on-warning-container text-[12px] font-bold text-center uppercase tracking-wide">
+        Cronometri fermi
       </div>
     )}
 
@@ -331,20 +340,33 @@ export const CronometroLayout: React.FC<Props> = ({
           <button
             type="button"
             {...stopBtnHandlers}
-            className="flex-1 min-h-[52px] rounded-xl bg-surface-container-high text-on-surface font-headline-sm text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition border border-outline-variant/60 shadow-sm whitespace-nowrap"
-            title="Long-press o doppio tap per STOP"
+            className="relative flex-1 min-h-[52px] rounded-xl bg-surface-container-high text-on-surface font-headline-sm text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition border border-outline-variant/60 shadow-sm whitespace-nowrap overflow-hidden"
           >
+            {stopHold && (
+              <svg aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="var(--color-primary)" strokeWidth="3" pathLength={100} strokeDasharray={100} strokeDashoffset={0} style={{ transition: 'stroke-dashoffset 600ms linear' }} />
+              </svg>
+            )}
             <OctagonX size={19} /> STOP
           </button>
         </>
       ) : s.stato === 'ferma' ? (
-        <button
-          type="button"
-          onClick={onResume}
-          className="flex-1 min-h-[52px] rounded-xl bg-primary text-on-primary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
-        >
-          <Play size={20} /> RIPRENDI
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={onResume}
+            className="flex-1 min-h-[52px] rounded-xl bg-primary text-on-primary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
+          >
+            <Play size={20} /> RIPRENDI
+          </button>
+          <button
+            type="button"
+            onClick={onFine}
+            className="flex-1 min-h-[52px] rounded-xl bg-secondary text-on-secondary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
+          >
+            <Flag size={19} /> FINE
+          </button>
+        </>
       ) : (
         <button
           type="button"

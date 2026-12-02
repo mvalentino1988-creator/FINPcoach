@@ -369,6 +369,12 @@ const ASSERT_JS = `(() => {
     if (troncato && r.width < 4 * fs * 0.5) {
       out.d.push({ tipo: 'nome-poco-visibile', ...entry });
     }
+    // Un nome fino a 16 caratteri deve stare per intero nel rettangolo:
+    // l'ellissi su un nome corto e' sempre una violazione.
+    const nome = el.textContent.trim();
+    if (troncato && nome.length <= 16 && !/^C\d+\b/.test(nome)) {
+      out.d.push({ tipo: 'nome-troncato', ...entry });
+    }
     // Se il testo e' troncato con ellissi i rettangoli delle parole escono
     // dalla clip: e' il comportamento previsto (mai a meta' parola).
     if (troncato) continue;

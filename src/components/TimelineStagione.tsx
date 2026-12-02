@@ -21,6 +21,8 @@ export interface TimelineStagioneProps {
   onSelezionaMacro?: (id: number) => void;
   onSelezionaMeso?: (id: number) => void;
   onSelezionaMicro?: (m: Microciclo) => void;
+  /** Azioni compatte (menu a tendina) mostrate nell'intestazione. */
+  azioni?: React.ReactNode;
 }
 
 /**
@@ -32,7 +34,7 @@ export interface TimelineStagioneProps {
  */
 export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
   stagione, macro, meso, micro, gare, oggi,
-  onSelezionaMacro, onSelezionaMeso, onSelezionaMicro,
+  onSelezionaMacro, onSelezionaMeso, onSelezionaMicro, azioni,
 }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [containerW, setContainerW] = useState(0);
@@ -72,8 +74,11 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
     <div className="ds-card p-3">
       <div className="flex items-center justify-between gap-2 mb-2">
         <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">Timeline stagionale</h3>
-        <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">
-          {formattaData(stagione.inizio)} – {formattaData(stagione.fine)}
+        <span className="flex items-center gap-2">
+          {azioni}
+          <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">
+            {formattaData(stagione.inizio)} – {formattaData(stagione.fine)}
+          </span>
         </span>
       </div>
 
