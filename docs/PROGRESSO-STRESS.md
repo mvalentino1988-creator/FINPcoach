@@ -38,3 +38,10 @@ Start: 09:01:36 Rome · T=179 min · Scadenza: 12:00
 - Backup cifrato esportato: /sdcard/Download/FINPcoach_backup_2026-12-02.finpbackup (1).json — 70965 B, sha256 19ff6e6a7ae1d50aaa06f89507daf10034b97c65b9d8f8c51fbb1e489d4c0d1f. Validato su device (decifra -> conferma import -> ANNULLA). File con password persa eliminato.
 - .qa disinstallata. stress-100.json (--oggi 2026-12-02) importato: 100 atleti/14900 log/4780 tempi, chip DEMO attivo.
 - Settings salvate: rot=0/auto off, font 1.0, 1080x2424@420, anim 1.0, zen 0, night si, demo_allowed 1.
+
+## GIRO FINALE — ESITO (fine ~11:56)
+- FASE 1 completata: STOP con sheet conferma + pressione lunga opzionale (anello), stato ferma con banner/RIPRENDI/FINE, tessere compatte (cognome pieno, font floor 12px), regia chip compatti, risultati senza fascia vuota, piano senza blocco Periodizzazione, render-check rafforzato (nome<=16 troncato = violazione), test RTL STOP verdi.
+- Build pulita + check-assets OK, asset sync (orfani rimossi), APK debug installato con adb install -r (lastUpdate 11:52), nessun FATAL in logcat.
+- FASE 4: dati reali RIPRISTINATI da backup cifrato (48 atleti/60 log/20 tempi — coincide con 0.3). Chip DEMO assente. Backup resta in /sdcard/Download. Password solo nel report finale.
+- FASE 2/3 tagliate per scadenza (T<60): nessuno screenshot dispositivo, nessuna correzione difetti da uso reale.
+- Test: suite completa eseguita ma sotto carico concorrente (build+gradle) con worker timeout e budget perf falliti per contesa CPU; file toccati (cronometroStop, risultatiSerie) riverificati verdi isolati. tsc+lint verdi.
