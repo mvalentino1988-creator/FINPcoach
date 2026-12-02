@@ -96,3 +96,8 @@ segnala i componenti come non provati a livello schermo.
 - `<option>` escluso dall'asserzione testo-larghezza-0 (nessun box di layout nel popup nativo della select).
 - FASE 4.1 (blocco Periodizzazione) tagliata; fixato solo il clip della label "S40" (min-w-0 + allineamento bordi).
 - FASE 4.2/4.3 saltate per tempo.
+
+## GIRO FINALE (2026-12-02)
+- Backup dati reali = export .finpbackup cifrato con password random 20 char generata via crypto, validata con decifra+anteprima ANNULLATA. File resta solo in /sdcard/Download.
+- Dataset QA = stress-100.json con --oggi 2026-12-02 (cosi' "Oggi" mostra i 48 presenti).
+- Script Phase0 in scripts/qa/fase0-*.mjs (password solo via env BKPASS, mai in file).
