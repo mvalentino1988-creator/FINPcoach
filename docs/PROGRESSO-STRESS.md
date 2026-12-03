@@ -15,3 +15,5 @@ Inizio: START.txt in docs/qa/STRESS-ESTREMO-START.txt. Budget 240 min.
 | ~65 | FASE1 script device-shots.mjs scritto (in attesa telefono) | non eseguito |
 | ~75 | FASE1 device-shots.mjs + PKG env su device-*.mjs | script pronto |
 | ~80 | Verifica completa pre-telefono: tsc/lint(0 err,9 warn)/vitest 564/564/build/check-assets/qa:render 0 viol/qa:matrice/qa:pulsanti | tutto verde |
+| ~95 | FASE1 device: inject-backup-idb (48 atleti), device-shots 36 scatti | 0 violazioni dopo fix assert scrollabile |
+| ~115 | FASE1 screenshot completati + INDICE.md | 36/36, 0 violazioni |

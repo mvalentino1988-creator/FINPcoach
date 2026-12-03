@@ -31,6 +31,8 @@ const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const CDP_URL = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const SOLO = (process.argv.find(a => a.startsWith('--solo=')) ?? '').split('=')[1]?.split(',').filter(Boolean) ?? null;
 const DA = parseInt((process.argv.find(a => a.startsWith('--da=')) ?? '--da=0').split('=')[1], 10);
+const NUM0 = parseInt((process.argv.find(a => a.startsWith('--num0=')) ?? '--num0=1').split('=')[1], 10);
+const APPEND = process.argv.includes('--append');
 const TEMA_FORZATO = (process.argv.find(a => a.startsWith('--tema=')) ?? '').split('=')[1] || null;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -79,7 +81,7 @@ function screencapJpg(file) {
 
 // ------------------------------------------------- ASSERT_JS condiviso
 const rcSrc = readFileSync(join(root, 'scripts', 'qa', 'render-check.mjs'), 'utf8');
-const ASSERT_MATCH = rcSrc.match(/const ASSERT_JS = `([\s\S]*?)`;\n/);
+const ASSERT_MATCH = rcSrc.match(/const ASSERT_JS = `([\s\S]*?)`;\r?\n/);
 if (!ASSERT_MATCH) throw new Error('ASSERT_JS non trovato in render-check.mjs');
 const ASSERT_JS = ASSERT_MATCH[1];
 
@@ -362,7 +364,7 @@ async function main() {
     if (i < DA) continue;
     if (SOLO && !SOLO.includes(st.id)) continue;
     n++;
-    const file = join(OUT, `${String(n).padStart(2, '0')}-${st.id}.jpg`);
+    const file = join(OUT, `${String(n + NUM0 - 1).padStart(2, '0')}-${st.id}.jpg`);
     try {
       if (st.tema) await setTema(page, TEMA_FORZATO ?? st.tema);
       if (st.zoom) await setZoom13(page, true); else await setZoom13(page, false);
@@ -390,7 +392,15 @@ async function main() {
     if (st.landscape) await setRotate(page, false);
   }
 
-  writeFileSync(INDICE, ['# INDICE screenshot', '', '| Shot | Descrizione | Esito |', '|---|---|---|', ...indice.slice(2), ''].join('\n'));
+  const nuove = ['| Shot | Descrizione | Esito |', '|---|---|---|', ...indice.slice(2)];
+  if (APPEND && existsSync(INDICE)) {
+    const prev = readFileSync(INDICE, 'utf8').split('\n');
+    // Rimuove eventuale riga di coda vuota e accoda le nuove righe.
+    while (prev.length && prev[prev.length - 1].trim() === '') prev.pop();
+    writeFileSync(INDICE, [...prev, '', ...nuove.slice(2), ''].join('\n'));
+  } else {
+    writeFileSync(INDICE, ['# INDICE screenshot', '', ...nuove, ''].join('\n'));
+  }
   await browser.disconnect();
   const bad = risultati.filter(r => r.nv > 0 || r.errore);
   console.log(`\nFatto: ${risultati.length} scatti, ${bad.length} con violazioni/errori. INDICE.md scritto.`);

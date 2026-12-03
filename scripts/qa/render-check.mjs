@@ -339,6 +339,16 @@ const ASSERT_JS = `(() => {
     if (!visibile(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1.5 || r.left < -1.5) {
+      // Elementi dentro un contenitore scorrevole orizzontalmente sono
+      // raggiungibili via scroll interno (es. tab bar overflow-x-auto): non
+      // e' una violazione, come per i clipper gia' gestiti sopra.
+      let q = el.parentElement; let scrollabile = false;
+      while (q && q !== document.body) {
+        const qo = getComputedStyle(q);
+        if (qo.overflowX === 'auto' || qo.overflowX === 'scroll') { scrollabile = true; break; }
+        q = q.parentElement;
+      }
+      if (scrollabile) continue;
       out.c.push({ tipo: 'interattivo-fuori', tag: el.tagName, testo: (el.textContent||el.getAttribute('aria-label')||'').trim().slice(0,40), right: Math.round(r.right) });
     }
   }
