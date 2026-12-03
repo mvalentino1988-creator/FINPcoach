@@ -62,15 +62,20 @@ export function csvSquadra(
   gare: Gara[]
 ): string {
   const intestazione = 'Nome;Cognome;Classe;VolumeTotale_m;Settimane;GareIscritte';
+  const cell = (s: string): string => {
+    let v = s.replace(/[;\n\r]/g, ' ');
+    if (/^[=+\-@\t]/.test(v)) v = `'${v}`;
+    return v;
+  };
   const righe = atleti.map(a => {
     const piano = pianoAtletaSettimane(a, micro, assenze);
     const volume = piano.reduce((s, r) => s + r.volumeMetri, 0);
     const classe = a.classeS ? `S${a.classeS}` : a.classeSB ? `SB${a.classeSB}` : a.classeSM ? `SM${a.classeSM}` : '';
     const nGare = gareAtleta(iscrizioni, gare, a.id).filter(g => g.iscrizione.stato === 'ISCRITTO').length;
     return [
-      a.nome.replace(/;/g, ','),
-      a.cognome.replace(/;/g, ','),
-      classe,
+      cell(a.nome),
+      cell(a.cognome),
+      cell(classe),
       Math.round(volume),
       piano.filter(r => r.volumeMetri > 0).length,
       nGare

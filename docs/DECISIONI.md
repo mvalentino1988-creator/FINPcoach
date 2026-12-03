@@ -101,3 +101,9 @@ segnala i componenti come non provati a livello schermo.
 - Backup dati reali = export .finpbackup cifrato con password random 20 char generata via crypto, validata con decifra+anteprima ANNULLATA. File resta solo in /sdcard/Download.
 - Dataset QA = stress-100.json con --oggi 2026-12-02 (cosi' "Oggi" mostra i 48 presenti).
 - Script Phase0 in scripts/qa/fase0-*.mjs (password solo via env BKPASS, mai in file).
+
+## STRESS ESTREMO (2026-12-03)
+- STOP generale = tocco singolo immediato + toast "Cronometri fermati · Annulla" 5s (undo); sheet di conferma rimosso, long-press opzionale resta.
+- Orologio di sessione monotono: sessionClockNow() = performance.now ancorato all'epoca Date.now al load; shiftMs calcolato sullo stesso clock.
+- Livelli stress: L1/L2/L3 via --livello in gen-stress.mjs; L2 logKeep da rivedere (859k log generati vs 300k target — valutare se il WebView regge o ridurre).
+- device-shots.mjs: PKG via env (default ufficiale), forward CDP automatico, screenshot JPG via PowerShell System.Drawing.

@@ -52,6 +52,24 @@ export interface OpzioniStress {
   presenti?: number;
   /** Data del giorno di prova (default OGGI_PROVA = 2026-11-19). */
   oggiProva?: string;
+  // --- Livelli di stress (FASE 2.1) ---
+  /** Numero di gare (default casuale 13-16). */
+  gare?: number;
+  /** Probabilità di iscrizione per atleta/gara (default 0.38). */
+  iscrProb?: number;
+  /** Tempi per atleta nella stagione attiva [min,max] (default 20-80). */
+  tempiMin?: number;
+  tempiMax?: number;
+  /** Frazione di log di seduta da mantenere (default 1 = tutti). */
+  logKeep?: number;
+  /** Condizioni mediche per TUTTI gli atleti (default ~40%). */
+  condizioniTutte?: boolean;
+  /** Numero di atleti con nota molto lunga (~10.000 caratteri). */
+  noteLunghe?: number;
+  /** Periodi di assenza massimi per atleta (default 3). */
+  assenzePeriodiMax?: number;
+  /** Modalità "avverso": nomi/orari/classi ai limiti (dati ancora validi). */
+  caos?: boolean;
 }
 
 /** Lunghezza in giorni di una stagione simulata (per lo storico). */
@@ -170,6 +188,15 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   const N_ATLETI = Math.max(1, Math.floor(opts.atleti ?? 100));
   const N_STAGIONI = Math.max(1, Math.floor(opts.stagioni ?? 1));
   const N_PRESENTI = Math.max(1, Math.floor(opts.presenti ?? NUMERO_PROVA_PRESENTI));
+  const N_GARE_OPT = opts.gare != null ? Math.max(1, Math.floor(opts.gare)) : null;
+  const ISCR_PROB = opts.iscrProb ?? 0.38;
+  const TEMPI_MIN = opts.tempiMin ?? 20;
+  const TEMPI_MAX = Math.max(TEMPI_MIN, opts.tempiMax ?? 80);
+  const LOG_KEEP = opts.logKeep ?? 1;
+  const CONDIZIONI_TUTTE = opts.condizioniTutte ?? false;
+  const NOTE_LUNGHE = Math.max(0, Math.floor(opts.noteLunghe ?? 0));
+  const ASSENZE_PERIODI_MAX = Math.max(1, Math.floor(opts.assenzePeriodiMax ?? 3));
+  const CAOS = opts.caos ?? false;
 
   // ---------------- Stagione e calendario gare SIMULATO ----------------
   const stagione: Stagione & { meta?: { simulato: boolean } } = {
@@ -214,16 +241,24 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   ];
 
   const gare: (Gara & { meta?: { simulato: boolean } })[] = [];
-  const N_GARE = rng.int(13, 16);
+  const N_GARE = N_GARE_OPT ?? rng.int(13, 16);
   const nomiUsati = new Set<string>();
   for (let i = 0; i < N_GARE; i++) {
-    // Date distribuite tra ottobre 2026 e giugno 2027, passo ~3-4 settimane.
-    const base = Date.parse('2026-10-10T00:00:00Z') + i * Math.floor(240 * 86400000 / N_GARE) + rng.int(0, 13) * 86400000;
+    // Date distribuite tra ottobre 2026 e giugno 2027, passo proporzionale.
+    const base = Date.parse('2026-10-10T00:00:00Z') + Math.floor(i * (240 * 86400000) / N_GARE) + rng.int(0, 13) * 86400000;
     const d0 = new Date(base).toISOString().slice(0, 10);
     const d1 = addDays(d0, rng.int(0, 2));
     const luogo = luoghiGara[i % luoghiGara.length];
     let nome = nomiGara[i % nomiGara.length];
-    if (nomiUsati.has(nome)) nome = `${nome} - ${luogo.split(' - ')[0]}`;
+    // Con molte gare i nomi base si esauriscono: si compongono varianti
+    // credibili con città e numero di edizione, sempre univoche.
+    if (i >= nomiGara.length) {
+      const ed = Math.floor(i / nomiGara.length) + 1;
+      nome = `${nomiGara[i % nomiGara.length]} - ${luogo.split(' - ')[0]} (ed. ${ed})`;
+    }
+    if (nomiUsati.has(nome)) nome = `${nome} ${luoghiGara[(i * 7 + 3) % luoghiGara.length].split(' - ')[0]}`;
+    let suff = 2;
+    while (nomiUsati.has(nome)) nome = `${nomiGara[i % nomiGara.length]} - ${luogo.split(' - ')[0]} (ed. ${suff++})`;
     nomiUsati.add(nome);
     gare.push({
       id: i + 1,
@@ -348,6 +383,44 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     });
   }
 
+  // ---------------- Livello L3 "avverso": dati strani ma validi ----------------
+  if (CAOS) {
+    const CAOS_COGNOMI = [
+      'A', 'Li', "D'Angelo", 'De Luca-Monti', 'Łukasz', 'Søren', 'Weiß',
+      'Muñoz', 'Çelik', 'Élodie', 'Ødegaard', 'Иванов', 'محمد', 'Björk',
+      'Van Der Berg-Smith', 'O’Brien', 'Rossi', 'Ferrari',
+      'X'.repeat(38), 'NomeConSpaziFinali   ', 'A'.repeat(40),
+    ];
+    const CAOS_NOMI = ['A', 'Bo', 'Çiğdem', 'Øystein', 'ß', '', 'أحمد', 'Zoë'];
+    // ~100 atleti con lo stesso cognome "Rossi" (nome diverso: univoci).
+    const quante = Math.min(N_ATLETI, 100);
+    for (let i = 0; i < quante; i++) {
+      atleti[i].cognome = 'Rossi';
+    }
+    // ~15% con cognomi ai limiti: 1 carattere, composti, apostrofi,
+    // trattini, accenti, alfabeti non latini, emoji, spazi finali.
+    const nCaotici = Math.max(1, Math.round(N_ATLETI * 0.15));
+    for (let k = 0; k < nCaotici; k++) {
+      const idx = quante + (k * 7) % Math.max(1, N_ATLETI - quante);
+      const a = atleti[idx];
+      if (!a) continue;
+      a.cognome = CAOS_COGNOMI[k % CAOS_COGNOMI.length];
+      if (k % 4 === 0) a.nome = CAOS_NOMI[k % CAOS_NOMI.length];
+      // ~1 su 5 perde tutte le classi (atleta senza classificazione).
+      if (k % 5 === 0) { delete a.classeS; delete a.classeSB; delete a.classeSM; }
+      // Eta' limite: neonato (6) e senior (99).
+      if (k % 9 === 0) a.dataNascita = '2020-06-15';
+      if (k % 11 === 0) a.dataNascita = '1927-01-20';
+    }
+  }
+
+  // Note lunghissime (~10.000 caratteri) su alcuni atleti (livelli alti).
+  for (let k = 0; k < Math.min(NOTE_LUNGHE, atleti.length); k++) {
+    const a = atleti[(k * 13) % atleti.length];
+    const blocco = 'Nota clinica estesa redatta dall\'allenatore: descrizione dettagliata di protocolli, ausili, accorgimenti e osservazioni di vasca. ';
+    a.note = (a.note ? `${a.note} ` : '') + blocco.repeat(Math.ceil(10000 / blocco.length)).slice(0, 10000);
+  }
+
   // ---------------- Condizioni mediche (~40 atleti) ----------------
   // Coerenti con la famiglia di classe dell'atleta (S1-S10 fisiche,
   // S11-S13 visive, S14 intellettiva). Le limitazioni sono testi da
@@ -437,7 +510,8 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   ];
   const condizioni: CondizioneMedica[] = [];
   const atletiConCondizione = new Set<number>();
-  while (atletiConCondizione.size < Math.max(1, Math.round(N_ATLETI * 0.4))) {
+  const N_CONDIZIONI = CONDIZIONI_TUTTE ? N_ATLETI : Math.max(1, Math.round(N_ATLETI * 0.4));
+  while (atletiConCondizione.size < N_CONDIZIONI) {
     atletiConCondizione.add(rng.int(1, N_ATLETI));
   }
   let condId = 1;
@@ -465,7 +539,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   const garePerAssenza = gare.filter(g => g.dal >= stagione.inizio && g.al <= stagione.fine);
 
   for (const atletaId of [...atletiConAssenze].sort((a, b) => a - b)) {
-    const nPeriodi = rng.int(1, 3);
+    const nPeriodi = rng.int(1, ASSENZE_PERIODI_MAX);
     for (let p = 0; p < nPeriodi; p++) {
       const tipo = rng.f();
       let dal: string;
@@ -566,7 +640,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
     for (const atleta of atleti) {
       const ammesse = gareAmmesse({ classeS: atleta.classeS, classeSB: atleta.classeSB, classeSM: atleta.classeSM });
       if (ammesse.length === 0) continue;
-      if (!rng.chance(0.38)) continue;
+      if (!rng.chance(ISCR_PROB)) continue;
       const nEventi = rng.int(1, Math.min(3, ammesse.length));
       const scelte = new Set<number>();
       const eventi = [];
@@ -646,7 +720,8 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
   };
   for (const atleta of atleti) {
     const ammesse = gareAmmesse({ classeS: atleta.classeS, classeSB: atleta.classeSB, classeSM: atleta.classeSM });
-    const nTempi = rng.int(20, 80);
+    if (ammesse.length === 0) continue;
+    const nTempi = rng.int(TEMPI_MIN, TEMPI_MAX);
     for (let i = 0; i < nTempi; i++) {
       const g = rng.pick(ammesse);
       const classe = classePerFamiglia(atleta, g.famiglia);
@@ -738,7 +813,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         const rpe = presente ? rng.int(4, 9) : undefined;
         // Metri coerenti con la durata: ~20-32 m/min effettivi.
         const metri = presente ? Math.round(durata * (20 + rng.f() * 12)) : 0;
-        logSedute.push({
+        if (LOG_KEEP >= 1 || rng.f() <= LOG_KEEP) logSedute.push({
           id: logId++,
           atletaId: atleta.id,
           data,
@@ -813,7 +888,7 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         const presente = rng.f() >= 0.12;
         const rpe = presente ? rng.int(4, 9) : undefined;
         const metri = presente ? Math.round(paramS.durataMin * (20 + rng.f() * 12)) : 0;
-        logSedute.push({
+        if (LOG_KEEP >= 1 || rng.f() <= LOG_KEEP) logSedute.push({
           id: logId++,
           atletaId: atleta.id,
           data,
@@ -825,6 +900,18 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         });
         N_LOG_PRECEDENTI.n++;
       }
+    }
+  }
+
+  // L3: tempi e date ai limiti (ancora validi per la validazione).
+  if (CAOS && tempi.length > 0) {
+    const LIM = [1, 359999]; // 00:00.01 e 59:59.99 in centesimi
+    const DATE_LIM = ['2024-02-29', '2026-12-31', '2027-01-01', '2026-03-29'];
+    for (let k = 0; k < Math.min(40, tempi.length); k++) {
+      const t = tempi[(k * 97) % tempi.length];
+      t.centesimi = LIM[k % LIM.length];
+      t.data = DATE_LIM[k % DATE_LIM.length];
+      t.note = k % 3 === 0 ? 'Tempo limite generato per collare QA' : '';
     }
   }
 
@@ -899,7 +986,12 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
 
   const manifest = {
     meta: { simulato: true, seme, generatoPer: `collaudo stress ${N_ATLETI} atleti x ${N_STAGIONI} stagioni` },
-    parametri: { atleti: N_ATLETI, stagioni: N_STAGIONI, presenti: N_PRESENTI },
+    parametri: {
+      atleti: N_ATLETI, stagioni: N_STAGIONI, presenti: N_PRESENTI,
+      gare: N_GARE, iscrProb: ISCR_PROB, tempiMin: TEMPI_MIN, tempiMax: TEMPI_MAX,
+      logKeep: LOG_KEEP, condizioniTutte: CONDIZIONI_TUTTE, noteLunghe: NOTE_LUNGHE,
+      assenzePeriodiMax: ASSENZE_PERIODI_MAX, caos: CAOS,
+    },
     conteggi: {
       atleti: atleti.length,
       condizioni: condizioni.length,

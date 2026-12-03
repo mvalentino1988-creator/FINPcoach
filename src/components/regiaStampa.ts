@@ -1,6 +1,7 @@
 import { Atleta } from '../types';
 import { AssegnazioneVasca } from '../domain/assegnazioneVasca';
 import { formattaData } from '../domain/dateUtils';
+import { escapeHtml } from '../lib/cn';
 
 export const formattaSecondi = (s: number | null | undefined): string =>
   s == null ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -18,7 +19,7 @@ export function stampaRegiaCorsie(opts: {
     const nomi = c.atletiIds
       .map(id => atletaPerId.get(id))
       .filter((a): a is NonNullable<typeof a> => !!a)
-      .map((a, i) => `<tr><td class="num">${i + 1}</td><td>${a.cognome} ${a.nome}</td></tr>`)
+      .map((a, i) => `<tr><td class="num">${i + 1}</td><td>${escapeHtml(`${a.cognome} ${a.nome}`)}</td></tr>`)
       .join('');
     const rip = c.ripartenzaCorsia != null ? formattaSecondi(c.ripartenzaCorsia) : 'ereditata';
     const int = c.intervalloPartenza != null ? `${c.intervalloPartenza} s` : '—';

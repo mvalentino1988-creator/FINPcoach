@@ -383,3 +383,25 @@ describe('cronometroVasca — serie di ripetizioni', () => {
     expect(serieCompletata(s)).toBe(false);
   });
 });
+
+describe('cronometroVasca — orologio monotono', () => {
+  it('sessionNow non si sposta se l\'orologio di sistema salta', async () => {
+    const { vi } = await import('vitest');
+    const { s } = setup(60);
+    viaGenerale(s, 0);
+    const prima = sessionNow(s);
+    await new Promise(r => setTimeout(r, 30));
+    const dopoReale = sessionNow(s);
+    expect(dopoReale).toBeGreaterThanOrEqual(prima);
+
+    // Salto di +1h e -1h sull'orologio di sistema: l'orologio di sessione
+    // (performance.now ancorato) non deve muoversi.
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3_600_000);
+    const durante = sessionNow(s);
+    spy.mockReturnValue(Date.now() - 7_200_000);
+    const durante2 = sessionNow(s);
+    spy.mockRestore();
+    expect(Math.abs(durante - dopoReale)).toBeLessThan(2000);
+    expect(Math.abs(durante2 - durante)).toBeLessThan(2000);
+  });
+});

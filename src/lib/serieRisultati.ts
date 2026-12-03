@@ -1,5 +1,6 @@
 import { VascaSession, buildSummary, formatMs } from '../domain/cronometroVasca';
 import { kvGet, kvSet } from '../data/kvStore';
+import { csvCell } from './cn';
 
 /**
  * Dati normalizzati di una serie di ripetizioni (sessione live o storico).
@@ -123,7 +124,7 @@ export function testoSeriePerCorsia(data: SerieResultData, corsia?: number): str
 export function csvSerie(data: SerieResultData): string {
   const header = ['cognome', 'corsia', ...Array.from({ length: Math.max(1, ...data.atleti.map(a => a.laps.length)) }, (_, i) => `r${i + 1}`), 'best', 'media'];
   const righe = data.atleti.map(a => [
-    `"${a.cognome.replace(/"/g, '""')}"`,
+    csvCell(a.cognome),
     String(a.laneNumero),
     ...a.laps.map(d => (d / 1000).toFixed(2)),
     a.best != null ? (a.best / 1000).toFixed(2) : '',

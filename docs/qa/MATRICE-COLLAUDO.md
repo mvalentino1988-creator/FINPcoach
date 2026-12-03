@@ -1,5 +1,5 @@
 # Matrice di collaudo — FINPcoach
-Generata da `scripts/qa/inventory.mjs` il 2026-11-30.
+Generata da `scripts/qa/inventory.mjs` il 2026-12-03.
 
 | Elemento | Tipo | Stato | Test |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-30.
 | AthleteCard | componente | verde | src/components/bordoVasca.test.tsx |
 | SheetHost | componente | verde | src/components/bordoVasca.test.tsx |
 | SummaryOverlay | componente | verde | src/components/bordoVasca.test.tsx |
+| cronometroStop.test | componente (interno) | verde | src\components\cronometroStop.test.tsx |
 | CronometroVasca | componente | verde | src/components/bordoVasca.test.tsx |
 | DatiScreen | componente | verde | src/components/schermate.test.tsx |
 | ElencoAvvisi | componente | verde | src/components/schermate.test.tsx |
@@ -145,6 +146,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-30.
 | cronometroVasca::createLane | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::createSession | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::serieCompletata | dominio | verde | src\domain\cronometroVasca.test.ts |
+| cronometroVasca::sessionClockNow | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::sessionNow | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::effectiveRipartenza | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::refreshSession | dominio | verde | src\domain\cronometroVasca.test.ts |
@@ -160,6 +162,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-11-30.
 | cronometroVasca::lastLapMs | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::totalMs | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::formatMs | dominio | verde | src\domain\cronometroVasca.test.ts |
+| cronometroVasca::formatMsShort | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::formatClock | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::formatRipartenza | dominio | verde | src\domain\cronometroVasca.test.ts |
 | cronometroVasca::simulateOrientations | dominio | verde | src\domain\cronometroVasca.test.ts |

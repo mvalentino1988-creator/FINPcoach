@@ -149,10 +149,24 @@ export function serieCompletata(s: VascaSession): boolean {
   return tot > 0;
 }
 
+/**
+ * Orologio di sessione monotono: ancorato a performance.now (monotono,
+ * mai indietro), così salti dell'orologio di sistema (correzioni manuali,
+ * NTP, cambio fuso/ora legale) non alterano durate e cadenze. L'epoca resta
+ * quella di Date.now al caricamento del modulo: i timestamp di sessione
+ * restano coerenti con l'orologio reale e con quelli persistiti.
+ */
+const monoWallAnchor = Date.now();
+const monoPerfAnchor = typeof performance !== 'undefined' ? performance.now() : 0;
+export function sessionClockNow(): number {
+  const perf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  return monoWallAnchor + (perf - monoPerfAnchor);
+}
+
 /** Orologio di sessione: si ferma quando la sessione è in 'ferma'. */
 export const sessionNow = (s: VascaSession): number => {
   if (s.stato === 'ferma' && s.pausedSessionAt != null) return s.pausedSessionAt;
-  return Date.now() + s.shiftMs;
+  return sessionClockNow() + s.shiftMs;
 };
 
 /** Ripartenza effettiva in secondi (atleta ?? corsia ?? generale). */
@@ -322,7 +336,7 @@ export function stopGenerale(s: VascaSession, nowWall = Date.now()): void {
 /** Riprende dopo uno STOP GENERALE. */
 export function resumeGenerale(s: VascaSession): void {
   if (s.stato !== 'ferma' || s.pausedSessionAt == null) return;
-  s.shiftMs = s.pausedSessionAt - Date.now();
+  s.shiftMs = s.pausedSessionAt - sessionClockNow();
   s.pausedSessionAt = null;
   s.pausedWallAt = null;
   s.stato = 'in_corso';

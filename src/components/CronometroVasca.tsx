@@ -25,6 +25,7 @@ import {
   summaryText,
   serieCompletata,
   nextId,
+  sessionClockNow,
   MAX_LANES,
   MAX_ATHLETES_PER_LANE,
 } from '../domain/cronometroVasca';
@@ -508,7 +509,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
         // e l'istante registrato dal dominio (Date.now nel gestore).
         const ts = (window as unknown as { __lastTapTs?: number }).__lastTapTs;
         if (ts != null) {
-          const delay = Date.now() - (performance.timeOrigin + ts);
+          const delay = sessionClockNow() - (performance.timeOrigin + ts);
           const arr = ((window as unknown as { __tapDelays?: { id: string; delay: number }[] }).__tapDelays ??= []);
           arr.push({ id: athleteId, delay });
           if (arr.length > 2000) arr.splice(0, arr.length - 2000);

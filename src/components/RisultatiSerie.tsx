@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, Copy, Download, MoreHorizontal, Printer, Share2, Trophy, X } from 'lucide-react';
 import { SerieResultData, SerieAtletaResult, csvSerie, formattaMsPub, testoSeriePerCorsia } from '../lib/serieRisultati';
+import { escapeHtml } from '../lib/cn';
 
 interface Props {
   data: SerieResultData;
@@ -96,9 +97,9 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
 
   const stampa = () => esegui(() => {
     const rows = filtrati.map(a =>
-      `<tr><td>${a.cognome}</td><td>C${a.laneNumero}</td><td>${a.laps.map(d => formattaSecondi(d)).join(' ')}</td><td>${a.best != null ? formattaSecondi(a.best) : '—'}</td><td>${a.media != null ? formattaSecondi(a.media) : '—'}</td></tr>`
+      `<tr><td>${escapeHtml(a.cognome)}</td><td>C${a.laneNumero}</td><td>${a.laps.map(d => formattaSecondi(d)).join(' ')}</td><td>${a.best != null ? formattaSecondi(a.best) : '—'}</td><td>${a.media != null ? formattaSecondi(a.media) : '—'}</td></tr>`
     ).join('');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${data.nome}</title><style>body{font-family:sans-serif;font-size:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left}</style></head><body><h2>${data.nome} — ${data.iso} — vasca ${data.vascaMetri}m</h2><table><tr><th>Atleta</th><th>Corsia</th><th>Ripetizioni (s)</th><th>Migliore</th><th>Media</th></tr>${rows}</table></body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(data.nome)}</title><style>body{font-family:sans-serif;font-size:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left}</style></head><body><h2>${escapeHtml(data.nome)} — ${escapeHtml(data.iso)} — vasca ${data.vascaMetri}m</h2><table><tr><th>Atleta</th><th>Corsia</th><th>Ripetizioni (s)</th><th>Migliore</th><th>Media</th></tr>${rows}</table></body></html>`;
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); w.print(); }
   });

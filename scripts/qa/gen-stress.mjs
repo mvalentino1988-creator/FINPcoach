@@ -28,15 +28,43 @@ function arg(nome, fallback) {
 
 const semeArg = arg('--seme', null);
 const seme = semeArg != null ? parseInt(semeArg, 10) : undefined;
+const livello = arg('--livello', null); // L1 | L2 | L3
 const atleti = parseInt(arg('--atleti', '100'), 10);
 const stagioni = parseInt(arg('--stagioni', '1'), 10);
 const presenti = parseInt(arg('--presenti', '48'), 10);
 const oggiProva = arg('--oggi', null);
 const outName = arg('--out', null);
 
-const tag = outName ?? ((atleti === 100 && stagioni === 1 && presenti === 48)
+// Livelli di stress (FASE 2.1): preset deterministici, sovrascrivibili
+// con i flag atomici qui sotto.
+const PRESET = {
+  // "pesante": ~300 atleti, 3 stagioni, ~60k log, ~15k+ tempi, 40 gare, ~20k iscrizioni
+  L1: { atleti: 300, stagioni: 3, gare: 70, iscrProb: 0.95, logKeep: 0.45, tempiMin: 10, tempiMax: 90, assenzePeriodiMax: 3 },
+  // "estremo": ~500 atleti, 8 stagioni, ~300k log, ~60k+ tempi, 2000 assenze,
+  // condizioni per tutti, note da 10.000 caratteri, 60 gare
+  L2: { atleti: 500, stagioni: 8, gare: 60, iscrProb: 0.9, logKeep: 0.5, tempiMin: 20, tempiMax: 60, assenzePeriodiMax: 7, condizioniTutte: true, noteLunghe: 40 },
+  // "avverso": dati strani ma validi (nomi/etichette ai limiti)
+  L3: { atleti: 150, stagioni: 2, gare: 20, iscrProb: 0.2, logKeep: 0.8, caos: true },
+}[livello] ?? {};
+
+const opzioni = {
+  atleti: parseInt(arg('--atleti', String(PRESET.atleti ?? atleti)), 10),
+  stagioni: parseInt(arg('--stagioni', String(PRESET.stagioni ?? stagioni)), 10),
+  presenti,
+  ...(oggiProva ? { oggiProva } : {}),
+};
+for (const k of ['gare', 'iscrProb', 'tempiMin', 'tempiMax', 'logKeep', 'assenzePeriodiMax', 'noteLunghe']) {
+  const v = arg(`--${k}`, PRESET[k] != null ? String(PRESET[k]) : null);
+  if (v != null) opzioni[k] = k === 'iscrProb' || k === 'logKeep' ? parseFloat(v) : parseInt(v, 10);
+}
+for (const k of ['condizioniTutte', 'caos']) {
+  const v = arg(`--${k}`, PRESET[k] ? '1' : null);
+  if (v != null) opzioni[k] = v === '1' || v === 'true';
+}
+
+const tag = outName ?? (livello ? `stress-${livello.toLowerCase()}` : ((opzioni.atleti === 100 && opzioni.stagioni === 1 && opzioni.presenti === 48)
   ? 'stress-100'
-  : `stress-${atleti}x${stagioni}${presenti !== 48 ? `-p${presenti}` : ''}`);
+  : `stress-${opzioni.atleti}x${opzioni.stagioni}${opzioni.presenti !== 48 ? `-p${opzioni.presenti}` : ''}`));
 
 // Bundle del core TS (importa src/domain + JSON) in un modulo ESM temporaneo.
 const bundlePath = join(outDir, '.gen-stress.bundle.mjs');
@@ -50,7 +78,7 @@ await build({
 });
 
 const { generaDatasetStress, SEME_DEFAULT } = await import(pathToFileURL(bundlePath).href);
-const { backup, manifest } = generaDatasetStress(seme ?? SEME_DEFAULT, { atleti, stagioni, presenti, ...(oggiProva ? { oggiProva } : {}) });
+const { backup, manifest } = generaDatasetStress(seme ?? SEME_DEFAULT, opzioni);
 
 const json = JSON.stringify(backup, null, 2);
 writeFileSync(join(outDir, `${tag}.json`), json, 'utf8');

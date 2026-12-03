@@ -19,7 +19,7 @@ import fs from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = 'com.mattia.nuotoparalimpico.qa';
+const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico.qa';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LANDSCAPE = process.argv.includes('--landscape');
 const FONT13 = process.argv.includes('--font13');

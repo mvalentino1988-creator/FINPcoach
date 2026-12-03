@@ -5,6 +5,7 @@ import { Atleta } from '../types';
 import { pianoAtletaSettimane, gareAtleta, csvSquadra, pianoAtletaTesto } from '../domain/pianoAtleta';
 import { formattaData } from '../domain/dateUtils';
 import { androidBridge, hasNativeMethod, invokeNative } from '../lib/nativeBridge';
+import { escapeHtml } from '../lib/cn';
 import { useToast } from './ui';
 
 interface Props {
@@ -33,7 +34,7 @@ export const PianoAtletaPanel: React.FC<Props> = ({ atleta }) => {
 
   const stampa = () => {
     const testo = pianoAtletaTesto(atleta, righe, gareIscritte);
-    const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Piano ${atleta.cognome}</title>
+    const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Piano ${escapeHtml(atleta.cognome)}</title>
 <style>body{font-family:system-ui,sans-serif;margin:24px;color:#1a1c1e}h1{font-size:18px}pre{font-size:12px;white-space:pre-wrap}@media print{body{margin:12mm}}</style></head><body><pre>${testo.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre></body></html>`;
     const bridge = window.AndroidBridge ?? androidBridge();
     if (bridge && typeof (bridge as { printHtml?: unknown }).printHtml === 'function') {
