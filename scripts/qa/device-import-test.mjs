@@ -28,6 +28,12 @@ try {
   }
   page = page || pages[0];
   result.step = 'page-ok';
+  // I confirm() nativi (es. "DATI DIMOSTRATIVI") bloccano il main thread:
+  // vanno accettati subito o ogni evaluate va in timeout.
+  page.on('dialog', async (d) => {
+    console.log('DIALOG', d.type(), JSON.stringify((d.message() || '').slice(0, 90)));
+    try { await d.accept(); } catch { /* gia' gestito */ }
+  });
 
   // Reload per chiudere modali/eventuali stati residui dei test precedenti
   await page.reload({ waitUntil: 'domcontentloaded' });

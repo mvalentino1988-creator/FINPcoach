@@ -7,3 +7,6 @@ Nessun blocco registrato al momento.
 ## 2026-11-30 — Giro correttivo
 - render-check: @sparticuz/chromium non parte su Windows (ENOENT) -> Chrome locale in C:/Program Files; comandi `page.evaluate` con arrow-function-string non invocano: passare funzione reale.
 - Residuo noto: chip cognome Regia troppo stretti a 6 corsie portrait (~115px/carta): parole lunghe senza spazi ("Quattrociocchi") vanno a capo di emergenza; mitigato con font 11px + clamp 3, residuo di clipping a font 1.3 in misurazione.
+
+## STRESS ESTREMO
+- [t+~160] Import L1 (24 MB JSON, 300 atleti/62k log) sul Pixel: WebView JS BLOCCATO >10 min, CDP eval non risponde. Da verificare se è lentissimo o deadlock; ipotesi: validazione sincrona sul main thread senza chunking/feedback. Priorità alta per CONSEGNA.

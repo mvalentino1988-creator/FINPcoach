@@ -163,11 +163,18 @@ async function main() {
   // viene sovrascritta con corsie vuote.
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('finp:navigate', { detail: 'vasca' })));
   await sleep(1000);
-  await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find(x => (x.textContent || '').trim() === 'Cronometro');
-    if (b) b.click();
-  });
-  await sleep(2000);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('finp:vasca-vista', { detail: 'cronometro' })));
+  await sleep(1200);
+  // fallback: click sul tab "Cronometro" se l'evento non ha cambiato vista
+  const vistaOk = await page.evaluate(() => [...document.querySelectorAll('button')].some(x => /Serie/i.test(x.textContent || '') && x.offsetParent));
+  if (!vistaOk) {
+    await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find(x => (x.textContent || '').trim() === 'Cronometro');
+      if (b) b.click();
+    });
+    await sleep(1500);
+  }
+  console.log('VISTA_CRONOMETRO', await page.evaluate(() => !!document.querySelector('button[aria-label*="Serie" i], button') && [...document.querySelectorAll('button')].some(x => /Serie/i.test(x.textContent || ''))));
 
   // Chiude qualunque overlay residuo (Risultati serie, dettaglio, dialoghi):
   // i tap reali devono raggiungere le tessere, non i modali.
@@ -199,7 +206,8 @@ async function main() {
 
   // --- 2. Serie dal popup UI (preset 10x25 a 30s) ---
   const aperto = await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find(x => /Serie/i.test(x.textContent || '') && x.offsetParent);
+    const b = [...document.querySelectorAll('button')].find(x =>
+      (/Serie/i.test(x.textContent || '') || /Serie/i.test(x.getAttribute('aria-label') || '') || /Serie/i.test(x.getAttribute('title') || '')) && x.offsetParent);
     if (!b) return 'no-btn';
     b.click();
     return 'ok';

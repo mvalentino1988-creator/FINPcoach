@@ -198,9 +198,19 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     }
   };
 
+  // Limite di sicurezza: oltre questa dimensione l'importazione sincrona
+  // (parse + validazione + scrittura IDB + riavvio con idratazione) bloccherebbe
+  // la WebView per minuti senza feedback. Rifiuto con messaggio chiaro.
+  const MAX_BACKUP_CHARS = 10_000_000;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_BACKUP_CHARS) {
+      toast({ variant: 'error', title: 'File troppo grande', message: `Il backup supera il limite di ${Math.round(MAX_BACKUP_CHARS / 1e6)} MB. Esporta un backup più piccolo o contatta il supporto.` });
+      e.target.value = '';
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -253,6 +263,11 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
   const confermaImport = () => {
     if (pendingImport == null) return;
     const content = pendingImport;
+    if (content.length > MAX_BACKUP_CHARS) {
+      setPendingImport(null);
+      setImportErrors([`File troppo grande: oltre il limite di ${Math.round(MAX_BACKUP_CHARS / 1e6)} MB.`]);
+      return;
+    }
     // Doppia conferma esplicita per i dati dimostrativi nella build normale:
     // avvisa che sostituiranno i dati reali (snapshot automatico in import).
     if (pendingSimulato && !isQaBuild()) {

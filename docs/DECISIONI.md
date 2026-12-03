@@ -107,3 +107,6 @@ segnala i componenti come non provati a livello schermo.
 - Orologio di sessione monotono: sessionClockNow() = performance.now ancorato all'epoca Date.now al load; shiftMs calcolato sullo stesso clock.
 - Livelli stress: L1/L2/L3 via --livello in gen-stress.mjs; L2 logKeep da rivedere (859k log generati vs 300k target — valutare se il WebView regge o ridurre).
 - device-shots.mjs: PKG via env (default ufficiale), forward CDP automatico, screenshot JPG via PowerShell System.Drawing.
+- Cap import backup: 10 MB (MAX_BACKUP_CHARS in BackupModal) — oltre, rifiuto con messaggio chiaro. L1 (24MB) importa comunque in ~18s: il cap e' prudenziale per L2 (89MB) e file anomali; da rivedere con import asincrono.
+- device-import-test.mjs: page.on('dialog')->accept() — i confirm() nativi bloccano Runtime.evaluate (falso "hang" del WebView).
+- APK Android va ricostruito con gradlew assembleDebug dopo npm run build: install -r da solo non aggiorna gli asset web.

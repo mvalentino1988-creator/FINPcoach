@@ -149,3 +149,9 @@ Lavoro di rifinitura in 10 blocchi: correttezza, sicurezza dei dati, accessibili
 - **Grafico volume**: etichette "S#" estreme allineate ai bordi e `min-w-0` (niente più clip a destra con 40 settimane).
 - **Render-check**: seed `finp_onboarded` + `finp_vasca_resume_asked` (niente onboarding/"Sessione interrotta" spurie), tempi di nuotata variati 15-90s, serie 10×25 reale, asserzioni (d) nuove: nome larghezza>0 e ≥4 caratteri, nessuna parola spezzata, nessun testo a larghezza 0 (esclusi `<option>`), tempi ≥1:00 su una riga; screenshot saltati se presente un dialogo non atteso.
 - **Verifiche**: tsc/lint verdi, 557 test, `qa:render` su 28 stati senza violazioni.
+
+## Stress estremo (2026-12-03)
+- Cap import backup 10 MB con messaggio chiaro (BackupModal).
+- Orologio di sessione monotono (sessionClockNow) — immune a salti orologio di sistema.
+- XSS: escapeHtml/csvCell in cn.ts applicati a stampe/CSV/condivisioni.
+- device-import-test: gestione dialog nativi; inject-backup-idb per seed IndexedDB.

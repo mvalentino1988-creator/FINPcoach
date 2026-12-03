@@ -17,3 +17,9 @@ Inizio: START.txt in docs/qa/STRESS-ESTREMO-START.txt. Budget 240 min.
 | ~80 | Verifica completa pre-telefono: tsc/lint(0 err,9 warn)/vitest 564/564/build/check-assets/qa:render 0 viol/qa:matrice/qa:pulsanti | tutto verde |
 | ~95 | FASE1 device: inject-backup-idb (48 atleti), device-shots 36 scatti | 0 violazioni dopo fix assert scrollabile |
 | ~115 | FASE1 screenshot completati + INDICE.md | 36/36, 0 violazioni |
+| ~120 | FASE1 serie 10x25: fix dataset (data+overrideSedute->oggi), 48 atleti in corsia | prova in corso |
+| ~125 | Serie 10x25 COMPLETATA: 480 lap, 0 persi, p50 94ms, 0 errori, PSS +33MB | RISULTATI-10x25.md |
+| ~160 | FASE2 import L1: "blocco" = confirm() nativo non gestito dallo script, NON bug prestazioni | BLOCCHI.md |
+| ~185 | Fix limite sicurezza: cap 10MB in BackupModal + dialog handler in device-import-test | in corso verifica |
+| ~200 | Trovato APK stale (Dec 2): install -r installava vecchio bundle — asset web non implica nuovo APK | gradle assembleDebug eseguito |
+| ~208 | APK nuovo installato, bundle verificato (cap attivo), L3 in import | CONSEGNA |
