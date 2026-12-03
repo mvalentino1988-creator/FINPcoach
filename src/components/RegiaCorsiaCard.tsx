@@ -114,7 +114,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
             {menuOpen && (
               <>
                 <button type="button" aria-label="Chiudi menu corsia" tabIndex={-1} onClick={e => { e.stopPropagation(); setMenuOpen(false); }} className="fixed inset-0 z-40 cursor-default" />
-                <div role="menu" tabIndex={-1} className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5" onClick={e => e.stopPropagation()}>
+                <div role="menu" tabIndex={-1} className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
                   <div className="px-2 py-1 font-label-caps text-[11px] uppercase text-on-surface-variant font-bold">Ripartenza corsia</div>
                   <div className="flex items-center gap-1 px-1 pb-1">
                     <button type="button" disabled={bloccata} onClick={() => update(a => impostaRipartenzaCorsia(a, c.numero, secondi5(Math.max(5, (c.ripartenzaCorsia ?? corrente.ripartenzaGenerale) - 5))))} className="flex-1 min-h-[44px] rounded-lg bg-surface-container font-bold text-[13px] disabled:opacity-40">−5</button>

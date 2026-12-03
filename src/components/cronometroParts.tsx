@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   VascaAthlete,
   VascaLane,
@@ -147,8 +147,20 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     return fontFit(nomeMostrato, avail, 13, 12);
   }, [nomeMostrato, tileW, a.targetLaps, canStop, a.fermo]);
 
-  // Nome lungo (>16 caratteri): va a capo solo tra parole, mai spezzato.
-  const nomeLungo = nomeMostrato.length > 16;
+  // Il clock scrive il testo del tempo direttamente nel nodo (rAF): la
+  // tessera dichiara il formato via data-fmt cosi' il testo resta su una
+  // riga ("20.64" / "1:05.2" nelle compatte, "mm:ss.cc" nelle grandi).
+  const bindTimeNode = useCallback(
+    (fmt: 'short' | 'full') => (el: HTMLElement | null) => {
+      registerNode(a.id, 'time')(el);
+      if (el) el.dataset.fmt = fmt;
+    },
+    [registerNode, a.id],
+  );
+
+  // Nome lungo (>14 caratteri): va a capo solo tra parole, mai spezzato.
+  const nomeLungo = nomeMostrato.length > 14;
+  const nomeLungoBig = nomeMostrato.length > 16;
 
   // Con tessere basse i testi secondari vengono nascosti del tutto
   // (mai tagliati a meta'): il layout deve restare leggibile.
@@ -210,11 +222,16 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     </svg>
   ) : null;
 
-  if (compact && tileH >= 34) {
-    // Due righe: riga 1 = "Cognome N." a tutta larghezza meno il segno ■;
-    // riga 2 = tempo a sinistra, "n/10" al centro, stato a destra.
+  if (compact && tileH >= 30) {
+    // Due righe: riga 1 = "Cognome N." a tutta larghezza con stato e ■;
+    // riga 2 = tempo a sinistra (sempre una riga, formato corto) e "n/10"
+    // a destra a 12px. Se la tessera e' stretta "n/10" sale in riga 1
+    // accanto al ■ per non schiacciare il tempo.
     // Il cognome non ha flex-shrink a 0: si riduce il font fino a 12px e
     // solo oltre si tronca con ellissi (mai a meta' parola).
+    const counter = a.targetLaps != null ? `${a.laps.length}/${a.targetLaps}` : null;
+    const counterRow1 = tileW < 132 || (counter != null && tileW < 158);
+    const timeFs = tileH >= 48 ? 15 : 14;
     return (
       <div
         {...tileHandlers}
@@ -230,21 +247,23 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           >
             {nomeMostrato}
           </span>
-          {canStop && !a.fermo && (
-            <span aria-hidden className="shrink-0 text-[12px] leading-none text-on-surface-variant/50">■</span>
-          )}
+          <span className="flex items-center gap-1 shrink-0">
+            {counterRow1 && counter != null && (
+              <span className="text-[12px] font-bold text-on-surface-variant tabular-nums leading-none">{counter}</span>
+            )}
+            <span aria-hidden className={`text-[12px] leading-none ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
+            {canStop && !a.fermo && (
+              <span aria-hidden className="text-[12px] leading-none text-on-surface-variant/50">■</span>
+            )}
+          </span>
         </div>
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 min-w-0">
-          <span ref={registerNode(a.id, 'time')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none min-w-0" style={{ fontSize: tileW < 115 ? 12 : tileW < 150 ? 13 : 15 }}>
+        <div className="flex items-center justify-between gap-1 min-w-0">
+          <span ref={bindTimeNode('short')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none whitespace-nowrap" style={{ fontSize: timeFs }}>
             —
           </span>
-          {a.autoLate && (
-            <span className="text-warning text-[12px] leading-none shrink-0" title="Partenza automatica recuperata dopo sospensione" aria-label="partenza recuperata">↺</span>
+          {!counterRow1 && counter != null && (
+            <span className="text-[12px] font-bold text-on-surface-variant tabular-nums leading-none shrink-0">{counter}</span>
           )}
-          <span className="text-center text-[12px] font-bold text-on-surface-variant tabular-nums leading-none">
-            {a.targetLaps != null ? `${a.laps.length}/${a.targetLaps}` : ''}
-          </span>
-          <span aria-hidden className={`text-[12px] leading-none shrink-0 text-right ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
         </div>
       </div>
     );
@@ -270,7 +289,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
             {nomeMostrato}
           </span>
         </span>
-        <span ref={registerNode(a.id, 'time')} className="font-stat-timer text-on-surface tabular-nums shrink-0" style={{ fontSize: wEff < 95 ? 10 : 12 }}>
+        <span ref={bindTimeNode('short')} className="font-stat-timer text-on-surface tabular-nums shrink-0 whitespace-nowrap" style={{ fontSize: wEff < 95 ? 10 : 12 }}>
           —
         </span>
       </div>
@@ -292,7 +311,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
           oltre 16 caratteri va a capo solo tra parole, mai a meta'. */}
       <div className="flex items-start justify-between gap-1 min-w-0">
         <span
-          className={`tile-name font-semibold text-on-surface leading-tight min-w-0 flex-1 ${nomeLungo ? 'line-clamp-2 break-words' : 'whitespace-nowrap truncate'}`}
+          className={`tile-name font-semibold text-on-surface leading-tight min-w-0 flex-1 ${nomeLungoBig ? 'line-clamp-2 break-words' : 'whitespace-nowrap truncate'}`}
           style={{ fontSize: nameFont }}
         >
           {nomeMostrato}
@@ -302,8 +321,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
 
       {/* 2) Tempo grande */}
       <output
-        ref={registerNode(a.id, 'time') as React.Ref<HTMLOutputElement>}
-        className={`font-stat-timer-mobile text-on-surface tabular-nums leading-none self-center ${canStop ? 'mr-12' : ''}`}
+        ref={bindTimeNode('full') as React.Ref<HTMLOutputElement>}
+        className={`font-stat-timer-mobile text-on-surface tabular-nums leading-none self-center whitespace-nowrap ${canStop ? 'mr-12' : ''}`}
         style={{ fontSize: timeFont }}
       >
         —

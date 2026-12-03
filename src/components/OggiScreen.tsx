@@ -228,7 +228,6 @@ const OggiContent: React.FC = () => {
     }).codici;
   }, [atletaSel, etaAtletaSel, etaSquadra, faseSeduta, tipoSeduta, condizioni]);
 
-  const logsOggi = useMemo(() => log.filter(l => l.data === oggi), [log, oggi]);
   // Un solo significato di "presenti": gli effettivi della seduta di oggi
   // (stessa fonte di Regia/Cronometro: atletiPresentiIds meno gli assenti).
   const { presentiOggi, assentiOggi, nonConvocatiOggi } = useMemo(() => {

@@ -174,6 +174,8 @@ const SESSIONI = {
   },
   live1: makeSession('live1'),
   live4: makeSession('live4'),
+  // Stato fermo: stessi dati di live1 ma SESSIONE congelata (pausedSessionAt).
+  ferma: { ...makeSession('live1'), id: 'ses-qa-ferma', stato: 'ferma', pausedSessionAt: FIXED_TS, pausedWallAt: FIXED_TS },
   risultati3: makeSession('live3'),
   risultati10: makeSession('done'),
 };
@@ -441,6 +443,21 @@ const ASSERT_JS = `(() => {
       out.d.push({ tipo: 'tempo-lungo-a-capo', testo: t.slice(0, 40) });
     }
   }
+
+  // OGNI tempo delle tessere/orologi resta su una riga sola: formato corto
+  // "20.64" / "1:05.2" e "mm:ss.cc" / "rip 12s" non devono mai andare a capo.
+  const TEMPO_RE = /^(?:\d{1,3}:)?\d{1,2}\.\d{2}$|^\d{2}:\d{2}\.\d{2}$|^rip \d/;
+  for (const el of document.querySelectorAll('body *')) {
+    const t = testoProprio(el).trim();
+    if (!TEMPO_RE.test(t)) continue;
+    if (!visibile(el)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tops = new Set([...range.getClientRects()].filter(r2 => r2.width > 0.5).map(r2 => Math.round(r2.top)));
+    if (tops.size > 1) {
+      out.d.push({ tipo: 'tempo-a-capo', testo: t.slice(0, 40) });
+    }
+  }
   return out;
 })()`;
 
@@ -496,6 +513,7 @@ const STATI = [
   { id: 'cronometro-pronta', session: 'pronta', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')] },
   { id: 'cronometro-live1', session: 'live1', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')] },
   { id: 'cronometro-live4', session: 'live4', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')] },
+  { id: 'cronometro-ferma', session: 'ferma', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')] },
   { id: 'risultati-10', session: 'risultati10', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')], waitAuto: true },
   { id: 'risultati-3', session: 'risultati3', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')], waitAuto: true },
   { id: 'risultati-10', session: 'risultati10', steps: [p => nav(p, 'vasca'), p => vistaVasca(p, 'cronometro')], waitAuto: true },
@@ -523,7 +541,7 @@ const STATI = [
 ];
 
 // Stati ripetuti anche a font 1.3 (zoom CSS) in portrait.
-const ZOOM13 = new Set(['oggi', 'squadra', 'regia', 'cronometro-live1', 'risultati-10']);
+const ZOOM13 = new Set(['oggi', 'squadra', 'regia', 'cronometro-live1', 'cronometro-ferma', 'risultati-10']);
 
 // ------------------------------------------------------------------ main
 async function main() {

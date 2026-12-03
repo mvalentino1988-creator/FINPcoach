@@ -17,6 +17,7 @@ import {
   currentRepMs,
   lastLapMs,
   formatMs,
+  formatMsShort,
   formatClock,
   chooseOrientation,
   measureMinTileW,
@@ -139,8 +140,10 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const [layoutOrient, setLayoutOrient] = useState<'portrait' | 'landscape'>('portrait');
   const [pickerQuery, setPickerQuery] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const [stopAsk, setStopAsk] = useState(false);
+  const [stopToast, setStopToast] = useState(false);
   const [stopHold, setStopHold] = useState(false);
+  const stopTimerRef = useRef<number | null>(null);
+  const stopLongFiredRef = useRef(false);
   const [overrideAsk, setOverrideAsk] = useState<{ scope: 'lane' | 'global'; lane?: VascaLane; apply: (s: VascaSession) => void } | null>(null);
   const overrideChoiceRef = useRef<'keep' | 'overwrite' | null>(null);
 
@@ -313,20 +316,19 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
           if (!nodes) continue;
           const st = athleteStatus(s, lane, a, now);
           if (nodes.time) {
+            // Le tessere compatte chiedono il formato corto (una riga sola).
+            const fmt = nodes.time.dataset?.fmt === 'short' ? formatMsShort : formatMs;
             let txt = '—';
             if (st === 'in_nuoto' || st === 'in_ritardo') {
-              txt = formatMs(currentRepMs(s, lane, a, now) ?? 0);
+              txt = fmt(currentRepMs(s, lane, a, now) ?? 0);
             } else if (st === 'in_ripartenza' && a.restUntil != null) {
               // Recupero: "rip 12s" / "rip 1:05" invece del solo countdown.
               const ms = Math.max(0, a.restUntil - now);
               const sec = Math.ceil(ms / 1000);
               txt = sec >= 60 ? `rip ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `rip ${sec}s`;
-            } else if (st === 'fermo' || st === 'in_attesa') {
-              const lap = lastLapMs(a);
-              txt = lap != null ? formatMs(lap) : '—';
             } else {
               const lap = lastLapMs(a);
-              txt = lap != null ? formatMs(lap) : '—';
+              txt = lap != null ? fmt(lap) : '—';
             }
             if (nodes.time.textContent !== txt) nodes.time.textContent = txt;
           }
@@ -933,7 +935,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       // il layout non va mai in overflow per differenze di 1-2px.
       return Math.max(0, (cellH - headerH - extraPronta - gapA * (n - 1)) / n - 6);
     },
-    [layoutOrient, laneCount, gridSize],
+    [layoutOrient, laneCount, gridSize, sessionRef],
   );
 
   const laneCellW = useCallback((): number => {
@@ -965,48 +967,47 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const inPronta = s.stato === 'pronta';
   const lanesVisibili = s.lanes.filter(l => l.atleti.length > 0 || inPronta);
 
-  // STOP: tocco singolo apre il bottom sheet di conferma; la pressione
-  // lunga (con anello di avanzamento) resta scorciatoia per fermare subito.
-  const requestStop = useCallback(() => {
-    vibrate([0, 25]);
-    setStopAsk(true);
-  }, []);
-
-  const confirmStop = useCallback(() => {
-    setStopAsk(false);
+  // STOP: tocco singolo = stop immediato di tutti i cronometri (veloce a
+  // bordo vasca) + toast "Cronometri fermati · Annulla" per 5 s. La
+  // pressione lunga resta come scorciatoia opzionale.
+  const stopAll = useCallback(() => {
     handleStopGenerale();
+    setStopToast(true);
     vibrate([0, 80]);
   }, [handleStopGenerale]);
 
+  useEffect(() => {
+    if (!stopToast) return undefined;
+    const t = window.setTimeout(() => setStopToast(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [stopToast]);
+
   const stopBtnHandlers = useMemo(() => {
-    let timer: number | null = null;
-    let longFired = false;
     const clear = () => {
-      if (timer != null) window.clearTimeout(timer);
-      timer = null;
+      if (stopTimerRef.current != null) window.clearTimeout(stopTimerRef.current);
+      stopTimerRef.current = null;
       setStopHold(false);
     };
     return {
       onPointerDown: () => {
-        longFired = false;
+        stopLongFiredRef.current = false;
         setStopHold(true);
-        timer = window.setTimeout(() => {
-          longFired = true;
+        stopTimerRef.current = window.setTimeout(() => {
+          stopLongFiredRef.current = true;
           clear();
-          handleStopGenerale();
-          vibrate([0, 80]);
+          stopAll();
         }, 600);
       },
       onPointerUp: () => {
         clear();
-        if (longFired) { longFired = false; return; }
-        requestStop();
+        if (stopLongFiredRef.current) { stopLongFiredRef.current = false; return; }
+        stopAll();
       },
       onPointerCancel: clear,
       onPointerLeave: clear,
       onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
     };
-  }, [handleStopGenerale, requestStop]);
+  }, [stopAll]);
 
   const handleLapGenerale = () => {
     const cur = cloneSession(sessionRef.current);
@@ -1121,18 +1122,20 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
         </div>
       )}
 
-      {/* ============ OVERLAY: conferma STOP generale ============ */}
-      {stopAsk && s.stato === 'in_corso' && (
-        <div className="fixed inset-0 z-[66] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <button type="button" aria-label="Chiudi finestra" tabIndex={-1} onClick={() => setStopAsk(false)} className="absolute inset-0 cursor-default" />
-          <div className="relative bg-surface-container-lowest rounded-2xl p-5 max-w-sm w-full border border-outline-variant shadow-float" role="dialog" aria-modal="true" aria-label="Fermare tutti i cronometri?">
-            <h3 className="font-headline-sm text-base font-bold mb-2">Fermare tutti i cronometri?</h3>
-            <p className="text-sm text-on-surface-variant mb-4">Tutti i tempi si congelano: potrai riprendere senza perdere i parziali.</p>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => setStopAsk(false)} className="flex-1 h-14 rounded-xl bg-surface-container font-bold text-[15px]">Annulla</button>
-              <button type="button" onClick={confirmStop} className="flex-1 h-14 rounded-xl bg-error text-on-error font-bold text-[15px]">Ferma tutti</button>
-            </div>
-          </div>
+      {/* ============ TOAST: STOP eseguito (annulla = undo, 5 s) ============ */}
+      {stopToast && s.stato === 'ferma' && (
+        <div
+          role="alert"
+          className="fixed left-1/2 -translate-x-1/2 z-[68] bottom-20 sm:bottom-6 flex items-center gap-3 rounded-xl bg-inverse-surface text-inverse-on-surface pl-4 pr-1.5 py-1.5 shadow-float border border-outline-variant/40"
+        >
+          <span className="text-[13px] font-bold whitespace-nowrap">Cronometri fermati</span>
+          <button
+            type="button"
+            onClick={() => { setStopToast(false); undo(); }}
+            className="h-9 px-3 rounded-lg bg-primary text-on-primary text-[12px] font-black uppercase tracking-wide active:scale-95 transition"
+          >
+            Annulla
+          </button>
         </div>
       )}
 

@@ -48,3 +48,7 @@ docs/qa/grafica/START.txt
 
 # screenshot grezzi intermedi ( JPG in prima/dopo/sono i deliverable )
 docs/qa/grafica/shots/
+
+# file di start timer stress (mai committare)
+docs/qa/STRESS-ESTREMO-START.txt
+docs/qa/schermate/START.txt

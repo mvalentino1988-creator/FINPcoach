@@ -1,3 +1,0 @@
-start: 09:04:55
-T_minutes: 179
-deadline: 12:00 Europe/Rome

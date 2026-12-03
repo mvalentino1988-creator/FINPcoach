@@ -376,6 +376,21 @@ export const formatMs = (ms: number): string => {
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(c).padStart(2, '0')}`;
 };
 
+/** Formato corto per le tessere compatte: sotto il minuto "20.64",
+ *  da 1 minuto "1:05.2" (decimi). Sempre su una riga. */
+export const formatMsShort = (ms: number): string => {
+  const cs = Math.max(0, Math.floor(ms / 10));
+  if (cs < 6000) {
+    const s = Math.floor(cs / 100);
+    const c = cs % 100;
+    return `${s}.${String(c).padStart(2, '0')}`;
+  }
+  const m = Math.floor(cs / 6000);
+  const s = Math.floor((cs % 6000) / 100);
+  const d = Math.floor((cs % 100) / 10);
+  return `${m}:${String(s).padStart(2, '0')}.${d}`;
+};
+
 /** mm:ss per i countdown lunghi (>= 1 min) altrimenti ss.s */
 export const formatClock = (ms: number): string => {
   const total = Math.max(0, ms);

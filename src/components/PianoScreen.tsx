@@ -35,7 +35,6 @@ import {
   Edit2,
   Flag,
   Gauge,
-  Layers,
   Lock,
   RefreshCw,
   Sparkles,
