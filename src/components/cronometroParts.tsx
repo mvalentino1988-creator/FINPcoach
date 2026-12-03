@@ -243,7 +243,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         <div className="flex items-center gap-1 min-w-0">
           <span
             className={`tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none ${nomeLungo && tileH >= 48 ? 'line-clamp-2' : 'truncate'}`}
-            style={{ fontSize: nameFontCompact }}
+            style={{ fontSize: nameFontCompact, minWidth: '3ch' }}
           >
             {nomeMostrato}
           </span>

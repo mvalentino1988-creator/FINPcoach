@@ -155,3 +155,6 @@ Lavoro di rifinitura in 10 blocchi: correttezza, sicurezza dei dati, accessibili
 - Orologio di sessione monotono (sessionClockNow) — immune a salti orologio di sistema.
 - XSS: escapeHtml/csvCell in cn.ts applicati a stampe/CSV/condivisioni.
 - device-import-test: gestione dialog nativi; inject-backup-idb per seed IndexedDB.
+- Fix tile cronometro a font_scale 2.0: `.tile-name` non collassa più a larghezza 0 (minWidth 3ch + layout flex del tile compatto); verificato su device con 91 atleti/8 corsie.
+- backupValidate: test unitari import avversi (JSON troncato/non valido, tipi errati, NaN, numeri enormi, id duplicati/orfani, versione futura, cifrato con password errata) — 10/10.
+- Device QA: `device-nav-barrage.mjs` (200 cambi tab + 51 cicli modali via `finp:navigate`, 0 errori), `device-interrupt.mjs`, `device-serie-96.mjs`, `inject-backup-idb.mjs`.

@@ -260,16 +260,19 @@ export const CronometroLayout: React.FC<Props> = ({
               <ChevronDown size={11} className="text-on-surface-variant ml-auto shrink-0" />
             </button>
 
-            {/* Atleti */}
-            <div className="flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5">
-              {lane.atleti.map(a => (
+            {/* Atleti: altezza minima 36px; oltre lo spazio disponibile la
+                corsia scrolla internamente (mai tessere illeggibili). */}
+            <div className="flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5 overflow-y-auto overscroll-contain">
+              {lane.atleti.map(a => {
+                const tileHEff = Math.max(tileH, 36);
+                return (
+                <div key={a.id} className="flex shrink-0" style={{ height: tileHEff }}>
                 <AthleteCard
-                  key={a.id}
                   session={s}
                   lane={lane}
                   athlete={a}
                   compact={compact}
-                  tileH={tileH}
+                  tileH={tileHEff}
                   tileW={tileW}
                   now={now}
                   pronta={inPronta}
@@ -281,7 +284,9 @@ export const CronometroLayout: React.FC<Props> = ({
                   onToggleStop={() => onToggleFermo(lane.numero, a.id)}
                   ignoredSignal={ignoredSignals[a.id] ?? 0}
                 />
-              ))}
+                </div>
+                );
+              })}
               {lane.atleti.length === 0 && inPronta && (
                 <button
                   type="button"

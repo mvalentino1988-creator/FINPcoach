@@ -74,4 +74,40 @@ describe('validaBackup', () => {
     const r = validaBackup(JSON.stringify({ ...base, iaConfig: { apiKey: 'segreta' } }));
     expect(r.ok).toBe(true);
   });
+
+  it('stress: sezioni con tipo sbagliato e numeri non finiti', () => {
+    // 1e400 in JSON parsea a Infinity ( fuori da Number.isFinite )
+    const r = validaBackup(
+      '{"version":"1.1","atleti":"non-un-array","tempi":[{"id":1,"atletaId":1,"data":"2025-06-01","distanzaMetri":1e400,"centesimi":-5}]}'
+    );
+    expect(r.ok).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/atleti: atteso un array/);
+    expect(r.errors.join(' ')).toMatch(/distanzaMetri non valida/);
+    expect(r.errors.join(' ')).toMatch(/centesimi non valido/);
+  });
+
+  it('stress: id non positivi o non interi rifiutati', () => {
+    const r = validaBackup(JSON.stringify({
+      version: BACKUP_VERSIONE,
+      atleti: [
+        { id: -3, nome: 'A', cognome: 'B' },
+        { id: 0, nome: 'C', cognome: 'D' },
+        { id: 1.5, nome: 'E', cognome: 'F' },
+      ],
+    }));
+    expect(r.ok).toBe(false);
+    expect(r.errors.filter(e => e.includes('id non valido')).length).toBe(3);
+  });
+
+  it('stress: date malformate e HTML nei campi', () => {
+    // isDateStr verifica solo il prefisso ISO: '2026-02-30' e' accettata come
+    // stringa (i consumatori la trattano come data generica). HTML e' ignorato
+    // dalla validazione: l'escaping avviene in stampa/CSV/render.
+    const r = validaBackup(JSON.stringify({
+      ...base,
+      atleti: [{ id: 1, nome: '<img src=x onerror=alert(1)>', cognome: 'B', note: '"><script>x</script>' }],
+      assenze: [{ id: 1, atletaId: 1, dal: '2026-02-30', al: '2026-13-40' }],
+    }));
+    expect(r.ok).toBe(true);
+  });
 });

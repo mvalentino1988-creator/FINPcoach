@@ -23,3 +23,15 @@ Inizio: START.txt in docs/qa/STRESS-ESTREMO-START.txt. Budget 240 min.
 | ~185 | Fix limite sicurezza: cap 10MB in BackupModal + dialog handler in device-import-test | in corso verifica |
 | ~200 | Trovato APK stale (Dec 2): install -r installava vecchio bundle — asset web non implica nuovo APK | gradle assembleDebug eseguito |
 | ~208 | APK nuovo installato, bundle verificato (cap attivo), L3 in import | CONSEGNA |
+| ~130 | FASE4.1 import avversi: +3 test unitari (tipi/numeri/id), fix id non interi | 10/10 verdi |
+| ~140 | FASE2.4: cap 10MB verificato (L1 rifiutato, dati L3 intatti), 8 screenshot L3 | 0 violazioni |
+| ~155 | FASE3.1: 91 atleti 8 corsie, tile 14px -> FIX min 36px + scroll corsia | fix in verifica |
+| ~165 | FASE3.3 throttle 4x/6x: dispatch 14/27ms | OK |
+| ~170 | FASE3.6 interruzioni: HOME x3, force-stop x2, rotazione, trim -> sessione intatta, 0 errori | OK |
+| ~180 | FASE4.4: 300 nav tab 34.7s; barrage modali ha aperto file picker (perso evaluate) | parziale |
+| ~190 | FASE5 font 2.0: Oggi/Squadra ok; Regia/Cronometro nomi tile w=0 -> FIX minWidth 3ch | in verifica |
+| ~200 | FASE5 fix tile-name: minWidth 3ch + flex in cronometroParts/CronometroLayout | riverificato device: 91 nomi >=47px a font 2.0 |
+| ~210 | FASE4.1 backupValidate: +3 test unitari, fix id non interi | 10/10 verdi |
+| ~215 | Monkey s1234: 15000 eventi 195s, 0 FATAL/ANR; s5678 interrotto su richiesta utente | parziale |
+| ~220 | FASE4.4 device-nav-barrage: 200 tab + 51 modali, 0 errori, PSS 297MB | OK |
+| ~225 | Verifica finale: tsc 0, lint 0err/9warn, vitest 567/567, build+assets+render+matrice+pulsanti OK | CONSEGNA |

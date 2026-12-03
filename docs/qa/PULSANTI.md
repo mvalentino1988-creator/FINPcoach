@@ -48,26 +48,26 @@ Generato da scripts/qa/inventory-buttons.mjs il 2026-12-03: 403 occorrenze.
 | 33 | src\components\AtletiScreen.tsx:377 | src\components\AtletiScreen.tsx | type="button" | `() => { toggleCompatto(); ` |  | no | da validare | - | no | da verificare |
 | 34 | src\components\AtletiScreen.tsx:385 | src\components\AtletiScreen.tsx | type="button" | `() => setMostraTempi(v => !v)` |  | no | da validare | - | no | da verificare |
 | 35 | src\components\AtletiScreen.tsx:398 | src\components\AtletiScreen.tsx | key= | `() => setRaggruppamento(v)` |  | no | da validare | - | no | da verificare |
-| 36 | src\components\BackupModal.tsx:401 | src\components\BackupModal.tsx | Chiudi | `onClose` |  | no | da validare | - | no | da verificare |
-| 37 | src\components\BackupModal.tsx:436 | src\components\BackupModal.tsx | Attiva sincronizzazione cloud | `handleToggleSync` |  | no | da validare | - | no | da verificare |
-| 38 | src\components\BackupModal.tsx:461 | src\components\BackupModal.tsx | onClick= | `handleLogout` |  | si | da validare | - | no | da verificare |
-| 39 | src\components\BackupModal.tsx:471 | src\components\BackupModal.tsx | onClick={() => { | `() => {
+| 36 | src\components\BackupModal.tsx:416 | src\components\BackupModal.tsx | Chiudi | `onClose` |  | no | da validare | - | no | da verificare |
+| 37 | src\components\BackupModal.tsx:451 | src\components\BackupModal.tsx | Attiva sincronizzazione cloud | `handleToggleSync` |  | no | da validare | - | no | da verificare |
+| 38 | src\components\BackupModal.tsx:476 | src\components\BackupModal.tsx | onClick= | `handleLogout` |  | si | da validare | - | no | da verificare |
+| 39 | src\components\BackupModal.tsx:486 | src\components\BackupModal.tsx | onClick={() => { | `() => {
                   if (!FirebaseSync.getCurrentUser(` | si | no | da validare | - | no | da verificare |
-| 40 | src\components\BackupModal.tsx:547 | src\components\BackupModal.tsx | type="button" | `handlePulisciLog` |  | no | da validare | - | no | da verificare |
-| 41 | src\components\BackupModal.tsx:565 | src\components\BackupModal.tsx | onClick= | `handleDownload` |  | no | da validare | - | no | da verificare |
-| 42 | src\components\BackupModal.tsx:580 | src\components\BackupModal.tsx | onClick= } | `() => { setEncPass(''); setEncPass2(''); setEncPassErr(null)` |  | no | da validare | - | no | da verificare |
-| 43 | src\components\BackupModal.tsx:602 | src\components\BackupModal.tsx | onClick= | `() => fileInputRef.current?.click()` |  | no | da validare | - | no | da verificare |
-| 44 | src\components\BackupModal.tsx:618 | src\components\BackupModal.tsx | onClick= | `handleRipristinaSnapshot` |  | no | da validare | - | no | da verificare |
-| 45 | src\components\BackupModal.tsx:636 | src\components\BackupModal.tsx | onClick= | `handleResetDemo` |  | si | da validare | - | no | da verificare |
-| 46 | src\components\BackupModal.tsx:651 | src\components\BackupModal.tsx | onClick= | `handleClearSquad` |  | si | da validare | - | no | da verificare |
-| 47 | src\components\BackupModal.tsx:671 | src\components\BackupModal.tsx | Chiudi | `onClose` |  | no | da validare | - | no | da verificare |
-| 48 | src\components\BackupModal.tsx:685 | src\components\BackupModal.tsx | Annulla | `() => setPendingImport(null)` |  | no | da validare | - | no | da verificare |
-| 49 | src\components\BackupModal.tsx:688 | src\components\BackupModal.tsx | Importa e sovrascrivi | `confermaImport` |  | no | da validare | - | no | da verificare |
-| 50 | src\components\BackupModal.tsx:722 | src\components\BackupModal.tsx | Annulla | `() => setEncModalOpen(false)` |  | no | da validare | - | no | da verificare |
-| 51 | src\components\BackupModal.tsx:725 | src\components\BackupModal.tsx | Esporta cifrato | `() => void handleDownloadCifrato()` |  | no | da validare | - | no | da verificare |
-| 52 | src\components\BackupModal.tsx:767 | src\components\BackupModal.tsx | Annulla | `() => setPendingCipher(null)` |  | no | da validare | - | no | da verificare |
-| 53 | src\components\BackupModal.tsx:770 | src\components\BackupModal.tsx | Decifra e importa | `() => void confermaDecifra()` |  | no | da validare | - | no | da verificare |
-| 54 | src\components\BackupModal.tsx:801 | src\components\BackupModal.tsx | Chiudi | `() => setImportErrors(null)` |  | no | da validare | - | no | da verificare |
+| 40 | src\components\BackupModal.tsx:562 | src\components\BackupModal.tsx | type="button" | `handlePulisciLog` |  | no | da validare | - | no | da verificare |
+| 41 | src\components\BackupModal.tsx:580 | src\components\BackupModal.tsx | onClick= | `handleDownload` |  | no | da validare | - | no | da verificare |
+| 42 | src\components\BackupModal.tsx:595 | src\components\BackupModal.tsx | onClick= } | `() => { setEncPass(''); setEncPass2(''); setEncPassErr(null)` |  | no | da validare | - | no | da verificare |
+| 43 | src\components\BackupModal.tsx:617 | src\components\BackupModal.tsx | onClick= | `() => fileInputRef.current?.click()` |  | no | da validare | - | no | da verificare |
+| 44 | src\components\BackupModal.tsx:633 | src\components\BackupModal.tsx | onClick= | `handleRipristinaSnapshot` |  | no | da validare | - | no | da verificare |
+| 45 | src\components\BackupModal.tsx:651 | src\components\BackupModal.tsx | onClick= | `handleResetDemo` |  | si | da validare | - | no | da verificare |
+| 46 | src\components\BackupModal.tsx:666 | src\components\BackupModal.tsx | onClick= | `handleClearSquad` |  | si | da validare | - | no | da verificare |
+| 47 | src\components\BackupModal.tsx:686 | src\components\BackupModal.tsx | Chiudi | `onClose` |  | no | da validare | - | no | da verificare |
+| 48 | src\components\BackupModal.tsx:700 | src\components\BackupModal.tsx | Annulla | `() => setPendingImport(null)` |  | no | da validare | - | no | da verificare |
+| 49 | src\components\BackupModal.tsx:703 | src\components\BackupModal.tsx | Importa e sovrascrivi | `confermaImport` |  | no | da validare | - | no | da verificare |
+| 50 | src\components\BackupModal.tsx:737 | src\components\BackupModal.tsx | Annulla | `() => setEncModalOpen(false)` |  | no | da validare | - | no | da verificare |
+| 51 | src\components\BackupModal.tsx:740 | src\components\BackupModal.tsx | Esporta cifrato | `() => void handleDownloadCifrato()` |  | no | da validare | - | no | da verificare |
+| 52 | src\components\BackupModal.tsx:782 | src\components\BackupModal.tsx | Annulla | `() => setPendingCipher(null)` |  | no | da validare | - | no | da verificare |
+| 53 | src\components\BackupModal.tsx:785 | src\components\BackupModal.tsx | Decifra e importa | `() => void confermaDecifra()` |  | no | da validare | - | no | da verificare |
+| 54 | src\components\BackupModal.tsx:816 | src\components\BackupModal.tsx | Chiudi | `() => setImportErrors(null)` |  | no | da validare | - | no | da verificare |
 | 55 | src\components\BadgeCodice.tsx:30 | src\components\BadgeCodice.tsx | type="button" | `() => setModalOpen(true)` |  | no | da validare | - | no | da verificare |
 | 56 | src\components\BadgeCodice.tsx:54 | src\components\BadgeCodice.tsx | Chiudi | `() => setModalOpen(false)` |  | no | da validare | - | no | da verificare |
 | 57 | src\components\BadgeCodice.tsx:82 | src\components\BadgeCodice.tsx | type="button" | `() => setModalOpen(false)` |  | no | da validare | - | no | da verificare |
@@ -88,15 +88,15 @@ Generato da scripts/qa/inventory-buttons.mjs il 2026-12-03: 403 occorrenze.
 | 72 | src\components\CronometroLayout.tsx:205 | src\components\CronometroLayout.tsx | type="button" | `onReloadSync` |  | no | da validare | - | no | da verificare |
 | 73 | src\components\CronometroLayout.tsx:212 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenPicker(lanesVisibili[0])` |  | no | da validare | - | no | da verificare |
 | 74 | src\components\CronometroLayout.tsx:236 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenLaneSheet(lane)` |  | no | da validare | - | no | da verificare |
-| 75 | src\components\CronometroLayout.tsx:286 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenPicker(lane)` |  | no | da validare | - | no | da verificare |
-| 76 | src\components\CronometroLayout.tsx:302 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenPicker(lane)` |  | no | da validare | - | no | da verificare |
-| 77 | src\components\CronometroLayout.tsx:315 | src\components\CronometroLayout.tsx | type="button" | `addLane` |  | no | da validare | - | no | da verificare |
-| 78 | src\components\CronometroLayout.tsx:333 | src\components\CronometroLayout.tsx | type="button" | `onLapGenerale` |  | no | da validare | - | no | da verificare |
-| 79 | src\components\CronometroLayout.tsx:340 | src\components\CronometroLayout.tsx | type="button" | `-` |  | no | da validare | - | no | da verificare |
-| 80 | src\components\CronometroLayout.tsx:355 | src\components\CronometroLayout.tsx | type="button" | `onResume` |  | no | da validare | - | no | da verificare |
-| 81 | src\components\CronometroLayout.tsx:362 | src\components\CronometroLayout.tsx | type="button" | `onFine` |  | si | da validare | - | no | da verificare |
-| 82 | src\components\CronometroLayout.tsx:371 | src\components\CronometroLayout.tsx | type="button" | `onVia` | si | no | da validare | - | no | da verificare |
-| 83 | src\components\CronometroLayout.tsx:381 | src\components\CronometroLayout.tsx | Annulla ultima azione | `undo` | si | no | da validare | - | no | da verificare |
+| 75 | src\components\CronometroLayout.tsx:291 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenPicker(lane)` |  | no | da validare | - | no | da verificare |
+| 76 | src\components\CronometroLayout.tsx:307 | src\components\CronometroLayout.tsx | type="button" | `() => onOpenPicker(lane)` |  | no | da validare | - | no | da verificare |
+| 77 | src\components\CronometroLayout.tsx:320 | src\components\CronometroLayout.tsx | type="button" | `addLane` |  | no | da validare | - | no | da verificare |
+| 78 | src\components\CronometroLayout.tsx:338 | src\components\CronometroLayout.tsx | type="button" | `onLapGenerale` |  | no | da validare | - | no | da verificare |
+| 79 | src\components\CronometroLayout.tsx:345 | src\components\CronometroLayout.tsx | type="button" | `-` |  | no | da validare | - | no | da verificare |
+| 80 | src\components\CronometroLayout.tsx:360 | src\components\CronometroLayout.tsx | type="button" | `onResume` |  | no | da validare | - | no | da verificare |
+| 81 | src\components\CronometroLayout.tsx:367 | src\components\CronometroLayout.tsx | type="button" | `onFine` |  | si | da validare | - | no | da verificare |
+| 82 | src\components\CronometroLayout.tsx:376 | src\components\CronometroLayout.tsx | type="button" | `onVia` | si | no | da validare | - | no | da verificare |
+| 83 | src\components\CronometroLayout.tsx:386 | src\components\CronometroLayout.tsx | Annulla ultima azione | `undo` | si | no | da validare | - | no | da verificare |
 | 84 | src\components\cronometroParts.tsx:173 | src\components\cronometroParts.tsx | type="button" | `e => {
         e.stopPropagation();
         onToggleStop()` |  | si | da validare | - | no | da verificare |

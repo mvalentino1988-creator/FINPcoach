@@ -1,0 +1,104 @@
+{
+  "cicli": [
+    {
+      "tipo": "home",
+      "i": 0,
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "home",
+      "i": 1,
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "home",
+      "i": 2,
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "force-stop",
+      "i": 0,
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "force-stop",
+      "i": 1,
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "rotazione",
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    },
+    {
+      "tipo": "trim",
+      "sessione": {
+        "stato": "in_corso",
+        "shiftMs": 0,
+        "t0": 1796297964500.5,
+        "laps": 0,
+        "nAt": 91,
+        "paused": null
+      }
+    }
+  ],
+  "inizio": {
+    "stato": "in_corso",
+    "shiftMs": 0,
+    "t0": 1796297964500.5,
+    "laps": 0,
+    "nAt": 91,
+    "paused": null
+  },
+  "fine": {
+    "stato": "in_corso",
+    "shiftMs": 0,
+    "t0": 1796297964500.5,
+    "laps": 0,
+    "nAt": 91,
+    "paused": null
+  },
+  "pageErrors": [],
+  "esito": "OK"
+}

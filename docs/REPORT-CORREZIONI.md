@@ -438,3 +438,20 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 
 ### Non provato
 - Esecuzione del QA su device reale in questa sessione (l'audit e' headless); `.qa` e app di produzione reinstallate con `install -r` + avvio.
+
+## Giro "CASO PEGGIORE POSSIBILE" — stress estremo (2026-12-03, secondo giro)
+
+### Corretto
+- **FASE 5 difetto reale**: a `font_scale=2.0` le `.tile-name` del cronometro collassavano a `width=0` (182 violazioni `testo-larghezza-0` su cronometro-pronto/risultati, 6 su regia). Fix: `minWidth: '3ch'` e rimossa la compressione flex nel tile compatto (`cronometroParts.tsx`, `CronometroLayout.tsx`). Riverifica su device: 91 nomi con larghezza ≥47px.
+- **backupValidate**: +3 test unitari su input avversi e fix accettazione id non interi (10/10 verdi).
+- **FASE 3.1**: tile cronometro a 91 atleti/8 corsie portati a ≥36px con scroll interno corsia.
+
+### Verificato senza difetti
+- Monkey seed 1234: 15.000 eventi, 195 s, 0 FATAL/ANR/crash in logcat.
+- Navigazione a raffica: 200 tab + 51 modali in 45 s, 0 errori JS/console, PSS 297 MB.
+- Interruzioni: HOME ×3, force-stop ×2, rotazione, `am send-trim-memory` — sessione recuperata, 0 errori.
+- CPU throttle 4×/6×: dispatch tocchi 14/27 ms.
+- Import L1 (24 MB) e L3 (caos) OK; L2 (89 MB) rifiutato dal cap 10 MB con dati intatti.
+
+### Non completato
+- Monkey seeds 5678/999 (interrotti su richiesta utente), sessione lunga 30 min, raffica tocchi 6/s, FASE 3.7 casi limite parziali, FASE 5 RTL/locale/density (device non disponibile per tutto il budget).

@@ -58,7 +58,7 @@ function checkConId(atletaCheck?: (item: Record<string, unknown>) => string[]): 
   return (item) => {
     if (!isObj(item)) return ['atteso un oggetto'];
     const err: string[] = [];
-    if (!isNum(item.id) || item.id <= 0) err.push('id mancante o non valido');
+    if (!isNum(item.id) || item.id <= 0 || !Number.isInteger(item.id)) err.push('id mancante o non valido');
     err.push(...(atletaCheck?.(item) ?? []));
     return err;
   };
@@ -115,7 +115,7 @@ export function validaBackup(jsonString: string): BackupValidato {
   const atleti = validaArray('atleti', raw.atleti, errors, item => {
     if (!isObj(item)) return ['atteso un oggetto'];
     const err: string[] = [];
-    if (!isNum(item.id) || item.id <= 0) err.push('id non valido');
+    if (!isNum(item.id) || item.id <= 0 || !Number.isInteger(item.id)) err.push('id non valido');
     if (!isStr(item.nome) || !item.nome.trim()) err.push('nome mancante');
     if (!isStr(item.cognome) || !item.cognome.trim()) err.push('cognome mancante');
     if (item.classeS !== undefined && !(isNum(item.classeS) && item.classeS >= 1 && item.classeS <= 14)) err.push('classeS fuori range 1-14');

@@ -1,0 +1,35 @@
+{
+  "durSec": 241,
+  "sessione": {
+    "stato": "in_corso",
+    "nAt": 91,
+    "laps": 0,
+    "serie": {
+      "nome": "20×50 a 40 s",
+      "targetLaps": 20
+    }
+  },
+  "layout": {
+    "n": 91,
+    "small": 0,
+    "minH": 36,
+    "maxH": 36,
+    "vh": 923
+  },
+  "tocchi": 37,
+  "lapErrorPremature": null,
+  "rafLatencyMs": {
+    "n": 37,
+    "p50": 13,
+    "p95": 19.5,
+    "max": 21.300000000745058
+  },
+  "jankyFrames": "0",
+  "totalFrames": "21",
+  "pss": {
+    "prima": 287762,
+    "dopo": 291178,
+    "deltaKb": 3416
+  },
+  "pageErrors": []
+}
