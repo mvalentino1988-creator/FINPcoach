@@ -12,7 +12,7 @@ import {
 } from '../domain/cronometroVasca';
 import { Copy, Plus, Save, Trash2, X } from 'lucide-react';
 import { STATO_VASCA } from '../lib/semantica';
-import { nomeConIniziale, fontFit } from '../lib/nomi';
+import { nomeConIniziale, etichettaNomeCompatta } from '../lib/nomi';
 
 const LONG_PRESS_MS = 450;
 
@@ -138,15 +138,6 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     return Math.min(13, Math.max(12, 12 * scale));
   }, [nomeMostrato, tileW]);
 
-  // Font della riga "Cognome N." nelle tessere compatte: priorita' al nome,
-  // si scende fino a 12px prima di troncare (mai a meta' parola).
-  const nameFontCompact = useMemo(() => {
-    const counterW = a.targetLaps != null ? 30 : 0;
-    const stopW = canStop && !a.fermo ? 14 : 0;
-    const avail = Math.max(24, tileW - 14 - counterW - stopW - 4);
-    return fontFit(nomeMostrato, avail, 13, 12);
-  }, [nomeMostrato, tileW, a.targetLaps, canStop, a.fermo]);
-
   // Il clock scrive il testo del tempo direttamente nel nodo (rAF): la
   // tessera dichiara il formato via data-fmt cosi' il testo resta su una
   // riga ("20.64" / "1:05.2" nelle compatte, "mm:ss.cc" nelle grandi).
@@ -158,8 +149,7 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     [registerNode, a.id],
   );
 
-  // Nome lungo (>14 caratteri): va a capo solo tra parole, mai spezzato.
-  const nomeLungo = nomeMostrato.length > 14;
+  // Nome lungo (>16 caratteri): va a capo solo tra parole, mai spezzato.
   const nomeLungoBig = nomeMostrato.length > 16;
 
   // Con tessere basse i testi secondari vengono nascosti del tutto
@@ -223,47 +213,45 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   ) : null;
 
   if (compact && tileH >= 30) {
-    // Due righe: riga 1 = "Cognome N." a tutta larghezza con stato e ■;
-    // riga 2 = tempo a sinistra (sempre una riga, formato corto) e "n/10"
-    // a destra a 12px. Se la tessera e' stretta "n/10" sale in riga 1
-    // accanto al ■ per non schiacciare il tempo.
-    // Il cognome non ha flex-shrink a 0: si riduce il font fino a 12px e
-    // solo oltre si tronca con ellissi (mai a meta' parola).
+    // Due righe: riga 1 = nome ("Cognome N." se entra, altrimenti solo
+    // cognome) a tutta larghezza meno il pallino ■ di 24px;
+    // riga 2 = tempo a sinistra (sempre una riga, formato corto) e a
+    // destra "n/10" + simbolo di stato affiancato al tempo.
     const counter = a.targetLaps != null ? `${a.laps.length}/${a.targetLaps}` : null;
-    const counterRow1 = tileW < 132 || (counter != null && tileW < 158);
+    const stopW = canStop && !a.fermo ? 26 : 0; // ■ + gap
+    const availNome = Math.max(24, wEff - 12 - stopW - 2);
+    const etichetta = etichettaNomeCompatta(a.cognome, availNome);
     const timeFs = tileH >= 48 ? 15 : 14;
     return (
       <div
         {...tileHandlers}
         ref={tileRef}
-        title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
+        title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : a.cognome}
         className={`${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
       >
         {lpRing}
         <div className="flex items-center gap-1 min-w-0">
           <span
-            className={`tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none ${nomeLungo && tileH >= 48 ? 'line-clamp-2' : 'truncate'}`}
-            style={{ fontSize: nameFontCompact, minWidth: '3ch' }}
+            className="tile-name font-semibold text-on-surface min-w-0 flex-1 leading-none truncate"
+            style={{ fontSize: etichetta.fontSize, minWidth: '3ch' }}
+            title={a.cognome}
           >
-            {nomeMostrato}
+            {etichetta.testo}
           </span>
-          <span className="flex items-center gap-1 shrink-0">
-            {counterRow1 && counter != null && (
-              <span className="text-[12px] font-bold text-on-surface-variant tabular-nums leading-none">{counter}</span>
-            )}
-            <span aria-hidden className={`text-[12px] leading-none ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
-            {canStop && !a.fermo && (
-              <span aria-hidden className="text-[12px] leading-none text-on-surface-variant/50">■</span>
-            )}
-          </span>
+          {canStop && !a.fermo && (
+            <span aria-hidden className="w-6 shrink-0 text-[12px] leading-none text-on-surface-variant/50 text-center">■</span>
+          )}
         </div>
         <div className="flex items-center justify-between gap-1 min-w-0">
           <span ref={bindTimeNode('short')} className="font-stat-timer font-bold text-on-surface tabular-nums leading-none whitespace-nowrap" style={{ fontSize: timeFs }}>
             —
           </span>
-          {!counterRow1 && counter != null && (
-            <span className="text-[12px] font-bold text-on-surface-variant tabular-nums leading-none shrink-0">{counter}</span>
-          )}
+          <span className="flex items-center gap-1 shrink-0">
+            {counter != null && (
+              <span className="text-[12px] font-bold text-on-surface-variant tabular-nums leading-none">{counter}</span>
+            )}
+            <span aria-hidden className={`text-[12px] leading-none ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
+          </span>
         </div>
       </div>
     );

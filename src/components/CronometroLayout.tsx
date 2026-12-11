@@ -260,13 +260,21 @@ export const CronometroLayout: React.FC<Props> = ({
               <ChevronDown size={11} className="text-on-surface-variant ml-auto shrink-0" />
             </button>
 
-            {/* Atleti: altezza minima 36px; oltre lo spazio disponibile la
-                corsia scrolla internamente (mai tessere illeggibili). */}
-            <div className="flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5 overflow-y-auto overscroll-contain">
+            {/* Atleti: le tessere crescono (flex) per riempire lo spazio
+                della corsia — mai vuoti in fondo. Tetto 48px solo per le
+                tessere compatte piccole (tileH < 48): lo spazio residuo
+                viene distribuito uniformemente. Se il contenuto non ci sta
+                la corsia scrolla internamente (mai tessere illeggibili). */}
+            <div className={`flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5 overflow-y-auto overscroll-contain ${tileH >= 30 && tileH < 68 ? 'justify-evenly' : ''}`}>
               {lane.atleti.map(a => {
                 const tileHEff = Math.max(tileH, 36);
+                const capped = tileH < 48;
                 return (
-                <div key={a.id} className="flex shrink-0" style={{ height: tileHEff }}>
+                <div
+                  key={a.id}
+                  className="flex shrink-0"
+                  style={{ flex: '1 1 0', minHeight: tileHEff, maxHeight: capped ? 48 : undefined }}
+                >
                 <AthleteCard
                   session={s}
                   lane={lane}

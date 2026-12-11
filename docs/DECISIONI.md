@@ -110,3 +110,10 @@ segnala i componenti come non provati a livello schermo.
 - Cap import backup: 10 MB (MAX_BACKUP_CHARS in BackupModal) — oltre, rifiuto con messaggio chiaro. L1 (24MB) importa comunque in ~18s: il cap e' prudenziale per L2 (89MB) e file anomali; da rivedere con import asincrono.
 - device-import-test.mjs: page.on('dialog')->accept() — i confirm() nativi bloccano Runtime.evaluate (falso "hang" del WebView).
 - APK Android va ricostruito con gradlew assembleDebug dopo npm run build: install -r da solo non aggiorna gli asset web.
+
+## STRESS 2 (2026-12-04)
+- Import backup: File.stream()/slice a blocchi da 4MB -> backupFile.ts; parsing+validazione in backupWorker.ts (Worker); importBackup accetta oggetto pre-validato; progresso % + Annulla; nessuna scrittura se annullato/fallito. Limite import 250MB.
+- Crypto backup: base64 encode/decode a blocchi (backupCrypto.ts) per payload grandi; export cifrato avvisa se oltre il limite import.
+- Tessere cronometro compatte: 2 righe (nome a tutta larghezza meno ■, riga 2 tempo + n/10 + simbolo stato); etichettaNomeCompatta() in lib/nomi.ts = "Cognome N." se entra a >=12px, altrimenti solo cognome con font ridotto; Regia chip usa la stessa funzione con larghezza misurata via ResizeObserver.
+- Corsie: tessere flex-grow per riempire l'altezza (tetto 48px solo <48px), justify-evenly, niente vuoti sotto.
+- device-shots.mjs: asserzioni DOM/stato prima di ogni scatto (fallimento => niente immagine), md5 duplicati, setup dataset stress-100 + serie 10x25.

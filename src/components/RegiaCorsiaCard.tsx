@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Lock, LockOpen, MoreHorizontal, Minus } from 'lucide-react';
-import { nomeConIniziale, fontFit } from '../lib/nomi';
+import { etichettaNomeCompatta } from '../lib/nomi';
 import { Atleta } from '../types';
 import {
   AssegnazioneVasca,
@@ -173,13 +173,14 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               const rip = c.bloccata ? null : ripartenzaEreditata(corrente, c.numero, id);
               const personale = corrente.ripartenzeAtleta[id];
               const mostraPersonale = personale != null && personale !== rip;
-              // Solo cognome con iniziale, una riga: il font si riduce (fino a
-              // ~10px) prima di troncare; mai a meta' parola.
-              const nomeChip = nomeConIniziale(a.cognome);
+              // Nome con iniziale, una riga: "Cognome N." se entra, altrimenti
+              // solo cognome; il font si riduce (fino a ~10px) prima di troncare.
               // Spazio riservato: badge ordine (~18), rimozione (~44),
               // chip ripartenza (~36 se presente), padding e gap.
               const riservato = 16 + 44 + (mostraPersonale ? 38 : 0) + 14;
-              const chipFont = listW > 0 ? fontFit(nomeChip, Math.max(24, listW - riservato), 13, 12) : 12;
+              const et = listW > 0
+                ? etichettaNomeCompatta(a.cognome, Math.max(24, listW - riservato))
+                : { testo: a.cognome, fontSize: 12 };
               return (
                 <div
                   key={id}
@@ -217,10 +218,10 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                   </span>
                   <span
                     className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-4 pr-10"
-                    style={{ fontSize: chipFont }}
+                    style={{ fontSize: et.fontSize }}
                     title={a.cognome}
                   >
-                    {nomeChip}
+                    {et.testo}
                   </span>
                   {mostraPersonale && (
                     <span className="px-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-[12px] font-bold shrink-0" title="Ripartenza personale">

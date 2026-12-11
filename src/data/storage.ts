@@ -430,7 +430,25 @@ export class FINPStorage {
     if (!risultato.ok || !risultato.data) {
       return { ok: false, errors: risultato.errors, warnings: risultato.warnings };
     }
+    return this.scriviBackupValidato(risultato.data, risultato.warnings);
+  }
 
+  /**
+   * Importazione di un backup già validato (es. validazione avvenuta in un
+   * Web Worker per i file grandi): stesso percorso atomico di importBackup.
+   */
+  static importBackupValidato(
+    data: Record<string, unknown>,
+    warnings: string[] = [],
+  ): { ok: boolean; errors: string[]; warnings: string[] } {
+    void flushKvStore();
+    return this.scriviBackupValidato(data, warnings);
+  }
+
+  private static scriviBackupValidato(
+    data: Record<string, unknown>,
+    warnings: string[],
+  ): { ok: boolean; errors: string[]; warnings: string[] } {
     // Snapshot di tutte le chiavi che l'importazione può toccare.
     const chiavi = [
       STORAGE_KEYS.ATLETI, STORAGE_KEYS.CONDIZIONI, STORAGE_KEYS.ASSENZE,
@@ -447,8 +465,8 @@ export class FINPStorage {
 
     try {
       salvaSnapshotDati();
-      this.applicaDatiBackup(risultato.data);
-      return { ok: true, errors: [], warnings: risultato.warnings };
+      this.applicaDatiBackup(data);
+      return { ok: true, errors: [], warnings };
     } catch (e) {
       // Ripristino: nessun dato parziale deve restare.
       for (const [k, v] of snapshot) {
@@ -460,7 +478,7 @@ export class FINPStorage {
       return {
         ok: false,
         errors: [`Scrittura fallita (ripristino eseguito): ${e instanceof Error ? e.message : String(e)}`],
-        warnings: risultato.warnings,
+        warnings,
       };
     }
   }

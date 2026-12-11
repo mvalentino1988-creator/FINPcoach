@@ -5,13 +5,30 @@ import { FirebaseSync, SyncStatus } from '../data/firebaseSync';
 import { isFirebaseConfigured } from '../data/firebaseConfig';
 import { LoginScreen } from './LoginScreen';
 import { androidBridge, hasNativeMethod, invokeNative } from '../lib/nativeBridge';
-import { Download, Upload, RefreshCw, X, ShieldCheck, Database, Cloud, CloudOff, LogOut, Loader2, Trash2, Info, AlertTriangle, History } from 'lucide-react';
+import { Download, Upload, RefreshCw, X, ShieldCheck, Database, Cloud, CloudOff, LogOut, Loader2, Trash2, AlertTriangle, History } from 'lucide-react';
 import { Button, Modal, ToastProvider, useToast } from './ui';
 import { infoSnapshotPiuRecente, ripristinaSnapshot } from '../data/snapshotAutomatico';
 import { infoQuota, quotaInAllerta, type QuotaInfo } from '../lib/storageQuota';
+import {
+  MAX_BACKUP_BYTES,
+  MAX_BACKUP_CHARS,
+  ImportAnnullato,
+  annullaValidazioneBackup,
+  leggiFileBackup,
+  stimaSpazioDisponibile,
+  validaBackupAsync,
+} from '../lib/backupFile';
 
 interface Props {
   onClose: () => void;
+}
+
+/** Backup validato in attesa di conferma (sovrascrittura dati). */
+interface ImportInAttesa {
+  data: Record<string, unknown>;
+  warnings: string[];
+  /** dimensione del file di origine in byte (stima spazio). */
+  bytes: number;
 }
 
 export const BackupModal: React.FC<Props> = (props) => (
@@ -22,7 +39,7 @@ export const BackupModal: React.FC<Props> = (props) => (
 
 const BackupModalContent: React.FC<Props> = ({ onClose }) => {
   const { toast } = useToast();
-  const [pendingImport, setPendingImport] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<ImportInAttesa | null>(null);
   const [pendingCipher, setPendingCipher] = useState<{ content: string; name: string } | null>(null);
   const [importErrors, setImportErrors] = useState<string[] | null>(null);
   const [encPass, setEncPass] = useState('');
@@ -34,6 +51,9 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
   const [ultimoBackup, setUltimoBackup] = useState<string | null>(() => FINPStorage.getUltimoBackup());
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const [puliziaEsito, setPuliziaEsito] = useState<string | null>(null);
+  // Avanzamento import: lettura a blocchi + validazione in worker.
+  const [importFase, setImportFase] = useState<{ fase: string; pct: number | null } | null>(null);
+  const importAbortRef = useRef<AbortController | null>(null);
   useEffect(() => { void infoQuota().then(setQuota); }, []);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -164,9 +184,21 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     toast({ variant: 'success', title: 'Backup esportato', message: msg });
   };
 
+  // Simmetria export/import: un backup che supererebbe il limite di
+  // reimportazione non viene mai scritto (trappola dati).
+  const MAX_EXPORT_CHARS = MAX_BACKUP_CHARS;
+
   const handleDownload = () => {
     try {
       const json = FINPStorage.exportBackup();
+      if (json.length > MAX_EXPORT_CHARS) {
+        toast({
+          variant: 'error',
+          title: 'Backup troppo grande',
+          message: `I dati superano il limite di ${Math.round(MAX_EXPORT_CHARS / 1e6)} MB: un backup di queste dimensioni non sarebbe poi reimportabile. Pulisci il registro vecchio o esporta solo una parte.`,
+        });
+        return;
+      }
       const dateStr = new Date().toISOString().slice(0, 10);
       salvaFile(`FINPcoach_backup_${dateStr}.json`, json, 'application/json', 'Backup scaricato con successo!');
       FINPStorage.segnaBackup();
@@ -187,6 +219,20 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     }
     try {
       const json = FINPStorage.exportBackup();
+      if (json.length > MAX_EXPORT_CHARS) {
+        toast({
+          variant: 'error',
+          title: 'Backup troppo grande',
+          message: `I dati superano il limite di ${Math.round(MAX_EXPORT_CHARS / 1e6)} MB: un backup di queste dimensioni non sarebbe poi reimportabile.`,
+        });
+        return;
+      }
+      if (json.length > 64 * 1024 * 1024) {
+        const ok = confirm(
+          `Il backup è di circa ${Math.round(json.length / 1e6)} MB: la cifratura può richiedere alcuni secondi e molta memoria. Continuare?`
+        );
+        if (!ok) return;
+      }
       const cifrato = await cifraBackup(json, encPass);
       const dateStr = new Date().toISOString().slice(0, 10);
       salvaFile(`FINPcoach_backup_${dateStr}.finpbackup`, cifrato, 'application/json', 'Backup cifrato esportato. Senza la password i dati non sono recuperabili.');
@@ -198,61 +244,109 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     }
   };
 
-  // Limite di sicurezza: oltre questa dimensione l'importazione sincrona
-  // (parse + validazione + scrittura IDB + riavvio con idratazione) bloccherebbe
-  // la WebView per minuti senza feedback. Rifiuto con messaggio chiaro.
-  const MAX_BACKUP_CHARS = 10_000_000;
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_BACKUP_CHARS) {
-      toast({ variant: 'error', title: 'File troppo grande', message: `Il backup supera il limite di ${Math.round(MAX_BACKUP_CHARS / 1e6)} MB. Esporta un backup più piccolo o contatta il supporto.` });
-      e.target.value = '';
+    e.target.value = '';
+    if (file) void gestisciFileSelezionato(file);
+  };
+
+  /** Annulla lettura/validazione in corso: nessun dato viene toccato. */
+  const annullaImport = () => {
+    importAbortRef.current?.abort();
+    importAbortRef.current = null;
+    annullaValidazioneBackup();
+    setImportFase(null);
+    toast({ variant: 'info', title: 'Import annullato', message: 'Nessun dato è stato modificato.' });
+  };
+
+  /** Validazione parse in worker (con fallback sincrono): ritorna i dati o null. */
+  const validaJsonBackup = async (
+    content: string,
+    bytes: number,
+  ): Promise<ImportInAttesa | null> => {
+    setImportFase({ fase: 'Validazione dati', pct: null });
+    try {
+      const r = await validaBackupAsync(content);
+      if (!r.ok || !r.data) {
+        setImportErrors(r.errors.length > 0 ? r.errors : ['File non riconosciuto come backup FINPcoach.']);
+        return null;
+      }
+      return { data: r.data, warnings: r.warnings, bytes };
+    } catch (err) {
+      if (err instanceof ImportAnnullato) return null;
+      toast({ variant: 'error', title: 'Validazione fallita', message: err instanceof Error ? err.message : 'Errore imprevisto.' });
+      return null;
+    } finally {
+      setImportFase(null);
+    }
+  };
+
+  const gestisciFileSelezionato = async (file: File) => {
+    if (file.size > MAX_BACKUP_BYTES) {
+      toast({
+        variant: 'error',
+        title: 'File troppo grande',
+        message: `Il backup supera il limite di ${Math.round(MAX_BACKUP_BYTES / 1e6)} MB. Esporta un backup più piccolo o contatta il supporto.`,
+      });
       return;
     }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const content = event.target?.result as string;
-        if (eBackupCifrato(content, file.name)) {
-          setDecPass('');
-          setDecPassErr(null);
-          setPendingCipher({ content, name: file.name });
-          return;
-        }
-        // Conferma in modal prima di sovrascrivere i dati esistenti
-        setPendingImport(content);
-      } catch {
-        toast({ variant: 'error', title: 'File non leggibile', message: 'Impossibile leggere il file selezionato.' });
+    const controller = new AbortController();
+    importAbortRef.current = controller;
+    setImportFase({ fase: 'Lettura file', pct: 0 });
+    try {
+      const content = await leggiFileBackup(file, {
+        signal: controller.signal,
+        onProgress: pct => setImportFase({ fase: 'Lettura file', pct }),
+      });
+      if (content.length > MAX_BACKUP_CHARS) {
+        setImportErrors([`File troppo grande: oltre il limite di ${Math.round(MAX_BACKUP_CHARS / 1e6)} MB.`]);
+        return;
       }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
+      if (eBackupCifrato(content, file.name)) {
+        // Decifratura asincrona: non parte la pipeline di validazione.
+        setImportFase(null);
+        setDecPass('');
+        setDecPassErr(null);
+        setPendingCipher({ content, name: file.name });
+        return;
+      }
+      const validato = await validaJsonBackup(content, file.size);
+      if (validato) {
+        // Conferma in modal prima di sovrascrivere i dati esistenti
+        setPendingImport(validato);
+      }
+    } catch (err) {
+      if (err instanceof ImportAnnullato) return;
+      toast({ variant: 'error', title: 'File non leggibile', message: 'Impossibile leggere il file selezionato.' });
+    } finally {
+      importAbortRef.current = null;
+      setImportFase(null);
+    }
   };
 
   const confermaDecifra = async () => {
     if (!pendingCipher) return;
+    const { content } = pendingCipher;
     try {
-      const json = await decifraBackup(pendingCipher.content, decPass);
+      setImportFase({ fase: 'Decifratura', pct: null });
+      const json = await decifraBackup(content, decPass);
       setPendingCipher(null);
       setDecPass('');
-      setPendingImport(json);
+      const validato = await validaJsonBackup(json, content.length);
+      if (validato) setPendingImport(validato);
     } catch (err) {
+      if (err instanceof ImportAnnullato) return;
       setDecPassErr(err instanceof Error ? err.message : 'Decifratura fallita.');
+    } finally {
+      setImportFase(null);
     }
   };
 
   /** Il backup in attesa contiene dati dimostrativi (meta.simulato)? */
   const pendingSimulato = (() => {
-    if (pendingImport == null) return false;
-    try {
-      const j = JSON.parse(pendingImport) as { meta?: { simulato?: boolean } };
-      return j?.meta?.simulato === true;
-    } catch {
-      return false;
-    }
+    const meta = pendingImport?.data?.meta;
+    return !!meta && typeof meta === 'object' && !Array.isArray(meta)
+      && (meta as Record<string, unknown>).simulato === true;
   })();
 
   const isQaBuild = () => {
@@ -260,14 +354,20 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     return res.ok && res.value === true;
   };
 
-  const confermaImport = () => {
+  const confermaImport = async () => {
     if (pendingImport == null) return;
-    const content = pendingImport;
-    if (content.length > MAX_BACKUP_CHARS) {
+    // Controllo spazio prima di toccare i dati: se la quota non basta per
+    // scrivere il backup, falliamo con un messaggio chiaro e senza scrivere.
+    const stimata = await stimaSpazioDisponibile();
+    if (stimata && pendingImport.bytes > stimata.disponibile * 0.9) {
       setPendingImport(null);
-      setImportErrors([`File troppo grande: oltre il limite di ${Math.round(MAX_BACKUP_CHARS / 1e6)} MB.`]);
+      setImportErrors([
+        `Spazio insufficiente: servono circa ${Math.round(pendingImport.bytes / 1048576)} MB ma ne restano ~${Math.round(stimata.disponibile / 1048576)} MB. ` +
+        'Esporta un backup dei dati attuali, poi usa "Pulisci registro vecchio" o "Svuota squadra" per liberare spazio e riprova.',
+      ]);
       return;
     }
+    const { data, warnings } = pendingImport;
     // Doppia conferma esplicita per i dati dimostrativi nella build normale:
     // avvisa che sostituiranno i dati reali (snapshot automatico in import).
     if (pendingSimulato && !isQaBuild()) {
@@ -285,7 +385,7 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
     }
     setPendingImport(null);
     try {
-      const r = FINPStorage.importBackup(content);
+      const r = FINPStorage.importBackupValidato(data, warnings);
       if (r.ok) {
         const warn = r.warnings.length > 0 ? ` (${r.warnings.length} avvisi)` : '';
         toast({ variant: 'success', title: 'Import completato', message: `Dati importati con successo${warn}! Ricarico…` });
@@ -424,15 +524,32 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
 
         {/* Body */}
         <div className="p-4 sm:p-5 space-y-3 text-[13px] leading-relaxed flex-1 min-h-0 overflow-y-auto">
-          <div className="p-3.5 bg-primary-fixed/40 border border-primary/20 rounded-xl flex items-start gap-3">
-            <ShieldCheck size={18} className="text-primary shrink-0 mt-0.5" />
-            <p className="text-on-surface-variant leading-relaxed text-xs">
-              Tutti i dati della squadra, visite mediche, programmazione e presenze sono memorizzati localmente nel tuo browser con persistenza crittografica sul dispositivo.
-            </p>
-          </div>
+          {/* Avanzamento import (lettura a blocchi + validazione) */}
+          {importFase && (
+            <div className="p-3 bg-primary-fixed/40 border border-primary/30 rounded-xl space-y-2" role="status" aria-live="polite">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-on-surface flex items-center gap-1.5 min-w-0">
+                  <Loader2 size={13} className="animate-spin shrink-0" />
+                  {importFase.fase}…
+                </span>
+                <span className="text-xs font-bold text-on-surface-variant tabular-nums shrink-0">
+                  {importFase.pct != null ? `${Math.round(importFase.pct * 100)}%` : ''}
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div
+                  className={`h-full rounded-full bg-primary transition-[width] duration-150 ${importFase.pct == null ? 'animate-pulse' : ''}`}
+                  style={{ width: importFase.pct != null ? `${Math.round(importFase.pct * 100)}%` : '100%' }}
+                />
+              </div>
+              <Button variant="secondary" className="w-full !min-h-[40px] !text-[12px]" onClick={annullaImport}>
+                Annulla import
+              </Button>
+            </div>
+          )}
 
           {/* Firebase Sync Section (Always Visible) */}
-          <div className="p-3.5 bg-surface-container-low rounded-xl border border-outline-variant space-y-3">
+          <div className="p-2.5 bg-surface-container-low rounded-xl border border-outline-variant space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 {syncEnabled && FirebaseSync.getCurrentUser() ? (
@@ -470,7 +587,7 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-on-surface-variant truncate">
-                  {FirebaseSync.getCurrentUser() ? `Account: ${FirebaseSync.getCurrentUser()?.email}` : (isConfigured ? 'Nessun account collegato' : 'Credenziali .env assenti')}
+                  {FirebaseSync.getCurrentUser() ? `Account: ${FirebaseSync.getCurrentUser()?.email}` : 'Nessun account collegato'}
                 </span>
                 {FirebaseSync.getCurrentUser() && (
                   <button
@@ -511,40 +628,21 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             </div>
           </div>
 
-          {/* Versione App & Note Aggiornamenti */}
-          <div className="p-3.5 bg-surface-container-low rounded-xl border border-outline-variant space-y-1.5 text-xs">
-            <div className="flex items-center justify-between font-bold text-on-surface gap-2">
-              <span className="flex items-center gap-1.5 min-w-0">
-                <Info size={14} className="text-primary shrink-0" />
-                Versione FINPcoach
-              </span>
-              <span className="ds-chip-blue !min-h-[26px] font-mono">
-                v0.2.0
-              </span>
-            </div>
-            <p className="text-on-surface-variant leading-relaxed">
-              • <strong>Web Browser:</strong> gli aggiornamenti si applicano in automatico ad ogni riavvio o ricaricamento della pagina.
-            </p>
-            <p className="text-on-surface-variant leading-relaxed">
-              • <strong>App Android (APK):</strong> per aggiornare l'app sui dispositivi già installati, scarica il nuovo file APK rilasciato o abilita la sincronizzazione cloud per condividere i dati tra dispositivi.
-            </p>
-          </div>
-
-          <div className="space-y-2.5 pt-1">
+          {/* Spazio occupato / archiviazione */}
+          <div className="space-y-2.5">
             {ultimoBackup && (
               <p className="text-xs text-on-surface-variant px-1">
                 Ultimo backup esportato: <strong className="text-on-surface">{new Date(ultimoBackup).toLocaleString('it-IT')}</strong>
               </p>
             )}
 
-            {/* Spazio occupato / archiviazione */}
             {quota && (
-              <div className={`rounded-xl border p-3.5 ${quotaInAllerta(quota) ? 'border-warning/50 bg-warning-container/40' : 'border-outline-variant bg-surface-container-low'}`}>
+              <div className={`rounded-xl border p-2.5 ${quotaInAllerta(quota) ? 'border-warning/50 bg-warning-container/40' : 'border-outline-variant bg-surface-container-low'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <Database size={16} className={quotaInAllerta(quota) ? 'text-warning shrink-0' : 'text-primary shrink-0'} />
                     <div className="min-w-0">
-                      <div className="font-bold text-on-surface text-sm">Spazio occupato</div>
+                      <div className="font-bold text-on-surface text-[13px]">Spazio occupato</div>
                       <div className="text-xs text-on-surface-variant">
                         {(quota.usato / 1048576).toFixed(1)} MB / {(quota.quota / 1048576).toFixed(1)} MB ({Math.round(quota.percent * 100)}%)
                         {!quota.stimata && ' · quota stimata'}
@@ -579,12 +677,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             {/* Download Backup */}
             <button
               onClick={handleDownload}
-              className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
+              className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Download size={17} className="text-primary shrink-0 group-hover:scale-110 transition" />
                 <div className="min-w-0">
-                  <div className="font-bold text-on-surface text-sm">Esporta Backup Completo (JSON)</div>
+                  <div className="font-bold text-on-surface text-[13px]">Esporta Backup Completo (JSON)</div>
                   <div className="text-xs text-on-surface-variant font-normal">Salva atleti, piani, tempi e registro su file</div>
                 </div>
               </div>
@@ -594,12 +692,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             {/* Download Backup cifrato */}
             <button
               onClick={() => { setEncPass(''); setEncPass2(''); setEncPassErr(null); setEncModalOpen(true); }}
-              className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
+              className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <ShieldCheck size={17} className="text-primary shrink-0 group-hover:scale-110 transition" />
                 <div className="min-w-0">
-                  <div className="font-bold text-on-surface text-sm">Backup cifrato con password</div>
+                  <div className="font-bold text-on-surface text-[13px]">Backup cifrato con password</div>
                   <div className="text-xs text-on-surface-variant font-normal">File .finpbackup cifrato (AES-GCM). Senza password i dati non sono recuperabili.</div>
                 </div>
               </div>
@@ -616,12 +714,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
+              className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Upload size={17} className="text-primary shrink-0 group-hover:scale-110 transition" />
                 <div className="min-w-0">
-                  <div className="font-bold text-on-surface text-sm">Importa / Ripristina Backup</div>
+                  <div className="font-bold text-on-surface text-[13px]">Importa / Ripristina Backup</div>
                   <div className="text-xs text-on-surface-variant font-normal">Carica un file JSON esportato in precedenza</div>
                 </div>
               </div>
@@ -632,12 +730,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             {snapInfo && (
               <button
                 onClick={handleRipristinaSnapshot}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
+                className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 hover:bg-surface-container transition group text-left"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <History size={17} className="text-primary shrink-0 group-hover:scale-110 transition" />
                   <div className="min-w-0">
-                    <div className="font-bold text-on-surface text-sm">Ripristina ultimo salvataggio automatico</div>
+                    <div className="font-bold text-on-surface text-[13px]">Ripristina ultimo salvataggio automatico</div>
                     <div className="text-xs text-on-surface-variant font-normal">
                       {new Date(snapInfo.ts).toLocaleString('it-IT')} · {snapInfo.numAtleti} atleti
                     </div>
@@ -650,12 +748,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             {/* Reset to Seed Demo */}
             <button
               onClick={handleResetDemo}
-              className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-error/30 bg-error-container/40 hover:border-error/50 hover:bg-error-container/60 transition group text-left"
+              className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-error/30 bg-error-container/40 hover:border-error/50 hover:bg-error-container/60 transition group text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <RefreshCw size={16} className="text-error shrink-0 group-hover:rotate-180 transition duration-500" />
                 <div className="min-w-0">
-                  <div className="font-bold text-error text-sm">Ripristina Dati Esempio FINP</div>
+                  <div className="font-bold text-error text-[13px]">Ripristina Dati Esempio FINP</div>
                   <div className="text-xs text-on-error-container font-normal">Ricarica i profili atleti e la stagione dimostrativa</div>
                 </div>
               </div>
@@ -665,12 +763,12 @@ const BackupModalContent: React.FC<Props> = ({ onClose }) => {
             {/* Clear squad - back to empty state */}
             <button
               onClick={handleClearSquad}
-              className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-on-surface-variant/50 hover:bg-surface-container transition group text-left"
+              className="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border border-outline-variant bg-surface-container-low hover:border-on-surface-variant/50 hover:bg-surface-container transition group text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Trash2 size={16} className="text-on-surface-variant shrink-0 group-hover:text-error transition" />
                 <div className="min-w-0">
-                  <div className="font-bold text-on-surface text-sm">Svuota squadra</div>
+                  <div className="font-bold text-on-surface text-[13px]">Svuota squadra</div>
                   <div className="text-xs text-on-surface-variant font-normal">
                     Azzera tutto e riparti da una squadra vuota
                   </div>

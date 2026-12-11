@@ -24,17 +24,23 @@ export interface BackupCifratoFile {
 const te = new TextEncoder();
 const td = new TextDecoder();
 
+// base64 a blocchi: il loop byte-per-byte sulle stringhe di SOME(&H)
+// blocca la UI per minuti su backup grandi (L2 = 89 MB -> ~119 MB base64).
+const B64_CHUNK = 0x8000;
+
 function b64encode(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s);
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += B64_CHUNK) {
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + B64_CHUNK))));
+  }
+  return parts.join('');
 }
 
 function b64decode(b64: string): Uint8Array {
-  const s = atob(b64);
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
 
