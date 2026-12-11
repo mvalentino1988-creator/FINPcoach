@@ -9,3 +9,4 @@
 - t+~110: FASE 3.1 raffica: 714 tocchi CDP in 92s (6/s target, doppi 102, LAP GENERALE 12, STOP/RIPRENDI 8 cicli, ANNULLA 30), 104 lap, 0 pageerror, timer 118 campioni monotoni. Sessione serie 10x25 40 atleti.
 - t+~112: FASE 3.4 precisione lap IN PAGINA: __tapDelays p50=10.5ms p95=19.8ms max=27.5ms (n=93) — il p95 2445ms precedente era latenza adb/CDP, non l'app. Nessun fix necessario.
 - t+~118: FASE 3.5 monkey seed 5678: 15000 eventi 35.6s, 0 FATAL/ANR/crash. seed 999 in corso.
+- t+123: CONSEGNA completata — verifica finale tsc=0 lint=0err/9warn vitest 578/578 build+check-assets OK qa:render 0 violazioni qa:matrice 276 qa:pulsanti 404 OK; pull --rebase pulito, push de9857c. Nessuna impostazione di sistema modificata (nulla da ripristinare).
