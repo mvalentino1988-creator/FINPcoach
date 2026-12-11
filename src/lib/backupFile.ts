@@ -9,6 +9,7 @@
  *    stringa JSON già in memoria.
  */
 import { validaBackup, type BackupValidato } from '../data/backupValidate';
+import BackupWorkerCtor from './backupWorker.ts?worker';
 
 /** Limite di importazione: 250 MB (un backup L2 reale è ~89 MB). */
 export const MAX_BACKUP_BYTES = 250 * 1024 * 1024;
@@ -85,15 +86,17 @@ export async function leggiFileBackup(
 
 // ---------------- Validazione via Worker ----------------
 
-type WorkerCtor = new (url: URL, opts?: WorkerOptions) => Worker;
+type WorkerCtor = new () => Worker;
 let worker: Worker | null = null;
 let coda: Promise<void> = Promise.resolve();
 
 function creaWorker(): Worker | null {
   if (typeof Worker === 'undefined') return null;
   try {
-    const Ctor = Worker as unknown as WorkerCtor;
-    return new Ctor(new URL('./backupWorker.ts', import.meta.url), { type: 'module' });
+    // `?worker` fa emettere un chunk a parte (worker-*.js): il URL data:
+    // inline non è supportato dai module worker di Chrome/WebView.
+    const Ctor = BackupWorkerCtor as unknown as WorkerCtor;
+    return new Ctor();
   } catch {
     return null;
   }
