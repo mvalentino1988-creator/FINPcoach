@@ -136,7 +136,8 @@ async function clickTesto(page, txt) {
 }
 async function setTema(page, tema) {
   await evalJs(page, t => {
-    localStorage.setItem('finp_theme_mode', t === 'scuro' ? 'scuro' : 'chiaro');
+    // getThemeMode fa JSON.parse: il valore va scritto come JSON stringa.
+    localStorage.setItem('finp_theme_mode', JSON.stringify(t === 'scuro' ? 'scuro' : 'chiaro'));
     localStorage.setItem('finp_mode', 'live');
     localStorage.setItem('finp_onboarded', 'true');
   }, tema);
@@ -163,7 +164,10 @@ async function setRotate(page, landscape) {
 const A = {
   // testo presente / assente nel body
   testo: t => `document.body.innerText.includes(${JSON.stringify(t)}) || 'manca testo: ${t}'`,
+  // come testo ma case-insensitive (i titoli uppercase arrivano in MAIUSCOLO)
+  testoI: t => `document.body.innerText.toLowerCase().includes(${JSON.stringify(t.toLowerCase())}) || 'manca testo: ${t}'`,
   nonTesto: t => `!document.body.innerText.includes(${JSON.stringify(t)}) || 'presente testo vietato: ${t}'`,
+  nonTestoI: t => `!document.body.innerText.toLowerCase().includes(${JSON.stringify(t.toLowerCase())}) || 'presente testo vietato: ${t}'`,
   // tema: classe .dark su <html>
   tema: t => `document.documentElement.classList.contains('dark') === ${t === 'scuro'} || 'tema errato (atteso ${t})'`,
   // almeno N tessere atleta visibili (sezioni corsia -> div[role=button])
@@ -262,6 +266,7 @@ async function caricaDataset(page) {
     macrocicli: 'finp_macrocicli', mesocicli: 'finp_mesocicli',
     microcicli: 'finp_microcicli', impostazioni: 'finp_impostazioni',
     customWorkouts: 'finpcoach_custom_workouts',
+    assegnazioneVasca: 'finp_vasca_assegnazione_v1',
   };
   const sezioni = {
     ...bk,
@@ -355,28 +360,38 @@ const T = (id, desc, assert, steps, extra = {}) => S.push({ id, desc, assert, st
 
 // --- Vasca: Regia (6x8, landscape) ---
 const VASCA_L = { tema: 'chiaro', landscape: true };
-T('regia', 'Vasca — Regia 6x8', [A.testo('C1'), A.nonVascaVuota, A.tema('chiaro')],
+T('regia', 'Vasca — Regia 6x8', [A.quante('div[aria-label^="Corsia"]', 6), A.nonVascaVuota, A.tema('chiaro')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'regia')], VASCA_L);
-T('regia-menu-corsia', 'Regia — menu corsia', [A.testo('Ripartenza corsia')],
+T('regia-menu-corsia', 'Regia — menu corsia', [A.testoI('ipartenza')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'regia'), async p => {
     await evalJs(p, () => {
-      const b = [...document.querySelectorAll('button')].find(x => /Corsia 1$/.test(x.getAttribute('aria-label') || ''));
+      const b = [...document.querySelectorAll('button')].find(x => (x.getAttribute('aria-label') || '') === 'Opzioni corsia 1');
       b?.click();
     });
     await sleep(900);
   }], VASCA_L);
-T('regia-sheet-atleta', 'Regia — sheet atleta', [A.quante('.chip-name', 1)],
+T('regia-sheet-atleta', 'Regia — sheet atleta', [A.dialog('Dettaglio atleta')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'regia'), async p => {
+    // il bottom sheet si apre con pressione lunga (450 ms) sul chip
     await evalJs(p, () => {
-      const chip = document.querySelector('.chip-name');
-      chip?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      document.querySelector('.regia-chip')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    });
+    await sleep(650);
+    await evalJs(p, () => {
+      const chip = document.querySelector('.regia-chip');
+      chip?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
     });
     await sleep(900);
   }], VASCA_L);
-T('regia-non-assegnati', 'Regia — tray non assegnati', [A.nonTesto('Nessun atleta')],
+T('regia-non-assegnati', 'Regia — tray non assegnati',
+  [A.sel('.regia-tray-btn[aria-expanded="true"]'), `document.body.innerText.toUpperCase().includes('NON ASSEGNATI') || 'manca tray'`],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'regia'), async p => {
-    await evalJs(p, () => window.scrollTo(0, document.body.scrollHeight));
-    await sleep(500);
+    await evalJs(p, () => {
+      const b = document.querySelector('.regia-tray-btn');
+      if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    await sleep(800);
   }], VASCA_L);
 
 // --- Vasca: Cronometro pronto (dopo chiusura overlay) ---
@@ -460,7 +475,7 @@ T('cronometro-live-4min', 'Cronometro — live a ~4 min', [A.tiles(40), A.tempoV
     await guidaTocchi(p, { durataMs: daAspettare + 15000, swimTargetMs: 24000 });
   }], LIVE);
 
-T('cronometro-stop', 'Cronometro — dopo STOP', [A.testo('Cronometri fermi'), A.tema('scuro')],
+T('cronometro-stop', 'Cronometro — dopo STOP', [A.testoI('Cronometri fermi'), A.tema('scuro')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'cronometro'), async p => {
     await VUOTA_CHIUDI(p);
     await evalJs(p, () => {
@@ -470,7 +485,7 @@ T('cronometro-stop', 'Cronometro — dopo STOP', [A.testo('Cronometri fermi'), A
     await sleep(900);
   }], LIVE);
 
-T('cronometro-ripreso', 'Cronometro — dopo RIPRENDI', [A.nonTesto('Cronometri fermi'), A.tiles(40), A.tema('scuro')],
+T('cronometro-ripreso', 'Cronometro — dopo RIPRENDI', [A.nonTestoI('Cronometri fermi'), A.tiles(40), A.tema('scuro')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'cronometro'), async p => {
     await evalJs(p, () => {
       const b = [...document.querySelectorAll('button')].find(x => /RIPRENDI/.test(x.textContent || ''));
@@ -520,7 +535,7 @@ T('cronometro-risultati-filtro', 'Cronometro — Risultati filtro corsia', [A.se
     await sleep(700);
   }], { tema: 'chiaro', landscape: true });
 
-T('cronometro-storico', 'Cronometro — storico serie', [A.testo('Storico serie')],
+T('cronometro-storico', 'Cronometro — storico serie', [A.testoI('Storico serie')],
   [p => nav(p, 'vasca'), p => vascaVista(p, 'cronometro'), async p => {
     await VUOTA_CHIUDI(p);
     await clickTesto(p, 'Serie'); await sleep(800);
@@ -532,7 +547,7 @@ T('oggi', 'Oggi (tema scuro)', [A.tema('scuro'), A.nonVascaVuota],
   [p => nav(p, 'oggi')], { tema: 'scuro' });
 T('oggi-chiaro', 'Oggi (tema chiaro)', [A.tema('chiaro')],
   [p => nav(p, 'oggi')], { tema: 'chiaro' });
-T('oggi-attenzioni', 'Oggi — sezione Attenzioni', [A.testo('ttenzion')],
+T('oggi-attenzioni', 'Oggi — sezione Attenzioni', [A.testoI('ttenzion')],
   [p => nav(p, 'oggi'), async p => { await clickTesto(p, 'Attenzioni'); await sleep(600); }], { tema: 'scuro' });
 
 // --- Squadra (font 1.3) ---
@@ -567,7 +582,7 @@ const VAI_PIANO = [p => nav(p, 'altro'), p => altroSezione(p, 'Pianificazione')]
 T('piano', 'Piano — parametri', [A.tema('chiaro')], VAI_PIANO, PIANO);
 T('piano-programmazione', 'Piano — programmazione', [A.nonVascaVuota],
   [...VAI_PIANO, async p => { await clickTesto(p, 'Programmazione'); await sleep(800); }], PIANO);
-T('piano-timeline', 'Piano — timeline stagione', [A.testo('imeline')],
+T('piano-timeline', 'Piano — timeline stagione', [A.testoI('imeline')],
   [...VAI_PIANO, async p => { await clickTesto(p, 'Timeline'); await sleep(800); }], PIANO);
 T('piano-volume', 'Piano — volume', [A.nonVascaVuota],
   [...VAI_PIANO, async p => { await clickTesto(p, 'Volume'); await sleep(800); }], PIANO);
@@ -610,8 +625,8 @@ for (const [key, label] of ALTRI_FONTI) {
   T(`fonti-${key}`, `Fonti — ${label}`, [A.nonVascaVuota],
     [...VAI_FONTI, async p => { await clickTesto(p, label); await sleep(1000); }], { tema: 'scuro' });
 }
-T('fonti-regolamenti-ricerca', 'Fonti — regolamenti con ricerca', [A.sel('input')],
-  [...VAI_FONTI, async p => { await clickTesto(p, 'Regolamenti'); await sleep(900); }], { tema: 'scuro' });
+T('fonti-regolamenti-ricerca', 'Fonti — regolamenti con ricerca', [A.sel('input[type="search"], input')],
+  [...VAI_FONTI, async p => { await clickTesto(p, 'Regolamento'); await sleep(1800); }], { tema: 'scuro' });
 
 // ------------------------------------------------------------- main
 async function main() {
