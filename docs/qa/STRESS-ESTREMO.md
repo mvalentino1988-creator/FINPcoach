@@ -67,3 +67,56 @@ Inizio: docs/qa/STRESS-ESTREMO-START.txt · Durata effettiva: ~230 min · Device
 ## Verifica finale
 
 - `npx tsc --noEmit`: 0 errori · `npm run lint`: 0 errori, 9 warning · `npx vitest run`: 567/567 · `npm run build`: OK · `npm run check:assets`: OK · `qa:render`: 0 violazioni · `qa:matrice`: 276 elementi · `qa:pulsanti`: 403 pulsanti OK.
+
+---
+
+# STRESS 2 (2026-12-04) — Backup grandi, nomi nelle tessere, screenshot veri
+
+Inizio: docs/qa/STRESS-ESTREMO-START.txt · Device: Pixel 10 (frankel) · Bundle verificato via CDP: `index-BdrRdTr-.js` (+ worker `backupWorker-40r7mMVG.js`)
+
+## Esiti per fase
+
+| Fase | Esito | Note |
+|---|---|---|
+| FASE 0 Backup grandi | COMPLETATA | lettura file a blocchi + worker validazione + progresso/annulla + limite 250MB; L1/L2 importati su device |
+| FASE 1 Nomi tessere | COMPLETATA | tile 2 righe, etichettaNomeCompatta "Cognome N.", chip Regia coerente, corsie piene |
+| FASE 2 Screenshot veri | COMPLETATA | 40/40 scatti con asserzione di stato, 0 duplicati md5, INDICE.md |
+| FASE 3 Scenari mancanti | PARZIALE | raffica tocchi OK, precisione lap in pagina OK, monkey 5678/999 OK; sessione 30min e 3.6 (font/density/locale/RTL) non eseguiti |
+| FASE 4 Complettamenti | NON ESeguita | tagliata per tempo (priorità consegna) |
+
+## Scenari eseguiti (numeri)
+
+| Scenario | Parametri | Esito |
+|---|---|---|
+| Import L1 | 24 MB, 300 atleti, 62.305 log, 22.421 tempi | IMPORT_FATTO 5.1-5.7 s (obiettivo <30 s); cold start 2.2-2.6 s; PSS picco 813-824 MB |
+| Import L2 | 85-89 MB, 500 atleti, 311.043 log, 65.286 tempi | IMPORT_FATTO 7.1 s (obiettivo <120 s); cold start 2.2 s; PSS picco 1215 MB — SOPRA obiettivo 700 MB, nessun crash/blocco, dati intatti |
+| Import stress-100 | 4 MB, 100 atleti, 14.900 log | IMPORT_FATTO 4.5 s; PSS picco 970 MB |
+| Screenshot device | 40 stati (crono live 20s/4min, stop/ripreso/fine/risultati/storico, Oggi chiaro+scuro, Squadra, Piano, Regia, Dati, Fonti) | 40/40 asserzioni OK, 0 immagini duplicate (md5), 7 con violazioni geometriche minori (warn) |
+| Raffica tocchi | 714 tocchi CDP in 92 s, 6/s, doppi 102, LAP GENERALE 12, STOP/RIPRENDI 8 cicli, ANNULLA 30 | 104 lap registrati, 0 pageerror, timer 118 campioni senza salti, sessione rimasta in_corso |
+| Precisione lap in pagina | __tapDelays (event.timeStamp -> istante dominio) | n=93: p50 10.5 ms, p90 16.8, p95 19.8, p99 27.5, max 27.5 ms — il p95 2445 ms di STRESS 1 era latenza adb/CDP, non l'app |
+| Monkey seed 5678 | 15.000 eventi, 35.6 s, dataset L1 | 0 FATAL/ANR/crash |
+| Monkey seed 999 | 15.000 eventi, 31.3 s, dataset L1 | 0 FATAL/ANR/crash |
+
+## Difetti trovati e corretti (STRESS 2)
+
+| # | Difetto | Correzione |
+|---|---|---|
+| 1 | Backup >10 MB rifiutato ("File troppo grande") — trappola dati export->import | lettura a blocchi File.stream/slice, parsing+validazione in Web Worker, limite 250 MB, test round-trip |
+| 2 | Vite inlinava backupWorker come data: URL -> worker non avviabile nel WebView Android ("Errore nel worker di validazione") | `?worker` import -> chunk reale `backupWorker-*.js`; verificato su device |
+| 3 | Cognomi troncati nelle tessere in corsa | tile 2 righe + etichettaNomeCompatta + chip Regia con stesso criterio |
+| 4 | Screenshot non catturavano gli stati dichiarati (24-27, 10-14 identiche) | device-shots.mjs riscritto: asserzione di stato pre-scatto, md5 duplicati, setup deterministico |
+
+## Cosa NON è stato provato e perché
+
+- **PSS picco import L2 1215 MB > obiettivo 700 MB**: JSON.parse dell'89 MB + validazione + structured clone verso il main thread. Nessun crash, ma su device con meno RAM potrebbe essere un problema — candidato a lavoro futuro (validazione+scrittura IDB interamente nel worker).
+- **STOP/RIPRENDI x30 e ANNULLA x50 completi**: coperti parzialmente (8 cicli e 30 annulla in 92 s di raffica); il contatore dello script scala con i cicli — servirebbe una sessione più lunga.
+- **Sessione lunga 30 min in background**: non eseguita per budget tempo.
+- **FASE 3.3 casi limite** (ripartenza 5 s x96, serie 1/200 ripetizioni, nomi 1/40 char, risultati 96x20): non eseguiti su device.
+- **FASE 3.6 font_scale 2.0 / density / 720x1280 / grassetto / en-US / de-DE / ar-RTL**: richiede `settings put` di sistema — non autorizzato esplicitamente; font_scale 2.0 era già coperto in STRESS 1.
+- **FASE 4** (L2 perf sugli schermi, form valori estremi su device): tagliata per tempo.
+
+## Note operative (aggiornamento)
+
+- `phase02-import-large.mjs` inietta il file via DataTransfer + server HTTP locale + `adb reverse`: misura tempo, fasi UI, PSS (dumpsys meminfo), cold start.
+- `fase03-tap-delay.mjs` legge `window.__tapDelays` per il ritardo tocco->lap in pagina.
+- `fase03-setup-serie.mjs` resetta la sessione (mantiene composizione), applica il preset serie e avvia VIA GENERALE.

@@ -455,3 +455,23 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 
 ### Non completato
 - Monkey seeds 5678/999 (interrotti su richiesta utente), sessione lunga 30 min, raffica tocchi 6/s, FASE 3.7 casi limite parziali, FASE 5 RTL/locale/density (device non disponibile per tutto il budget).
+
+---
+
+# STRESS 2 — Correzioni (2026-12-04)
+
+### Corretto
+- **Backup grandi**: import/export fino a 250 MB con lettura file a blocchi (`File.stream()`/`slice`), parsing e validazione in Web Worker (`backupWorker.ts`), progresso percentuale, pulsante Annulla (nessuna scrittura se annullato/fallito), crypto base64 a blocchi, test round-trip `storage.bigbackup.test.ts`. Bug WebView trovato e corretto: Vite inlinava il worker come `data:` URL non supportato -> `?worker` con chunk reale.
+- **Nomi nelle tessere**: layout a 2 righe (nome a tutta larghezza meno il pallino, riga 2 = tempo + `n/10` + simbolo stato), `etichettaNomeCompatta()` ("Cognome N." se entra a >=12px, altrimenti cognome con font ridotto, niente ellissi fino a 14 caratteri), chip Regia con lo stesso criterio e larghezza misurata via ResizeObserver, tessere flex-grow per riempire le corsie (tetto 48px sotto 48px).
+- **Screenshot**: `device-shots.mjs` riscritto — asserzione DOM/stato prima di ogni scatto (fallimento => nessuna immagine), navigazione deterministica, confronto md5 (fallisce se due stati diversi producono la stessa immagine), INDICE.md con nome/stato/asserzione/geometria/md5.
+- **Finestra Dati & Backup**: rimosse righe .env/Web/APK, righe compatte (stato sync, spazio, azioni).
+
+### Verificato senza difetti
+- Import L1 24MB: 5.1-5.7s, cold start <3s. Import L2 89MB: 7.1s, cold start 2.2s (PSS picco 1215MB — vedi residui).
+- Raffica 714 tocchi/92s: 104 lap, 0 errori, timer senza salti. Precisione lap in pagina p95=19.8ms.
+- Monkey seed 5678: 15.000 eventi, 0 crash/ANR.
+- 40/40 screenshot con asserzioni OK, 0 duplicati.
+
+### Non completato / residui
+- PSS picco 1215MB su import L2 (obiettivo 700MB): nessun crash, ma valutare validazione+scrittura IDB nel worker.
+- Sessione lunga 30min, STOP/RIPRENDI x30 e ANNULLA x50 completi, casi limite 3.3, FASE 3.6 (font/density/locale/RTL), FASE 4.

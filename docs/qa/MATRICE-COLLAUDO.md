@@ -1,5 +1,5 @@
 # Matrice di collaudo — FINPcoach
-Generata da `scripts/qa/inventory.mjs` il 2026-12-03.
+Generata da `scripts/qa/inventory.mjs` il 2026-12-11.
 
 | Elemento | Tipo | Stato | Test |
 |---|---|---|---|
@@ -278,7 +278,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-12-03.
 | nomi | dati/storage | verde | src\data\nomi.test.ts |
 | snapshotAutomatico | dati/storage | verde | src\data\snapshotAutomatico.test.ts |
 | staticData | dati/storage | non provato | — — motivo: wrapper di dati statici JSON: coperto dai test di dominio che leggono il dataset |
-| storage | dati/storage | verde | src\data\storage.test.ts |
+| storage | dati/storage | verde | src\data\storage.bigbackup.test.ts |
 
 ## Note
 - "verde" = esiste un file di test dedicato; "non provato" = nessun test trovato.
