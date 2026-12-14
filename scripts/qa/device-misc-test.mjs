@@ -5,13 +5,22 @@
  * Uso: node scripts/qa/device-misc-test.mjs
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const sh = args => execFileSync(ADB, ['shell', ...args], { encoding: 'utf8' }).trim();
+
+// Confinamento: niente comandi di sistema. Tema, font scale, orientamento e
+// dimensione schermo sono emulati DENTRO la pagina via CDP/pagina.
+async function applyScenario(page, cdp, sc) {
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: sc.night === '3' ? 'dark' : 'light' }],
+  }).catch(() => {});
+  await page.evaluate(({ font, orient }) => {
+    document.documentElement.style.fontSize = `${Math.round(parseFloat(font) * 100)}%`;
+    window.NativeOrientation?.setOrientation?.(orient === '1' ? 'landscape' : 'portrait');
+  }, sc).catch(() => {});
+}
 
 async function shot(page, name) {
   fs.mkdirSync('scripts/qa/shots', { recursive: true });
@@ -56,14 +65,12 @@ async function main() {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e).slice(0, 160)));
 
-  // Salva impostazioni originali
-  const orig = {
-    rot: sh(['settings', 'get', 'system', 'accelerometer_rotation']),
-    urot: sh(['settings', 'get', 'system', 'user_rotation']),
-    font: sh(['settings', 'get', 'system', 'font_scale']),
-    night: sh(['settings', 'get', 'secure', 'ui_night_mode']),
-  };
-  console.log('ORIG', JSON.stringify(orig));
+  // Tema in "sistema" così prefers-color-scheme emulato pilota il tema.
+  await page.evaluate(() => {
+    try { localStorage.setItem('finp_theme_mode', 'sistema'); } catch {}
+  });
+  const cdp = await page.createCDPSession();
+  console.log('ORIG', 'emulazione in pagina (font/tema/orientamento/viewport)');
 
   const tabs = ['Oggi', 'Squadra', 'Piano', 'Dati'];
   const scenari = [
@@ -89,10 +96,7 @@ async function main() {
     return page;
   };
   for (const sc of scenari) {
-    sh(['settings', 'put', 'system', 'font_scale', sc.font]);
-    sh(['settings', 'put', 'secure', 'ui_night_mode', sc.night]);
-    sh(['settings', 'put', 'system', 'accelerometer_rotation', sc.rot]);
-    sh(['settings', 'put', 'system', 'user_rotation', sc.urot]);
+    await applyScenario(page, cdp, sc);
     await sleep(3500);
     page = await pickPage(); // il cambio font/rotazione puo' ricaricare la WebView
     for (const t of tabs) {
@@ -106,11 +110,13 @@ async function main() {
     }
   }
 
-  // Display piccolo (schermo ridotto)
-  sh(['wm', 'size', '720x1280']);
+  // Display piccolo: viewport 720x1280 emulato via CDP (viewport CDP).
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 720, height: 1280, deviceScaleFactor: 2, mobile: true,
+  }).catch(() => {});
   await sleep(2200);
   page = await pickPage();
-  sh(['settings', 'put', 'system', 'font_scale', '1.3']);
+  await applyScenario(page, cdp, { font: '1.3', night: '2', rot: '0', urot: '0' });
   await sleep(2000);
   page = await pickPage();
   for (const t of ['Oggi', 'Squadra', 'Piano']) {
@@ -122,15 +128,11 @@ async function main() {
     console.log(`VISTA piccolo/${t}`, JSON.stringify(m));
     if (t === 'Squadra') await shot(page, 'display-piccolo-squadra');
   }
-  sh(['wm', 'size', 'reset']);
-  page = await pickPage();
-  sh(['settings', 'put', 'system', 'font_scale', orig.font]);
-  sh(['settings', 'put', 'secure', 'ui_night_mode', orig.night]);
-  sh(['settings', 'put', 'system', 'user_rotation', orig.urot]);
-  sh(['settings', 'put', 'system', 'accelerometer_rotation', orig.rot]);
+  await cdp.send('Emulation.clearDeviceMetricsOverride').catch(() => {});
+  await applyScenario(page, cdp, { font: '1.0', night: '2', rot: '0', urot: '0' });
   await sleep(2500);
   page = await pickPage();
-  console.log('SETTINGS_RESTORE', JSON.stringify(orig));
+  console.log('SETTINGS_RESTORE', 'emulazione resettata');
 
   // --- Tastiera in un form (ricerca Squadra) ---
   page = await gotoTab(page, 'Squadra', pickPage);

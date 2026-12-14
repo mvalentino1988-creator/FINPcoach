@@ -9,12 +9,12 @@
  * Uso: node scripts/qa/device-live-test.mjs [--no-drift] [--no-bg] [--no-interactions]
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe } from './adb-safe.mjs';
 import fs from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico.qa';
+const adb = (args, opts = {}) => adbSafe(args, { timeout: 20000, ...opts });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const NO_DRIFT = process.argv.includes('--no-drift');
 const NO_BG = process.argv.includes('--no-bg');
@@ -126,8 +126,6 @@ async function main() {
   // (visibilityState, rAF) risulta falsata.
   let page = null;
   for (let i = 0; i < 15 && !page; i++) {
-    try { execFileSync(ADB, ['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP']); } catch {}
-    try { execFileSync(ADB, ['shell', 'wm', 'dismiss-keyguard']); } catch {}
     for (const p of await browser.pages()) {
       try { if ((await p.evaluate(() => document.visibilityState)) === 'visible') { page = p; break; } } catch {}
     }
@@ -174,11 +172,8 @@ async function main() {
     for (let i = 0; i < 20; i++) {
       let snap = null;
       try { snap = await page.evaluate(DRIFT_SAMPLE); } catch (e) { console.log('sampleErr@' + i, String(e).slice(0, 60)); }
-      // Tieni il display sveglio (keyevent + dismiss-keyguard, nessuna
-      // impostazione toccata): senza, il display si spegne / il keyguard
-      // copre l'app e rAF viene messo in throttling.
-      try { execFileSync(ADB, ['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP']); } catch {}
-      try { execFileSync(ADB, ['shell', 'wm', 'dismiss-keyguard']); } catch {}
+      // Niente wakeup/keyguard da shell (confinamento): il display resta
+      // acceso per accordo con l'utente durante le prove.
       if (snap && snap.t0 != null) {
         const disp = parseTimer(snap.txt);
         if (disp != null) {
@@ -189,8 +184,6 @@ async function main() {
       // sonno a scatti da 10s con refresh del display
       for (let k = 0; k < 3; k++) {
         await sleep(10000);
-        try { execFileSync(ADB, ['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP']); } catch {}
-        try { execFileSync(ADB, ['shell', 'wm', 'dismiss-keyguard']); } catch {}
       }
     }
     if (samples.length >= 2) {
@@ -271,15 +264,14 @@ async function main() {
   let mis = await page.evaluate(MISURA);
   console.log('MISURA_PORTRAIT', JSON.stringify({ tiles: mis.tiles, altezze: mis.altezze, fail: mis.fail }));
   try {
-    execFileSync(ADB, ['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']);
-    execFileSync(ADB, ['shell', 'settings', 'put', 'system', 'user_rotation', '1']);
+    // Rotazione via ponte nativo dell'app (confinamento: niente comandi di sistema).
+    await page.evaluate(() => window.NativeOrientation?.setOrientation?.('landscape'));
     await sleep(3000);
     await nav(page);
     mis = await page.evaluate(MISURA);
     console.log('MISURA_LANDSCAPE', JSON.stringify({ tiles: mis.tiles, altezze: mis.altezze, fail: mis.fail }));
     await shot(page, 'live-48-landscape');
-    execFileSync(ADB, ['shell', 'settings', 'put', 'system', 'user_rotation', '0']);
-    execFileSync(ADB, ['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1']);
+    await page.evaluate(() => window.NativeOrientation?.setOrientation?.('portrait'));
     await sleep(2500);
     await nav(page);
   } catch (e) { console.log('ROT_FAIL', e.message.slice(0, 120)); }
@@ -293,9 +285,12 @@ async function main() {
     });
     console.log('BG_STATO', stato);
     if (stato === 'in_corso') {
-      execFileSync(ADB, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
+      // Background reale simulato dentro la pagina (confinamento: niente KEYCODE).
+      const bgCdp = await page.createCDPSession();
+      await bgCdp.send('Page.setWebLifecycleState', { state: 'hidden' }).catch(() => {});
       await sleep(300000);
-      execFileSync(ADB, ['shell', 'am', 'start', '-n', `${PKG}/com.mattia.nuotoparalimpico.MainActivity`]);
+      await bgCdp.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
+      adb(['shell', 'am', 'start', '-n', `${PKG}/com.mattia.nuotoparalimpico.MainActivity`]);
       // attendi che la pagina torni visibile (il WebView puo' ricaricare);
       // la vecchia istanza e' staccata dopo il resume: risolvi sempre la
       // pagina corrente da browser.pages() e non fidarti del riferimento.

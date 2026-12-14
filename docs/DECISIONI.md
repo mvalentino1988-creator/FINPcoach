@@ -117,3 +117,12 @@ segnala i componenti come non provati a livello schermo.
 - Tessere cronometro compatte: 2 righe (nome a tutta larghezza meno ■, riga 2 tempo + n/10 + simbolo stato); etichettaNomeCompatta() in lib/nomi.ts = "Cognome N." se entra a >=12px, altrimenti solo cognome con font ridotto; Regia chip usa la stessa funzione con larghezza misurata via ResizeObserver.
 - Corsie: tessere flex-grow per riempire l'altezza (tetto 48px solo <48px), justify-evenly, niente vuoti sotto.
 - device-shots.mjs: asserzioni DOM/stato prima di ogni scatto (fallimento => niente immagine), md5 duplicati, setup dataset stress-100 + serie 10x25.
+
+## STRESS 3 (2026-12-14) — guardia di confinamento
+- `scripts/qa/adb-safe.mjs` è l'unico punto di esecuzione adb: whitelist a regex esatte, audit JSON in docs/qa/adb-audit.log, `npm run qa:adb` / `qa:confinamento` (check-no-system-cmds.mjs + 103 test Vitest in src/qa/adbSafe.test.ts).
+- Pacchetto `.qa` (com.mattia.nuotoparalimpico.qa) ammesso nella whitelist insieme a quello di produzione: è la stessa app in variante di collaudo (applicationIdSuffix), non tocca il sistema.
+- `adb reverse tcp` ammesso: forwarding di rete locale per l'import HTTP di dataset grandi (fase02); non modifica impostazioni di sistema.
+- `exec-out screencap -p` ammesso: sola lettura dei pixel, equivalente a Page.captureScreenshot; usato da device-shots/grafica-shots.
+- Rotazione/font/tema/display piccolo sul device: emulati dentro la pagina (CDP Emulation + ponte NativeOrientation.setOrientation + html font-size), mai via settings/wm.
+- `am send-trim-memory` sostituito da Memory.simulatePressureNotification via CDP.
+- settings.sh eliminato; lib.sh reinstradato su adb-safe; _drift-bg.cjs eliminato (script una tantum con comandi vietati).

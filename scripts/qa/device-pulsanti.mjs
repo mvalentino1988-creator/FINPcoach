@@ -7,13 +7,12 @@
  * Uso: node scripts/qa/device-pulsanti.mjs
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe } from './adb-safe.mjs';
 import fs from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = a => { try { return execFileSync(ADB, a, { encoding: 'utf8', timeout: 15000 }); } catch { return ''; } };
+const adb = a => { try { return adbSafe(a, { timeout: 15000 }); } catch { return ''; } };
 
 const results = [];
 const rec = (flusso, azione, atteso, osservato, ok) => {
@@ -36,8 +35,6 @@ async function main() {
   const browser = await puppeteer.connect({ browserURL: CDP, defaultViewport: null, protocolTimeout: 120000 });
   let page = null;
   for (let i = 0; i < 10 && !page; i++) {
-    try { adb(['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP']); } catch {}
-    try { adb(['shell', 'wm', 'dismiss-keyguard']); } catch {}
     for (const p of await browser.pages()) {
       try { if ((await p.evaluate(() => document.visibilityState)) === 'visible') { page = p; break; } } catch {}
     }

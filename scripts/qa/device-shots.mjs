@@ -27,6 +27,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { adbSafe, PKG } from './adb-safe.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -36,8 +37,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(root, 'docs', 'qa', 'schermate');
 const INDICE = join(OUT, 'INDICE.md');
 const DATASET = join(root, 'scripts', 'qa', 'out', 'stress-100.json');
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const CDP_URL = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const SOLO = (process.argv.find(a => a.startsWith('--solo=')) ?? '').split('=')[1]?.split(',').filter(Boolean) ?? null;
 const DA = parseInt((process.argv.find(a => a.startsWith('--da=')) ?? '--da=0').split('=')[1], 10);
@@ -52,7 +51,7 @@ mkdirSync(OUT, { recursive: true });
 
 // ------------------------------------------------------- adb helpers
 function adb(args, opts = {}) {
-  return execFileSync(ADB, args, { encoding: 'utf8', ...opts });
+  return adbSafe(args, opts);
 }
 function pidApp() {
   try {
@@ -67,9 +66,9 @@ function ensureForward() {
 }
 function screencapJpg(file) {
   const png = file.replace(/\.jpg$/, '.png');
-  const r = spawnSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 });
-  if (r.status !== 0 || !r.stdout?.length) throw new Error('screencap fallito');
-  writeFileSync(png, r.stdout);
+  const buf = adbSafe(['exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+  if (!buf?.length) throw new Error('screencap fallito');
+  writeFileSync(png, buf);
   const ps = [
     'Add-Type -AssemblyName System.Drawing',
     `$b=[System.Drawing.Bitmap]::FromFile('${png.replace(/\\/g, '\\\\')}')`,
@@ -151,9 +150,9 @@ async function setZoom13(page, on) {
   await sleep(300);
 }
 async function setRotate(page, landscape) {
+  // Rotazione via ponte nativo dell'app (confinamento: niente comandi di sistema).
   try {
-    adb(['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']);
-    adb(['shell', 'settings', 'put', 'system', 'user_rotation', landscape ? '1' : '0']);
+    await page.evaluate((l) => window.NativeOrientation?.setOrientation?.(l ? 'landscape' : 'portrait'), landscape);
   } catch { /* best effort */ }
   await sleep(1200);
 }

@@ -166,7 +166,24 @@ vanno mai in git). Per firmare un release:
   `device-import-test.mjs` (import via CDP DataTransfer, conta IDB),
   `device-budget.mjs` (budget resa), `device-inject-session.mjs` e
   `device-frozen-test.mjs` (prove cronometro), `device-drift.mjs`
-  (deriva in-page), `settings.sh` (impostazioni di sistema reversibili).
+  (deriva in-page).
+
+## Confinamento sul dispositivo (regola assoluta)
+
+- OGNI comando adb passa da `scripts/qa/adb-safe.mjs` (whitelist esatta,
+  nessuna shell/pipe, audit in `docs/qa/adb-audit.log`). Da script:
+  `import { adbSafe, PKG, ACTIVITY } from './adb-safe.mjs'`;
+  da shell: `node scripts/qa/adb-safe.mjs <args>` o `npm run qa:adb -- <args>`.
+- Consentiti: devices, install -r <apk>, am start/force-stop SOLO sul
+  componente dell'app (pkg produzione e `.qa`), logcat filtrato, pidof,
+  dumpsys meminfo|gfxinfo, pm list/path, ls/pull/push solo /sdcard/Download,
+  forward/reverse tcp, exec-out screencap -p (sola lettura pixel).
+- VIETATI: settings put/delete, wm, cmd, svc, input, monkey, KEYCODE,
+  am broadcast/start verso altri componenti, pm clear/grant/..., setprop,
+  run-as, su, modifiche di sistema di qualunque tipo. Rotazione/font/tema/
+  viewport si emulano DENTRO la WebView (CDP + ponte `NativeOrientation`).
+- Controllo di repo: `npm run qa:confinamento` fallisce se uno script
+  contiene un comando vietato; test unitari in `src/qa/adbSafe.test.ts`.
 - Prova utente: `docs/qa/PROVA-UTENTE.md` (checklist 10 blocchi);
   `/sdcard/Download` contiene `stress-100.json` e
   `stress-100-cifrato.finpbackup` (password `qa-test-2026`).
@@ -184,11 +201,11 @@ vanno mai in git). Per firmare un release:
   Applicate a: `.app-shell` (laterali), `PageHeader`, overlay fissi
   (bottom sheet `items-end`, modali `items-center`), Toast, banner errore,
   badge QA (sotto il ritaglio). Dove il ritaglio è assente niente spazio extra.
-- Test ritaglio: `adb shell cmd overlay list | grep cutout` per gli overlay
-  emulator. NOTA: su Pixel 10 / Android 17 gli overlay
-  `com.android.internal.display.cutout.emulation.*` non modificano i
-  boundingRects (verificato 26/11) — usare la rotazione reale per il caso
-  laterale. `window.__finpInsets` in console CDP per ispezionare.
+- Test ritaglio: `window.__finpInsets` in console CDP per ispezionare.
+  L'emulazione overlay di ritaglio non è più consentita dal confinamento
+  (nessun comando di sistema): la verifica del ritaglio laterale si fa in
+  landscape reale o con i rettangoli sintetici iniettati via CDP
+  (render-check headless).
 - Audit geometrico: `node scripts/qa/layout-audit.mjs` (CDP su .qa) —
   card collassate, testo spezzato, ellissi, sovrapposizioni, fuori schermo,
   target/testo piccoli, contrasto WCAG, sotto-ritaglio. Report in

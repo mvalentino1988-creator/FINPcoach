@@ -16,6 +16,8 @@
     "qa:pulsanti": "node scripts/qa/check-pulsanti.mjs",
     "qa:render": "node scripts/qa/render-check.mjs",
     "check:assets": "node scripts/check-assets.mjs",
+    "qa:confinamento": "node scripts/qa/check-no-system-cmds.mjs",
+    "qa:adb": "node scripts/qa/adb-safe.mjs",
     "precommit-check": "node scripts/check-assets.mjs",
     "postbuild": "node scripts/check-assets.mjs"
   },

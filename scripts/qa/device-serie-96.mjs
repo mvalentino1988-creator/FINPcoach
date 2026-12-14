@@ -12,16 +12,14 @@
  * Uso: PKG=com.mattia.nuotoparalimpico node scripts/qa/device-serie-96.mjs
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe, PKG } from './adb-safe.mjs';
 import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const OUT = 'docs/qa/serie96';
 
-const adb = (a) => execFileSync(ADB, a, { encoding: 'utf8' });
+const adb = (a) => adbSafe(a);
 const pss = () => {
   const m = adb(['shell', 'dumpsys', 'meminfo', PKG]);
   const t = m.match(/TOTAL\s+(\d+)/);

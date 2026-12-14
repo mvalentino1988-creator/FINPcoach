@@ -7,12 +7,12 @@
  */
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
+import { adbSafe } from './adb-safe.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const CDP_URL = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const SUB = process.argv[2] || 'shots';
 const ONLY = process.argv.slice(3);
@@ -49,11 +49,10 @@ const SHOTS = [
   ]},
 ];
 
-import { spawnSync } from 'node:child_process';
 function capture(name) {
   const png = join(TMP, `${name}.png`);
-  const res = spawnSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 });
-  writeFileSync(png, res.stdout);
+  const buf = adbSafe(['exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+  writeFileSync(png, buf);
   // comprimi con PIL se disponibile
   try {
     const py = `import sys;from PIL import Image;im=Image.open(r"${png.replace(/\\/g,'/')}").convert('RGB');im.save(r"${join(OUT, name + '.jpg').replace(/\\/g,'/')}",'JPEG',quality=72,optimize=True)`;

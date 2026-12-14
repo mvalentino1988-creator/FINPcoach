@@ -8,13 +8,11 @@
  * Uso: PKG=com.mattia.nuotoparalimpico node scripts/qa/device-interrupt.mjs
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe, ACTIVITY, PKG } from './adb-safe.mjs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = a => execFileSync(ADB, a, { encoding: 'utf8' });
+const adb = a => adbSafe(a, { timeout: 20000 });
 
 const SNAP = `(() => {
   const s = window.__FINP_VASCA_SESSION__?.current;
@@ -56,11 +54,13 @@ async function main() {
   console.log('SESSIONE_INIZIALE', JSON.stringify(s0));
   res.inizio = s0;
 
-  // 3 cicli HOME/ritorno (5s via)
+  // 3 cicli "background"/ritorno via CDP (equivale a HOME/ritorno, solo dentro la pagina)
+  const cdp = await page.createCDPSession();
   for (let i = 0; i < 3; i++) {
-    adb(['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
+    await cdp.send('Page.setWebLifecycleState', { state: 'hidden' }).catch(() => {});
     await sleep(5000);
-    adb(['shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1']);
+    await cdp.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
+    await adb(['shell', 'am', 'start', '-n', ACTIVITY]);
     await sleep(4000);
     const s = await snap();
     res.cicli.push({ tipo: 'home', i, sessione: s });
@@ -71,7 +71,7 @@ async function main() {
   for (let i = 0; i < 2; i++) {
     adb(['shell', 'am', 'force-stop', PKG]);
     await sleep(2000);
-    adb(['shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1']);
+    adb(['shell', 'am', 'start', '-n', ACTIVITY]);
     await sleep(5000);
     await forward();
     const nc = await connect();
@@ -82,19 +82,18 @@ async function main() {
     console.log('FORCESTOP', i, JSON.stringify(s));
   }
 
-  // Rotazione (solo se pronta; in corsa il cronometro la ignora)
+  // Rotazione via ponte nativo dell'app (setOrientation) o emulazione pagina
   try {
-    adb(['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']);
-    adb(['shell', 'settings', 'put', 'system', 'user_rotation', '1']);
+    await page.evaluate(() => window.NativeOrientation?.setOrientation?.('landscape'));
     await sleep(2500);
-    adb(['shell', 'settings', 'put', 'system', 'user_rotation', '0']);
+    await page.evaluate(() => window.NativeOrientation?.setOrientation?.('portrait'));
     await sleep(1500);
     res.cicli.push({ tipo: 'rotazione', sessione: await snap() });
   } catch (e) { res.cicli.push({ tipo: 'rotazione', errore: String(e) }); }
 
   // trim memory
   try {
-    adb(['shell', 'am', 'send-trim-memory', PKG, 'RUNNING_CRITICAL']);
+    await cdp.send('Memory.simulatePressureNotification', { level: 'critical' }).catch(() => {});
     await sleep(3000);
     res.cicli.push({ tipo: 'trim', sessione: await snap() });
     console.log('TRIM', JSON.stringify(await snap()));

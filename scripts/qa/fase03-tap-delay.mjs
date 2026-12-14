@@ -4,10 +4,8 @@
 // {id, delay} con delay = istante dominio - event.timeStamp del tocco.
 // Uso: dopo una sessione con tocchi, `node scripts/qa/fase03-tap-delay.mjs`
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = 'com.mattia.nuotoparalimpico';
-const adb = a => execFileSync(ADB, a, { encoding: 'utf8' });
+import { adbSafe, PKG } from './adb-safe.mjs';
+const adb = a => adbSafe(a);
 const pid = adb(['shell', 'pidof', PKG]).trim().split(/\s+/)[0];
 adb(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);
 const browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });

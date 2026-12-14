@@ -14,11 +14,10 @@
  * Uso: node scripts/qa/device-serie-10x25.mjs [--landscape] [--font13] [--skip-save]
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe } from './adb-safe.mjs';
 import fs from 'node:fs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico.qa';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LANDSCAPE = process.argv.includes('--landscape');
@@ -90,7 +89,7 @@ async function shot(page, name) {
   } catch (e) { console.log('SHOT_FAIL', name, e.message.slice(0, 80)); }
 }
 
-const adb = (args) => { try { return execFileSync(ADB, args, { encoding: 'utf8', timeout: 20000 }); } catch (e) { return 'ERR:' + e.message.slice(0, 120); } };
+const adb = (args) => { try { return adbSafe(args, { timeout: 20000 }); } catch (e) { return 'ERR:' + e.message.slice(0, 120); } };
 
 async function main() {
   const tStart = Date.now();
@@ -104,20 +103,13 @@ async function main() {
   const memBefore = adb(['shell', 'dumpsys', 'meminfo', PKG]);
   const memBeforeTotal = (memBefore.match(/TOTAL\s+\d+/) || [''])[0];
 
-  // Rotazione/font PRIMA di collegarsi: cambiare font_scale/rotation può
-  // ricreare la WebView e staccare il frame CDP.
-  if (LANDSCAPE) {
-    adb(['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']);
-    adb(['shell', 'settings', 'put', 'system', 'user_rotation', '1']);
-  }
-  if (FONT13) adb(['shell', 'settings', 'put', 'system', 'font_scale', '1.3']);
-  await sleep(3000);
+  // Rotazione/font: emulate DENTRO la pagina dopo il connect (confinamento:
+  // niente comandi di sistema). Vedi blocco applicazione più sotto.
+  await sleep(1000);
 
   const browser = await puppeteer.connect({ browserURL: CDP, defaultViewport: null, protocolTimeout: 300000 });
   let page = null;
   for (let i = 0; i < 15 && !page; i++) {
-    try { adb(['shell', 'input', 'keyevent', 'KEYCODE_WAKEUP']); } catch {}
-    try { adb(['shell', 'wm', 'dismiss-keyguard']); } catch {}
     for (const p of await browser.pages()) {
       try { if ((await p.evaluate(() => document.visibilityState)) === 'visible') { page = p; break; } } catch {}
     }
@@ -132,6 +124,15 @@ async function main() {
     for (const p of await browser.pages()) {
       try { if ((await p.evaluate(() => document.visibilityState)) === 'visible') { page = p; break; } } catch {}
     }
+  }
+  // Applicazione emulazione rotazione/font DENTRO la pagina (dopo l'eventuale
+  // reload, così sopravvive allo stato DOM).
+  if (LANDSCAPE || FONT13) {
+    await page.evaluate(({ land, f13 }) => {
+      if (land) window.NativeOrientation?.setOrientation?.('landscape');
+      if (f13) document.documentElement.style.fontSize = '130%';
+    }, { land: LANDSCAPE, f13: FONT13 }).catch(() => {});
+    await sleep(2500);
   }
   page.on('pageerror', e => { pageErrors.push(String(e).slice(0, 300)); console.log('PAGE_ERR', String(e).slice(0, 160)); });
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
@@ -489,12 +490,14 @@ async function main() {
   fs.writeFileSync(`${OUT}/risultati-${MODE}.json`, JSON.stringify(result, null, 2));
   console.log('RESULT', JSON.stringify({ ...result, lapErrorsDetail: undefined, cadenza: { ...result.cadenza, diffs: '…' } }, null, 1));
 
-  // ripristina rotazione/font
-  if (LANDSCAPE) {
-    adb(['shell', 'settings', 'put', 'system', 'user_rotation', '0']);
-    adb(['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1']);
+  // ripristina rotazione/font (emulazione in pagina: logout della sessione
+  // o reload azzera l'inline style; l'orientamento torna a 'system')
+  if (LANDSCAPE || FONT13) {
+    await page.evaluate(() => {
+      window.NativeOrientation?.setOrientation?.('system');
+      document.documentElement.style.fontSize = '';
+    }).catch(() => {});
   }
-  if (FONT13) adb(['shell', 'settings', 'put', 'system', 'font_scale', '1.0']);
 
   await browser.disconnect();
   console.log('DONE', MODE);

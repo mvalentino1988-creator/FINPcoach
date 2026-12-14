@@ -14,7 +14,7 @@
  *      node scripts/qa/fase02-import-large.mjs stress-l2.json --attesi=300
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe, ACTIVITY } from './adb-safe.mjs';
 import { createServer } from 'node:http';
 import { createReadStream, statSync, existsSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUTDIR = join(root, 'scripts', 'qa', 'out');
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const CDP_URL = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const PORT = 8899;
@@ -34,7 +33,7 @@ const ATTESI = parseInt((process.argv.find(a => a.startsWith('--attesi=')) ?? ''
 const MB = (statSync(path).size / 1048576).toFixed(1);
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const adb = (args) => execFileSync(ADB, args, { encoding: 'utf8' });
+const adb = (args) => adbSafe(args);
 
 // ---------- server statico con CORS ----------
 const MIME = { '.json': 'application/json', '.finpbackup': 'application/octet-stream' };
@@ -200,7 +199,7 @@ try {
   adb(['shell', 'am', 'force-stop', PKG]);
   await sleep(800);
   const tc = Date.now();
-  adb(['shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1']);
+  adb(['shell', 'am', 'start', '-n', ACTIVITY]);
   let pronto = false;
   let b2 = null, pg2 = null;
   for (let i = 0; i < 240; i++) {

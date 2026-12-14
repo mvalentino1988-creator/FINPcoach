@@ -17,14 +17,13 @@
  * Uso: node scripts/qa/fase03-tap-barrage.mjs [--secondi=60]
  */
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
+import { adbSafe } from './adb-safe.mjs';
 
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9222';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
 const PKG = process.env.PKG || 'com.mattia.nuotoparalimpico';
 const SECONDI = parseInt((process.argv.find(a => a.startsWith('--secondi=')) ?? '--secondi=60').split('=')[1], 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = args => { try { return execFileSync(ADB, args, { encoding: 'utf8', timeout: 15000 }); } catch { return ''; } };
+const adb = args => { try { return adbSafe(args, { timeout: 15000 }); } catch { return ''; } };
 
 const SESSION_SNAPSHOT = `(() => {
   const ref = window.__FINP_VASCA_SESSION__;

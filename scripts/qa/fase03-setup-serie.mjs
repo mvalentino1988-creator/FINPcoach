@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // Reset sessione (mantiene composizione) + serie 10x25 a 30s + VIA GENERALE.
 import puppeteer from 'puppeteer-core';
-import { execFileSync } from 'node:child_process';
-const ADB = process.env.ADB || 'C:/Users/matti/AppData/Local/Android/Sdk/platform-tools/adb.exe';
-const PKG = 'com.mattia.nuotoparalimpico';
+import { adbSafe, PKG } from './adb-safe.mjs';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = a => execFileSync(ADB, a, { encoding: 'utf8' });
+const adb = a => adbSafe(a);
 const pid = adb(['shell', 'pidof', PKG]).trim().split(/\s+/)[0];
 adb(['forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`]);
 const browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });
