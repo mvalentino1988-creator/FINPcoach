@@ -239,7 +239,7 @@ export const RisultatiSerie: React.FC<Props> = ({ data, onClose, onSalva, solaLe
                       <span className="block font-headline-sm text-[14px] font-bold leading-tight text-on-surface break-words">
                         {a.cognome}{a.completato && <span className="text-success" title="Completato"> ✓</span>}
                       </span>
-                      <span className="mt-0.5 flex items-center gap-2 font-label-caps text-[11px] font-bold uppercase">
+                      <span className="mt-0.5 flex items-center gap-2 font-label-caps text-[12px] font-bold uppercase">
                         {a.best != null && <span className="text-primary">Best {formattaMsPub(a.best)}</span>}
                         {meta != null && <span className="text-on-surface-variant">Media {formattaMsPub(meta)}</span>}
                       </span>

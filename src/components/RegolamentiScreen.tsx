@@ -320,7 +320,7 @@ export const RegolamentiScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => apriRisultato(r)}
-                  className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-primary hover:underline flex items-center gap-1 min-h-[44px] px-2 -mx-2"
                 >
                   <FileText size={12} />
                   Apri nel documento
@@ -329,7 +329,7 @@ export const RegolamentiScreen: React.FC = () => {
                   href={r.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1"
+                  className="text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1 min-h-[44px] px-2 -mx-2"
                 >
                   <ExternalLink size={12} />
                   Fonte ufficiale
@@ -359,7 +359,7 @@ export const RegolamentiScreen: React.FC = () => {
                   href={doc.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1 shrink-0"
+                  className="text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1 shrink-0 min-h-[44px] px-2 -mx-2"
                 >
                   <ExternalLink size={12} />
                   Fonte

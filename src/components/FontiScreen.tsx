@@ -40,8 +40,8 @@ export const FontiScreen: React.FC = () => {
             <BookMarked size={18} />
           </div>
           <div className="min-w-0">
-            <h1 className="font-headline-sm text-headline-sm text-on-surface leading-tight truncate">Fonti &amp; Regolamenti</h1>
-            <p className="font-label-caps text-label-caps text-on-surface-variant truncate">FINP • WORLD PARA SWIMMING</p>
+            <h1 className="font-headline-sm text-headline-sm text-on-surface leading-tight">Fonti &amp; Regolamenti</h1>
+            <p className="font-label-caps text-label-caps text-on-surface-variant">FINP • WORLD PARA SWIMMING</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-on-secondary-container shadow-sm shrink-0">
@@ -64,7 +64,7 @@ export const FontiScreen: React.FC = () => {
           type="button"
           disabled={checking}
           onClick={handleVerificaOra}
-          className="shrink-0 min-h-[48px] px-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest/60 transition-all flex items-center gap-1.5 disabled:opacity-50"
+          className="shrink-0 min-h-[48px] min-w-[44px] justify-center px-3 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest/60 transition-all flex items-center gap-1.5 disabled:opacity-50"
           title="Verifica aggiornamenti con i siti ufficiali FINP/WPS"
           aria-label="Verifica aggiornamenti"
         >

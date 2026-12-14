@@ -91,12 +91,12 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
             · {c.atletiIds.length}
           </span>
           {c.ripartenzaCorsia != null && (
-            <span className="px-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-[11px] font-bold shrink-0" title="Ripartenza corsia">
+            <span className="px-1.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-[12px] font-bold shrink-0" title="Ripartenza corsia">
               {c.ripartenzaCorsia}s
             </span>
           )}
           {c.intervalloPartenza != null && (
-            <span className="px-1 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-[11px] font-bold shrink-0" title="Intervallo partenza automatica">
+            <span className="px-1.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-[12px] font-bold shrink-0" title="Intervallo partenza automatica">
               I{c.intervalloPartenza}
             </span>
           )}
@@ -107,7 +107,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               onClick={e => { e.stopPropagation(); setMenuOpen(v => !v); }}
               aria-expanded={menuOpen}
               aria-label={`Opzioni corsia ${c.numero}`}
-              className="w-9 h-9 -my-0.5 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
+              className="w-11 h-11 -my-1 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high"
             >
               <MoreHorizontal size={15} />
             </button>
@@ -115,7 +115,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
               <>
                 <button type="button" aria-label="Chiudi menu corsia" tabIndex={-1} onClick={e => { e.stopPropagation(); setMenuOpen(false); }} className="fixed inset-0 z-40 cursor-default" />
                 <div role="menu" tabIndex={-1} className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-pop p-1.5" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
-                  <div className="px-2 py-1 font-label-caps text-[11px] uppercase text-on-surface-variant font-bold">Ripartenza corsia</div>
+                  <div className="px-2 py-1 font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">Ripartenza corsia</div>
                   <div className="flex items-center gap-1 px-1 pb-1">
                     <button type="button" disabled={bloccata} onClick={() => update(a => impostaRipartenzaCorsia(a, c.numero, secondi5(Math.max(5, (c.ripartenzaCorsia ?? corrente.ripartenzaGenerale) - 5))))} className="flex-1 min-h-[44px] rounded-lg bg-surface-container font-bold text-[13px] disabled:opacity-40">−5</button>
                     <span className="min-w-[3ch] text-center font-headline-sm text-[13px] font-bold">{c.ripartenzaCorsia != null ? `${c.ripartenzaCorsia}s` : 'Ered.'}</span>
@@ -213,11 +213,11 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                 >
                   {/* Ordine e rimozione in overlay: il nome usa tutta la
                       larghezza utile, una riga sola, mai spezzato. */}
-                  <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded bg-surface-container-high text-on-surface-variant text-[9px] font-bold flex items-center justify-center pointer-events-none">
+                  <span className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded bg-surface-container-high text-on-surface-variant text-[12px] font-bold flex items-center justify-center pointer-events-none">
                     {idx + 1}
                   </span>
                   <span
-                    className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-4 pr-10"
+                    className="chip-name font-body-bold text-on-surface leading-none truncate min-w-0 flex-1 pl-5 pr-10"
                     style={{ fontSize: et.fontSize }}
                     title={a.cognome}
                   >

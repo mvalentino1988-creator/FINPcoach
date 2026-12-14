@@ -18,9 +18,6 @@ export interface TimelineStagioneProps {
   micro: Microciclo[];
   gare: Gara[];
   oggi: string;
-  onSelezionaMacro?: (id: number) => void;
-  onSelezionaMeso?: (id: number) => void;
-  onSelezionaMicro?: (m: Microciclo) => void;
   /** Azioni compatte (menu a tendina) mostrate nell'intestazione. */
   azioni?: React.ReactNode;
 }
@@ -29,12 +26,12 @@ export interface TimelineStagioneProps {
  * Timeline stagionale: macro / meso / micro come barre posizionate nel tempo,
  * gare come marker, linea "oggi". La larghezza si adatta al contenitore
  * (nessuno scroll orizzontale): pxPerDay = larghezza / giorni totali.
- * Solo presentazione: il tocco riusa i selettori gia' esistenti nella
- * schermata Piano.
+ * Le barre sono SOLO informative (non toccabili): l'altezza e' di 16-28px,
+ * sotto la soglia touch minima, e la selezione di macro/meso/micro avviene
+ * tramite le card e i selettori dedicati della schermata Piano (>=48px).
  */
 export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
-  stagione, macro, meso, micro, gare, oggi,
-  onSelezionaMacro, onSelezionaMeso, onSelezionaMicro, azioni,
+  stagione, macro, meso, micro, gare, oggi, azioni,
 }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [containerW, setContainerW] = useState(0);
@@ -100,16 +97,16 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
               const tint = MACRO_TINT[i % MACRO_TINT.length];
               const w = span(stagione.inizio, ma.inizio, ma.fine);
               return (
-                <button
+                <div
                   key={ma.id}
-                  type="button"
-                  onClick={() => onSelezionaMacro?.(ma.id)}
+                  role="img"
                   title={`${ma.nome} · ${formattaData(ma.inizio)} – ${formattaData(ma.fine)}`}
-                  className={`absolute top-0 h-7 rounded-md border px-1.5 text-left text-[12px] font-bold leading-7 whitespace-nowrap overflow-hidden ${tint.chip}`}
+                  aria-label={`${ma.nome}, dal ${formattaData(ma.inizio)} al ${formattaData(ma.fine)}`}
+                  className={`absolute top-0 h-7 rounded-md border px-1.5 text-left text-[12px] font-bold leading-7 whitespace-nowrap overflow-hidden pointer-events-none ${tint.chip}`}
                   style={{ left: pos(stagione.inizio, ma.inizio), width: w }}
                 >
-                  {w > 90 ? ma.nome : ''}
-                </button>
+                  {w > ma.nome.length * 7 + 20 ? ma.nome : ''}
+                </div>
               );
             })}
           </div>
@@ -120,21 +117,20 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
               const f = faseSemantica(me.fase);
               const w = span(stagione.inizio, me.inizio, me.fine);
               return (
-                <button
+                <div
                   key={me.id}
-                  type="button"
-                  onClick={() => onSelezionaMeso?.(me.id)}
+                  role="img"
                   title={`${f.label} · ${formattaData(me.inizio)} – ${formattaData(me.fine)}`}
-                  className={`absolute top-0 h-5 rounded ${f.solid} opacity-80 flex items-center overflow-hidden`}
+                  aria-label={`${f.label}, dal ${formattaData(me.inizio)} al ${formattaData(me.fine)}`}
+                  className={`absolute top-0 h-5 rounded ${f.solid} opacity-80 flex items-center overflow-hidden pointer-events-none`}
                   style={{ left: pos(stagione.inizio, me.inizio), width: w }}
-                  aria-label={f.label}
                 >
-                  {w >= 46 && (
-                    <span className="px-1 font-label-caps text-[10px] font-bold uppercase text-white/90 leading-none truncate">
+                  {w > f.label.length * 7 + 16 && (
+                    <span className="px-1 font-label-caps text-[12px] font-bold uppercase text-white/90 leading-none truncate">
                       {f.label}
                     </span>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>
@@ -145,14 +141,13 @@ export const TimelineStagione: React.FC<TimelineStagioneProps> = ({
               const m = microSemantica(mi.tipo);
               const w = span(stagione.inizio, mi.inizio, mi.fine);
               return (
-                <button
+                <div
                   key={mi.id}
-                  type="button"
-                  onClick={() => onSelezionaMicro?.(mi)}
+                  role="img"
                   title={`${m.label} · ${formattaData(mi.inizio)} – ${formattaData(mi.fine)} · ${mi.volumeTargetMetri.toLocaleString('it-IT')}m`}
-                  className={`absolute top-0 h-4 rounded-sm ${m.solid}`}
+                  aria-label={`${m.label}, dal ${formattaData(mi.inizio)} al ${formattaData(mi.fine)}`}
+                  className={`absolute top-0 h-4 rounded-sm ${m.solid} pointer-events-none`}
                   style={{ left: pos(stagione.inizio, mi.inizio), width: w }}
-                  aria-label={m.label}
                 />
               );
             })}

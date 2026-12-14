@@ -145,10 +145,10 @@ const OggiContent: React.FC = () => {
   const dow = getDayOfWeek(oggi);
   const dowNome = DAY_OF_WEEK_FULL_NAMES[dow];
 
-  const chiusuraOggi = useMemo(() => chiusure.find(c => isInRange(oggi, c.dal, c.al)), [chiusure, oggi]);
-  const garaOggi = useMemo(() => gare.find(g => isInRange(oggi, g.dal, g.al)), [gare, oggi]);
-  const microCorrente = useMemo(() => micro.find(m => isInRange(oggi, m.inizio, m.fine)), [micro, oggi]);
-  const mesoCorrente = useMemo(() => (microCorrente ? meso.find(me => me.id === microCorrente.mesocicloId) : null), [meso, microCorrente]);
+  const chiusuraOggi = chiusure.find(c => isInRange(oggi, c.dal, c.al));
+  const garaOggi = gare.find(g => isInRange(oggi, g.dal, g.al));
+  const microCorrente = micro.find(m => isInRange(oggi, m.inizio, m.fine));
+  const mesoCorrente = microCorrente ? meso.find(me => me.id === microCorrente.mesocicloId) ?? null : null;
   // macroCorrente non piu' usato: la card mostra microciclo + fase del mesociclo
 
   const giorniAllenamento = impostazioni.giorni ?? parametriEffettivi.giorniAllenamento;
@@ -278,7 +278,7 @@ const OggiContent: React.FC = () => {
   const [backupChiuso, setBackupChiuso] = useState(false);
 
   // Prossima seduta di allenamento (per il giorno di riposo).
-  const prossimaSeduta = useMemo(() => {
+  const prossimaSeduta = (() => {
     const base = toDateObj(oggi);
     for (let i = 1; i <= 14; i++) {
       const d = new Date(base.getTime() + i * 86400000);
@@ -289,7 +289,7 @@ const OggiContent: React.FC = () => {
       }
     }
     return null;
-  }, [oggi, giorniAllenamento]);
+  })();
 
   // Promemoria backup: i dati sono solo locali (allowBackup=false), quindi
   // disinstallare l'app li cancella. Avviso se mai esportato o oltre la soglia.
@@ -518,7 +518,7 @@ const OggiContent: React.FC = () => {
                 ['Assenti', `${assentiOggi}`],
               ].map(([k, v]) => (
                 <div key={k} className="bg-surface-container-low rounded-lg p-2.5 min-w-0">
-                  <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">{k}</div>
+                  <div className="font-label-caps text-[12px] text-on-surface-variant uppercase tracking-wider">{k}</div>
                   <div className="font-label-md text-label-md font-bold text-on-surface truncate">{v}</div>
                 </div>
               ))}

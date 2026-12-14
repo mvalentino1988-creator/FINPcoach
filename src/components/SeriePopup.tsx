@@ -57,7 +57,7 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
   };
 
   const chip = (attivo: boolean) =>
-    `min-h-[44px] px-3 rounded-xl font-label-caps text-label-caps font-bold border transition-colors ${
+    `min-h-[48px] min-w-[48px] px-3 rounded-xl font-label-caps text-label-caps font-bold border transition-colors ${
       attivo ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-low text-on-surface border-outline-variant'
     }`;
 
@@ -93,7 +93,7 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
             </span>
             <button type="button" onClick={() => setTargetLaps(v => (v ?? 0) + 1)} className="w-12 h-12 rounded-xl bg-surface-container font-bold text-lg">+</button>
             {targetLaps != null && (
-              <button type="button" onClick={() => setTargetLaps(null)} className="h-12 px-3 rounded-xl bg-surface-container text-on-surface-variant text-[12px] font-bold">Off</button>
+              <button type="button" onClick={() => setTargetLaps(null)} className="h-12 min-w-[48px] px-3 rounded-xl bg-surface-container text-on-surface-variant text-[12px] font-bold justify-center">Off</button>
             )}
           </div>
         </div>

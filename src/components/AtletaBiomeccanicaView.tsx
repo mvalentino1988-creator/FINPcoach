@@ -127,7 +127,7 @@ export const AtletaBiomeccanicaView: React.FC<Props> = ({ atleta, tempi }) => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-primary min-w-0">
             <Gavel size={16} className="shrink-0" />
-            <h4 className="font-label-caps text-label-caps text-on-surface uppercase tracking-wider truncate">
+            <h4 className="font-label-caps text-label-caps text-on-surface uppercase tracking-wider">
               Specifiche Regolamento FINP / World Para Swimming
             </h4>
           </div>

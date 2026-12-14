@@ -127,16 +127,10 @@ export const GeneraSchedaIAModal: React.FC<Props> = ({
     );
   };
 
-  const testoDaSalvare = useMemo(() => {
-    const risposta = estraiRisposta(testoIA);
-    if (risposta) {
-      const convertito = rispostaToTesto(risposta);
-      if (convertito) return convertito;
-    }
-    return testoIA.trim();
-  }, [testoIA]);
-
-  const anteprimaTesto = useMemo(() => testoDaSalvare || '', [testoDaSalvare]);
+  const rispostaIA = estraiRisposta(testoIA);
+  const convertitoIA = rispostaIA ? rispostaToTesto(rispostaIA) : null;
+  const testoDaSalvare = convertitoIA || testoIA.trim();
+  const anteprimaTesto = testoDaSalvare || '';
 
   const usaTestoIA = () => {
     if (!anteprimaTesto) {

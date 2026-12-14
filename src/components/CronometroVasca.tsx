@@ -1195,7 +1195,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
                 >
                   <span className="min-w-0">
                     <span className="block font-bold text-[13px] text-on-surface truncate">{e.nome}</span>
-                    <span className="block font-label-caps text-[11px] text-on-surface-variant uppercase">{e.iso} · {e.atleti.length} atleti{e.salvata ? ' · salvata' : ''}</span>
+                    <span className="block font-label-caps text-[12px] text-on-surface-variant uppercase">{e.iso} · {e.atleti.length} atleti{e.salvata ? ' · salvata' : ''}</span>
                   </span>
                   <ChevronDown size={14} className="text-on-surface-variant shrink-0 -rotate-90" />
                 </button>

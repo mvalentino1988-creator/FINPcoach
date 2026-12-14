@@ -188,7 +188,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
           {FINPStorage.isDatiDimostrativi() && (
             <span
               title="Dati dimostrativi importati da un backup di prova"
-              className="inline-flex items-center px-2 py-1 rounded-full bg-tertiary-container/80 text-on-tertiary-container font-label-caps text-label-caps uppercase tracking-wider"
+              className="inline-flex items-center px-2 py-1 rounded-full bg-tertiary text-on-tertiary font-label-caps text-label-caps uppercase tracking-wider"
             >
               Demo
             </span>

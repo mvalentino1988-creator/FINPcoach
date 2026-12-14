@@ -341,7 +341,7 @@ export const SchedeVascaScreen: React.FC = () => {
                       type="button"
                       onClick={() => applicaVasca(v)}
                       aria-pressed={parametriSeduta.vascaMetri === v}
-                      className={`flex-1 min-h-[40px] rounded-md font-label-caps text-label-caps transition ${
+                      className={`flex-1 min-h-[48px] rounded-md font-label-caps text-label-caps transition ${
                         parametriSeduta.vascaMetri === v
                           ? 'bg-primary text-on-primary shadow-sm font-bold'
                           : 'text-on-surface-variant hover:text-on-surface'

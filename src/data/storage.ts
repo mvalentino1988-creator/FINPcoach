@@ -12,8 +12,11 @@ import {
   Mesociclo,
   Microciclo,
   Stagione,
-  Tempo
+  Stile,
+  Tempo,
+  DayOfWeekNum
 } from '../types';
+import { addDays, addWeeks, isInRange, previousOrSameMonday, setDayOfWeekInWeek, todayISO } from '../domain/dateUtils';
 import { AssegnazioneVasca, normalizzaAssegnazione } from '../domain/assegnazioneVasca';
 import { Festivita } from '../domain/festivita';
 import { IA_CONFIG_DEFAULT, IAConfig } from '../domain/iaEsterna';
@@ -51,7 +54,7 @@ const STORAGE_KEYS = {
 export const STORAGE_ERROR_EVENT = 'finp:storage-error';
 let ultimoErroreSalvataggio: string | null = null;
 
-/** Ultimo errore di scrittura LocalStorage (quota piena, modalità privata). */
+/** Ultimo errore di scrittura dello storage (IndexedDB/kvStore: quota piena, modalità privata). */
 export function getUltimoErroreSalvataggio(): string | null {
   return ultimoErroreSalvataggio;
 }
@@ -126,18 +129,20 @@ export class FINPStorage {
     const atleti = this.createSeedAtleti();
     save(STORAGE_KEYS.ATLETI, atleti);
     save(STORAGE_KEYS.CONDIZIONI, this.createSeedCondizioni());
-    save(STORAGE_KEYS.ASSENZE, []);
+    save(STORAGE_KEYS.ASSENZE, this.createSeedAssenze());
     save(STORAGE_KEYS.TEMPI, this.createSeedTempi());
     save(STORAGE_KEYS.LOG_SEDUTE, this.createSeedLog());
     const stagione = this.createSeedStagione();
     save(STORAGE_KEYS.STAGIONE, stagione);
     save(STORAGE_KEYS.CHIUSURE, Festivita.perStagione(stagione).map((c, i) => ({ ...c, id: i + 1 })));
-    save(STORAGE_KEYS.GARE, this.createSeedGare());
-    save(STORAGE_KEYS.ISCRIZIONI_GARE, []);
-    save(STORAGE_KEYS.MACROCICLI, []);
-    save(STORAGE_KEYS.MESOCICLI, []);
-    save(STORAGE_KEYS.MICROCICLI, []);
-    save(STORAGE_KEYS.IMPOSTAZIONI, {});
+    const gare = this.createSeedGare();
+    save(STORAGE_KEYS.GARE, gare);
+    const { macro, meso, micro } = this.createSeedPiano(stagione);
+    save(STORAGE_KEYS.MACROCICLI, macro);
+    save(STORAGE_KEYS.MESOCICLI, meso);
+    save(STORAGE_KEYS.MICROCICLI, micro);
+    save(STORAGE_KEYS.ISCRIZIONI_GARE, this.createSeedIscrizioni(gare, atleti));
+    save(STORAGE_KEYS.IMPOSTAZIONI, { giorni: [1, 2, 4, 6] });
     save(STORAGE_KEYS.CUSTOM_WORKOUTS, []);
   }
 
@@ -614,7 +619,7 @@ export class FINPStorage {
   }
 
   private static createSeedTempi(): Tempo[] {
-    return [
+    const base: Tempo[] = [
       { id: 1, atletaId: 1, data: '2026-06-20', stile: 'STILE_LIBERO', distanzaMetri: 100, centesimi: 6420, contesto: 'GARA', vascaMetri: 25, note: 'Campionati Italiani FINP' },
       { id: 2, atletaId: 2, data: '2026-06-21', stile: 'STILE_LIBERO', distanzaMetri: 50, centesimi: 4820, contesto: 'GARA', vascaMetri: 25, note: 'Record personale' },
       { id: 3, atletaId: 3, data: '2026-09-25', stile: 'STILE_LIBERO', distanzaMetri: 100, centesimi: 7850, contesto: 'TEST', vascaMetri: 25, note: 'Test iniziale' },
@@ -636,23 +641,80 @@ export class FINPStorage {
       { id: 19, atletaId: 19, data: '2026-06-20', stile: 'STILE_LIBERO', distanzaMetri: 100, centesimi: 7450, contesto: 'GARA', vascaMetri: 25, note: 'Campionato S11' },
       { id: 20, atletaId: 20, data: '2026-06-20', stile: 'STILE_LIBERO', distanzaMetri: 100, centesimi: 6320, contesto: 'GARA', vascaMetri: 25, note: 'Finale S14' }
     ];
+
+    // Tempi di test/allenamento per il resto della rosa (atleti 21-48),
+    // distribuiti sulle ultime 6 settimane: i confronti con i record e il
+    // grafico ACWR risultano popolati gia' al primo avvio demo.
+    let seed = 1357911;
+    const rnd = () => {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const stili: Stile[] = ['STILE_LIBERO', 'DORSO', 'RANA', 'FARFALLA', 'MISTI'];
+    const oggi = todayISO();
+    let id = 21;
+    for (let w = 5; w >= 0; w--) {
+      const lunedi = previousOrSameMonday(addDays(oggi, -7 * w));
+      for (let i = 0; i < 8; i++) {
+        const data = setDayOfWeekInWeek(lunedi, ([2, 4, 6] as const)[i % 3]);
+        if (data > oggi) continue;
+        const distanzaMetri = i % 3 === 2 ? 200 : i % 2 === 0 ? 50 : 100;
+        const baseCentesimi = distanzaMetri === 50 ? 2900 : distanzaMetri === 100 ? 5600 : 11200;
+        base.push({
+          id: id++,
+          atletaId: 21 + ((w * 8 + i) % 28),
+          data,
+          stile: stili[(i + w) % stili.length],
+          distanzaMetri,
+          centesimi: Math.round((baseCentesimi + rnd() * baseCentesimi * 0.9) / 5) * 5,
+          contesto: 'TEST',
+          vascaMetri: 25,
+          note: 'Test di settimana'
+        });
+      }
+    }
+    return base;
   }
 
   private static createSeedLog(): LogSeduta[] {
+    // 6 settimane di sedute (lun/mar/gio/sab) per tutta la rosa, ancorate
+    // alla settimana corrente: volumi settimanali e ACWR (Sweet Spot)
+    // risultano popolati gia' al primo avvio demo.
     const logs: LogSeduta[] = [];
     let id = 1;
-    for (let atletaId = 1; atletaId <= 20; atletaId++) {
-      for (let w = 0; w < 3; w++) {
-        logs.push({
-          id: id++,
-          atletaId,
-          data: `2026-09-${22 + w * 2}`,
-          presente: true,
-          durataMin: 75,
-          metriEffettivi: 2000 + (atletaId % 5) * 100,
-          rpe: 6 + (atletaId % 4),
-          note: 'Allenamento completato regolarmente'
-        });
+    let seed = 24681357;
+    const rnd = () => {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const giorniSeduta: DayOfWeekNum[] = [1, 2, 4, 6];
+    const oggi = todayISO();
+    for (let w = 5; w >= 0; w--) {
+      const lunedi = previousOrSameMonday(addDays(oggi, -7 * w));
+      for (const dow of giorniSeduta) {
+        const data = setDayOfWeekInWeek(lunedi, dow);
+        if (data > oggi) continue;
+        for (let atletaId = 1; atletaId <= 48; atletaId++) {
+          const lotto = rnd();
+          if (lotto > 0.74) continue; // ~26% di slot senza allenamento
+          const presente = lotto > 0.10;
+          const durataMin = 60 + Math.floor(rnd() * 40);
+          const metriEffettivi = Math.round((1400 + rnd() * 1800) / 50) * 50;
+          logs.push({
+            id: id++,
+            atletaId,
+            data,
+            presente,
+            durataMin,
+            metriEffettivi: presente ? metriEffettivi : 0,
+            rpe: presente ? 5 + Math.floor(rnd() * 5) : undefined,
+            note: presente ? '' : 'Assente'
+          });
+        }
       }
     }
     return logs;
@@ -696,7 +758,149 @@ export class FINPStorage {
         al: '2027-05-16',
         luogo: 'Milano',
         prioritaria: true
+      },
+      {
+        id: 4,
+        stagioneId: 1,
+        nome: 'Meeting di Primavera Regionale',
+        dal: '2027-04-09',
+        al: '2027-04-10',
+        luogo: 'Firenze',
+        prioritaria: false
+      },
+      {
+        id: 5,
+        stagioneId: 1,
+        nome: 'Campionati Italiani FINP - Assoluti',
+        dal: '2027-06-05',
+        al: '2027-06-06',
+        luogo: 'Roma',
+        prioritaria: true
       }
+    ];
+  }
+
+  /** Piano stagionale demo: 3 macrocicli, 10 mesocicli, ~39 microcicli settimanali. */
+  private static createSeedPiano(stagione: Stagione): { macro: Macrociclo[]; meso: Mesociclo[]; micro: Microciclo[] } {
+    const macro: Macrociclo[] = [
+      { id: 1, stagioneId: 1, nome: 'Macrociclo 1 · Preparazione', inizio: '2026-09-14', fine: '2027-01-31', obiettivo: 'Costruzione della base aerobica e tecnica' },
+      { id: 2, stagioneId: 1, nome: 'Macrociclo 2 · Competizione', inizio: '2027-02-01', fine: '2027-05-02', obiettivo: 'Potenziamento specifico e primo picco gare' },
+      { id: 3, stagioneId: 1, nome: 'Macrociclo 3 · Transizione', inizio: '2027-05-03', fine: '2027-06-13', obiettivo: 'Recupero e preparazione per le finali' }
+    ];
+    const meso: Mesociclo[] = [
+      { id: 1, macrocicloId: 1, fase: 'PREPARAZIONE_GENERALE', inizio: '2026-09-14', fine: '2026-10-25' },
+      { id: 2, macrocicloId: 1, fase: 'PREPARAZIONE_SPECIFICA', inizio: '2026-10-26', fine: '2026-12-06' },
+      { id: 3, macrocicloId: 1, fase: 'PREPARAZIONE_GENERALE', inizio: '2026-12-07', fine: '2027-01-03' },
+      { id: 4, macrocicloId: 1, fase: 'PREPARAZIONE_SPECIFICA', inizio: '2027-01-04', fine: '2027-01-31' },
+      { id: 5, macrocicloId: 2, fase: 'PREPARAZIONE_SPECIFICA', inizio: '2027-02-01', fine: '2027-02-28' },
+      { id: 6, macrocicloId: 2, fase: 'PRE_GARA', inizio: '2027-03-01', fine: '2027-03-28' },
+      { id: 7, macrocicloId: 2, fase: 'COMPETITIVA', inizio: '2027-03-29', fine: '2027-04-25' },
+      { id: 8, macrocicloId: 2, fase: 'PRE_GARA', inizio: '2027-04-26', fine: '2027-05-02' },
+      { id: 9, macrocicloId: 3, fase: 'PREPARAZIONE_GENERALE', inizio: '2027-05-03', fine: '2027-05-30' },
+      { id: 10, macrocicloId: 3, fase: 'COMPETITIVA', inizio: '2027-05-31', fine: '2027-06-13' }
+    ];
+    const gare = this.createSeedGare();
+    const volumeFase: Record<Mesociclo['fase'], number> = {
+      PREPARAZIONE_GENERALE: 13500,
+      PREPARAZIONE_SPECIFICA: 15500,
+      PRE_GARA: 11500,
+      COMPETITIVA: 7500
+    };
+    const micro: Microciclo[] = [];
+    const oggi = todayISO();
+    let w = 0;
+    let dopoGara = false;
+    for (let lun = stagione.inizio; lun <= stagione.fine; lun = addWeeks(lun, 1), w++) {
+      const fineSettimana = addDays(lun, 6);
+      if (fineSettimana > stagione.fine) break;
+      const me = meso.find(x => isInRange(lun, x.inizio, x.fine)) ?? meso[meso.length - 1];
+      const garaSettimana = gare.find(g => lun <= g.al && fineSettimana >= g.dal);
+      let tipo: Microciclo['tipo'];
+      let volume: number;
+      let sedute: number;
+      if (garaSettimana) {
+        tipo = 'GARA';
+        volume = 4500;
+        sedute = 2;
+      } else if (isInRange(lun, '2026-12-21', '2026-12-27')) {
+        tipo = 'PAUSA';
+        volume = 0;
+        sedute = 0;
+      } else if (dopoGara) {
+        tipo = 'RECUPERO';
+        volume = Math.round((volumeFase[me.fase] * 0.35) / 500) * 500;
+        sedute = 3;
+      } else if (w % 4 === 3) {
+        tipo = 'SCARICO';
+        volume = Math.round((volumeFase[me.fase] * 0.6) / 500) * 500;
+        sedute = 3;
+      } else {
+        tipo = w === 0 ? 'ADATTAMENTO' : 'CARICO';
+        const jitter = 0.9 + ((w * 37) % 10) / 100;
+        volume = Math.round((volumeFase[me.fase] * (tipo === 'ADATTAMENTO' ? 0.7 : 1) * jitter) / 500) * 500;
+        sedute = 4;
+      }
+      dopoGara = tipo === 'GARA';
+      micro.push({
+        id: micro.length + 1,
+        mesocicloId: me.id,
+        inizio: lun,
+        fine: fineSettimana,
+        tipo,
+        sedutePreviste: sedute,
+        volumeTargetMetri: volume,
+        note: garaSettimana ? `Gara: ${garaSettimana.nome}` : '',
+        bloccato: isInRange(oggi, lun, fineSettimana),
+        luogo: 'Centro Nuoto Comunale',
+        inizioHHMM: '18:30',
+        fineHHMM: '20:15'
+      });
+    }
+    return { macro, meso, micro };
+  }
+
+  /** Iscrizioni gara demo: ~60% della rosa ufficiale, 1-2 eventi a testa. */
+  private static createSeedIscrizioni(gare: Gara[], atleti: Atleta[]): IscrizioneGara[] {
+    const stili: Stile[] = ['STILE_LIBERO', 'DORSO', 'RANA', 'FARFALLA', 'MISTI'];
+    const distanze = [50, 100, 200];
+    const iscritti = atleti.filter(a => a.stato === 'UFFICIALE');
+    const out: IscrizioneGara[] = [];
+    let id = 1;
+    gare.forEach((g, gi) => {
+      const scelti = iscritti.filter((_, i) => (i * 3 + gi) % 5 < 3).slice(0, 20);
+      scelti.forEach((a, i) => {
+        const nEventi = 1 + ((i + gi) % 4 === 0 ? 1 : 0);
+        const eventi = Array.from({ length: nEventi }, (_, e) => ({
+          stile: stili[(i + e + gi) % stili.length],
+          distanzaMetri: distanze[(i + e * 2 + gi) % distanze.length],
+          tempoIscrizioneCentesimi: (i + gi + e) % 3 === 0
+            ? undefined
+            : 4300 + ((i * 37 + gi * 11 + e * 53) % 9500)
+        }));
+        out.push({
+          id: id++,
+          garaId: g.id,
+          atletaId: a.id,
+          eventi,
+          stato: gi === 1 && i === 9 ? 'RITIRATO' : 'ISCRITTO'
+        });
+      });
+    });
+    return out;
+  }
+
+  /** Assenze demo: allenamenti recenti, una gara saltata e un riposo totale. */
+  private static createSeedAssenze(): Assenza[] {
+    const oggi = todayISO();
+    return [
+      { id: 1, atletaId: 3, dal: addDays(oggi, -12), al: addDays(oggi, -8), motivo: 'Influenza, riposo prescritto', ambito: 'ALLENAMENTO' },
+      { id: 2, atletaId: 7, dal: addDays(oggi, -4), al: addDays(oggi, -1), motivo: 'Fisioterapia spalla destra', ambito: 'ALLENAMENTO' },
+      { id: 3, atletaId: 12, dal: '2027-04-08', al: '2027-04-11', motivo: 'Infortunio al polso', ambito: 'GARA', garaId: 4 },
+      { id: 4, atletaId: 15, dal: addDays(oggi, -20), al: addDays(oggi, -18), motivo: 'Mal di schiena', ambito: 'TUTTO' },
+      { id: 5, atletaId: 22, dal: addDays(oggi, -6), al: addDays(oggi, -6), motivo: 'Visita specialistica', ambito: 'ALLENAMENTO' },
+      { id: 6, atletaId: 31, dal: '2027-02-13', al: '2027-02-13', motivo: 'Gara saltata per indisposizione', ambito: 'GARA', garaId: 2 },
+      { id: 7, atletaId: 5, dal: addDays(oggi, -30), al: addDays(oggi, -29), motivo: 'Impegno scolastico', ambito: 'ALLENAMENTO' },
+      { id: 8, atletaId: 44, dal: '2026-11-27', al: '2026-11-28', motivo: 'Ritiro per malessere', ambito: 'GARA', garaId: 1 }
     ];
   }
 }

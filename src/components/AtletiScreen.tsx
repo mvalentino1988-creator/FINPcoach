@@ -483,7 +483,7 @@ const AtletiScreenContent: React.FC = () => {
                     {a.cognome} {a.nome}
                   </span>
                   {classiTesto(a) && (
-                    <span className="font-label-caps text-[11px] font-bold text-on-surface-variant bg-surface-container-high rounded-md px-1.5 py-0.5 whitespace-nowrap">
+                    <span className="font-label-caps text-[12px] font-bold text-on-surface-variant bg-surface-container-high rounded-md px-1.5 py-0.5 whitespace-nowrap">
                       {classiTesto(a)}
                     </span>
                   )}

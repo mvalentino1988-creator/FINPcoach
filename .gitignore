@@ -17,6 +17,10 @@ node_modules
 dist
 .env
 .env.local
+.env.*
+!.env.example
+*.bak
+*.bak.*
 mia-chiave
 debug.keystore.base64
 bun.lock

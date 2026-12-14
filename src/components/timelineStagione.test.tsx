@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import '../test/jsdomEnv';
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { TimelineStagione, GraficoVolumeSettimane } from './TimelineStagione';
 import type { Gara, Macrociclo, Mesociclo, Microciclo, Stagione } from '../types';
 
@@ -31,15 +31,12 @@ describe('TimelineStagione', () => {
     expect(screen.getByText('oggi')).toBeTruthy();
   });
 
-  it('invia le selezioni ai callback', () => {
-    const onMacro = vi.fn();
-    const onMeso = vi.fn();
-    const onMicro = vi.fn();
-    render(<TimelineStagione stagione={stagione} macro={macro} meso={meso} micro={micro} gare={gare} oggi="2026-09-10" onSelezionaMacro={onMacro} onSelezionaMeso={onMeso} onSelezionaMicro={onMicro} />);
-    fireEvent.click(screen.getByTitle(/^Preparazione ·/));
-    expect(onMacro).toHaveBeenCalledWith(1);
-    fireEvent.click(screen.getByLabelText('Preparazione generale'));
-    expect(onMeso).toHaveBeenCalledWith(1);
+  it('le barre sono informative: nessun elemento cliccabile, titolo leggibile', () => {
+    render(<TimelineStagione stagione={stagione} macro={macro} meso={meso} micro={micro} gare={gare} oggi="2026-09-10" />);
+    const barra = screen.getByTitle(/^Preparazione ·/);
+    expect(barra.tagName).toBe('DIV');
+    expect(screen.getByLabelText(/Preparazione generale/)).toBeTruthy();
+    expect(document.querySelectorAll('button').length).toBe(0);
   });
 
   it('con stagione senza macro/meso/micro/gare renderizza solo intestazione e linea oggi', () => {

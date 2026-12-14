@@ -6,7 +6,7 @@ vasca, mani bagnate, luce forte, uso con una mano.
 
 ## Vincoli non negoziabili
 - NON modificare src/domain/.
-- NON cambiare il formato dei dati in LocalStorage né del backup JSON.
+- NON cambiare il formato dei dati persistiti (IndexedDB via kvStore; legacy LocalStorage migrato) né del backup JSON.
 - Mantieni tutte le funzionalità e tutti i testi in italiano.
 - Nessuna nuova dipendenza.
 - Il codice deve compilare: esegui `npm run build` dopo ogni modifica.

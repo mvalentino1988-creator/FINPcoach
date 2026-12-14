@@ -223,7 +223,7 @@ export const PianoScreen: React.FC = () => {
                 onClick={() => setMenuAltroOpen(v => !v)}
                 aria-expanded={menuAltroOpen}
                 aria-haspopup="menu"
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-headline-sm font-bold text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-headline-sm font-bold text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface"
                 title="Altre azioni"
               >
                 <MoreHorizontal size={15} />
@@ -760,23 +760,6 @@ export const PianoScreen: React.FC = () => {
               micro={micro}
               gare={gare}
               oggi={oggi}
-              onSelezionaMacro={id => {
-                setSelectedMacroId(id);
-                const firstMeso = meso.find(me => me.macrocicloId === id);
-                if (firstMeso) setSelectedMesoId(firstMeso.id);
-              }}
-              onSelezionaMeso={id => {
-                const me = meso.find(x => x.id === id);
-                if (me) setSelectedMacroId(me.macrocicloId);
-                setSelectedMesoId(id);
-              }}
-              onSelezionaMicro={mi => {
-                const me = meso.find(x => x.id === mi.mesocicloId);
-                if (me) {
-                  setSelectedMacroId(me.macrocicloId);
-                  setSelectedMesoId(me.id);
-                }
-              }}
               azioni={
                 <span className="relative">
                   <button
@@ -784,7 +767,7 @@ export const PianoScreen: React.FC = () => {
                     onClick={() => setMenuPeriodo(v => !v)}
                     aria-label="Opzioni periodizzazione"
                     aria-expanded={menuPeriodo}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant"
                   >
                     <MoreHorizontal size={16} />
                   </button>
@@ -895,7 +878,7 @@ export const PianoScreen: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-headline-sm text-headline-sm font-bold">{ma.nome}</span>
+                        <span className="min-w-0 break-words font-headline-sm text-headline-sm font-bold">{ma.nome}</span>
                         {isCurrent && (
                           <span className={`h-2 w-2 shrink-0 rounded-full ${isSelected ? 'bg-on-primary/80' : 'bg-status-live'}`} />
                         )}

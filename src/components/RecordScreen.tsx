@@ -14,7 +14,8 @@ import {
   TrendingUp,
   TrendingDown,
   BadgeCheck,
-  AlertTriangle
+  AlertTriangle,
+  ExternalLink
 } from 'lucide-react';
 import { Modal, Select, Table } from './ui';
 
@@ -44,7 +45,7 @@ const Segmento: React.FC<{
         type="button"
         onClick={() => onChange(o.value)}
         aria-pressed={value === o.value}
-        className={`px-3 py-1.5 min-h-[48px] rounded-md font-label-caps text-label-caps transition ${
+        className={`min-w-[44px] justify-center px-3 py-1.5 min-h-[48px] rounded-md font-label-caps text-label-caps transition ${
           value === o.value
             ? 'bg-primary text-on-primary shadow-sm'
             : 'text-on-surface-variant hover:text-on-surface'
@@ -452,11 +453,17 @@ export const RecordScreen: React.FC = () => {
       <div className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs text-on-surface-variant flex items-start gap-2">
         <BadgeCheck size={14} className="mt-0.5 shrink-0 text-secondary" />
         <span>
-          {meta.nota} Dati consultabili offline (snapshot). Per gli aggiornamenti ufficiali:{' '}
-          <a href={meta.url} target="_blank" rel="noreferrer" className="text-primary font-semibold underline">
-            {meta.url}
-          </a>
+          {meta.nota} Dati consultabili offline (snapshot).
         </span>
+        <a
+          href={meta.url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1 inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-lg text-primary font-semibold underline break-all"
+        >
+          <ExternalLink size={13} className="shrink-0" />
+          {meta.url}
+        </a>
       </div>
 
       {recordInfo && (

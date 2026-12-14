@@ -155,7 +155,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
     [mesoCorrente, microCorrente, condizioni]
   );
 
-  const sedutaOggi = useMemo(() => {
+  const sedutaOggi = (() => {
     const dataIt = formattaData(oggi);
     const workout = FINPStorage.getCustomWorkouts().find(
       w => w.data === dataIt || w.data === oggi
@@ -175,7 +175,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       for (const codice of codiciStrutturati) ripartizione[codice] = quota;
     }
     return { volume, ripartizione };
-  }, [oggi]);
+  })();
 
   // ---------- Dati derivati ----------
 
@@ -426,10 +426,10 @@ export const RegiaTecnicaCorsie: React.FC = () => {
                 </button>
                 <div className="my-1 border-t border-outline-variant/50" />
                 <div className="px-3 py-1.5">
-                  <span className="block font-label-caps text-[11px] uppercase text-on-surface-variant font-bold mb-1">Limite per corsia (suggerisci)</span>
+                  <span className="block font-label-caps text-[12px] uppercase text-on-surface-variant font-bold mb-1">Limite per corsia (suggerisci)</span>
                   <div className="flex items-center gap-1">
                     {[8, 10, 12].map(v => (
-                      <button key={v} type="button" onClick={() => cambiaMaxPerCorsia(v)} className={`flex-1 min-h-[40px] rounded-lg text-[12px] font-bold ${maxPerCorsia === v ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
+                      <button key={v} type="button" onClick={() => cambiaMaxPerCorsia(v)} className={`flex-1 min-h-[44px] rounded-lg text-[12px] font-bold ${maxPerCorsia === v ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
                         {v}
                       </button>
                     ))}
@@ -457,7 +457,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           type="button"
           onClick={() => setTrayAperto(v => !v)}
           aria-expanded={trayAperto}
-          className="regia-tray-btn w-full flex items-center justify-between gap-2 px-3 min-h-[42px]"
+          className="regia-tray-btn w-full flex items-center justify-between gap-2 px-3 min-h-[48px]"
         >
           <span className="flex items-center gap-2 font-label-caps text-[12px] uppercase text-on-surface-variant font-bold">
             <UserCheck size={15} className="text-primary" />

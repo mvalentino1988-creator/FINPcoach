@@ -105,7 +105,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenRipGlobal}
-        className="shrink-0 h-10 px-1.5 rounded-xl bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 h-11 px-2 rounded-xl bg-surface-container border border-outline-variant/60 text-[12px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
         aria-label="Ripartenza generale"
       >
         <Timer size={13} />
@@ -117,7 +117,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenSerie}
-        className="shrink-0 h-10 w-10 rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center active:scale-95 transition"
+        className="shrink-0 h-11 w-11 rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center active:scale-95 transition"
         aria-label="Serie di ripetizioni"
         title="Serie"
       >
@@ -133,7 +133,7 @@ export const CronometroLayout: React.FC<Props> = ({
           onClick={onReloadSync}
           aria-label="Ricarica composizione dalla Regia"
           title="Ricarica composizione dalla Regia"
-          className="shrink-0 h-10 w-10 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
+          className="shrink-0 h-11 w-11 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
         >
           <RefreshCw size={15} />
         </button>
@@ -144,7 +144,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onFine}
-          className="shrink-0 h-10 w-10 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition"
+          className="shrink-0 h-11 w-11 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition"
           aria-label="Fine sessione"
           title="Fine"
         >
@@ -156,7 +156,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExitPronta}
-          className="shrink-0 h-10 px-2 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[12px] font-bold whitespace-nowrap active:scale-95 transition"
+          className="shrink-0 h-11 px-2.5 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[12px] font-bold whitespace-nowrap active:scale-95 transition"
           aria-label="Esci dalla vista cronometro"
         >
           <X size={13} /> Esci
@@ -168,7 +168,7 @@ export const CronometroLayout: React.FC<Props> = ({
         type="button"
         onClick={onRequestReset}
         aria-label="Azzera sessione"
-        className="shrink-0 h-10 w-10 rounded-xl bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
+        className="shrink-0 h-11 w-11 rounded-xl bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
       >
         <RotateCcw size={15} />
       </button>

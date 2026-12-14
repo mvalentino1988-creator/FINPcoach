@@ -127,7 +127,7 @@ export const DatiScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setModalitaNuovoModal(true)}
-                className="ds-btn-primary !min-h-[44px] !px-3 shrink-0"
+                className="ds-btn-primary !min-h-[44px] !min-w-[44px] !px-3 shrink-0 justify-center"
               >
                 <Plus size={16} />
                 <span className="hidden xs:inline">Nuovo Allenamento</span>

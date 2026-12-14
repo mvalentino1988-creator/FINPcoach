@@ -279,11 +279,11 @@ export const CalendarioScreen: React.FC = () => {
       <div className="p-3 rounded-xl bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant leading-relaxed flex items-start gap-2">
         <Info size={14} className="mt-0.5 shrink-0 text-on-surface-variant" />
         <span>
-          {meta.nota} Snapshot consultabile offline. Verifica sempre il calendario ufficiale:{' '}
-          <a href={meta.url} target="_blank" rel="noreferrer" className="text-primary font-semibold underline inline-flex items-center gap-0.5">
-            {meta.url}<ExternalLink size={11} />
-          </a>
+          {meta.nota} Snapshot consultabile offline.
         </span>
+        <a href={meta.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-lg text-primary font-semibold underline break-all">
+          {meta.url}<ExternalLink size={13} className="shrink-0" />
+        </a>
       </div>
       <div className="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant text-xs text-on-surface-variant leading-relaxed flex items-start gap-2">
         <Waves size={14} className="mt-0.5 shrink-0 text-primary" />
