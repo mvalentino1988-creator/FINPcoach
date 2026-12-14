@@ -1,5 +1,5 @@
 # Matrice di collaudo — FINPcoach
-Generata da `scripts/qa/inventory.mjs` il 2026-12-11.
+Generata da `scripts/qa/inventory.mjs` il 2026-12-14.
 
 | Elemento | Tipo | Stato | Test |
 |---|---|---|---|

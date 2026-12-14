@@ -22,8 +22,8 @@ android {
         // Una sola fonte di verita' per la versione: package.json ("version").
         // Allineare versionName a quel valore a ogni rilascio; versionCode
         // deve essere incrementato a ogni upload sul Play Store.
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.1"
 
         // false in tutte le build; solo la buildType "qa" lo imposta a true.
         buildConfigField("boolean", "IS_QA_BUILD", "false")

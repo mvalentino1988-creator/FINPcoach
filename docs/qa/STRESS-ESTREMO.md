@@ -120,3 +120,27 @@ Inizio: docs/qa/STRESS-ESTREMO-START.txt · Device: Pixel 10 (frankel) · Bundle
 - `phase02-import-large.mjs` inietta il file via DataTransfer + server HTTP locale + `adb reverse`: misura tempo, fasi UI, PSS (dumpsys meminfo), cold start.
 - `fase03-tap-delay.mjs` legge `window.__tapDelays` per il ritardo tocco->lap in pagina.
 - `fase03-setup-serie.mjs` resetta la sessione (mantiene composizione), applica il preset serie e avvia VIA GENERALE.
+
+---
+
+# STRESS 3 (2026-12-14) — Guardra di confinamento + allineamento documentazione
+
+Inizio: docs/qa/START.txt · Device: non ancora collegato (PUNTO DI SOSTA).
+
+## Esiti
+
+| Voce | Esito | Note |
+|---|---|---|
+| Baseline | VERDE | tsc 0 · lint 0 err/9 warn · vitest 681/681 · build+check:assets OK |
+| adb-safe.mjs | IMPLEMENTATO | whitelist regex esatte, audit docs/qa/adb-audit.log, CLI `npm run qa:adb` |
+| check-no-system-cmds | IMPLEMENTATO | `npm run qa:confinamento` OK; 103 test in src/qa/adbSafe.test.ts |
+| Migrazione script vietati | COMPLETATA | settings.sh e _drift-bg.cjs eliminati; device-*/fase0*/grafica instradati su adbSafe; rotazione/font/tema via CDP/ponte |
+| qa:render | VERDE | 0 violazioni geometriche (portrait+landscape, font13) |
+| qa:matrice | VERDE | 276 elementi, 0 "non provato" senza motivo |
+| qa:pulsanti | VERDE | 404 pulsanti |
+| gen-stress STANDARD | OK | stress-100.json 4 MB, 48 presenti 2026-12-14, deterministico |
+| Documentazione | AGGIORNATA | MANUALE-ALLENATORE.md, CHECKLIST-TELEFONO.md, PROVE-MANUALI-UTENTE.md, CHANGELOG 0.3.1, README, RILASCIO (sezione confinamento) |
+| Versione | ALLINEATA | package.json 0.3.1 = versionName, versionCode 3 |
+
+## Non ancora eseguito
+- FASE 5 (prove sul Pixel): in attesa del collegamento dispositivo.

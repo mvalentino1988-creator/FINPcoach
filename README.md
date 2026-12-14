@@ -156,6 +156,8 @@ del database Room della precedente interfaccia nativa restano sul dispositivo ma
 - Procedura di rilascio e firma: `docs/RILASCIO.md`.
 - `src/domain/` logica sportiva pura (testata), `src/components/` UI, `src/data/` persistenza e sync, `src/lib/` utility.
 - `public/data/` snapshot JSON (records, regolamenti, calendario) con le rispettive date di aggiornamento.
+- **Manuale per l'allenatore**: `docs/MANUALE-ALLENATORE.md`.
+- **Collaudo sul dispositivo**: confinamento assoluto — ogni comando adb passa da `scripts/qa/adb-safe.mjs` (vedi `docs/RILASCIO.md`); `npm run qa:confinamento` verifica che nessuno script contenga comandi di sistema.
 
 ## ⚠️ Limiti noti
 

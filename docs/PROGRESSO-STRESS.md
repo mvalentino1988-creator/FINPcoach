@@ -11,3 +11,4 @@
 - t+~118: FASE 3.5 monkey seed 5678: 15000 eventi 35.6s, 0 FATAL/ANR/crash. seed 999 in corso.
 - t+123: CONSEGNA completata — verifica finale tsc=0 lint=0err/9warn vitest 578/578 build+check-assets OK qa:render 0 violazioni qa:matrice 276 qa:pulsanti 404 OK; pull --rebase pulito, push de9857c. Nessuna impostazione di sistema modificata (nulla da ripristinare).
 - t+~35: FASE 1.2 guardia confinamento: adb-safe.mjs (whitelist+a+audit), check-no-system-cmds (qa:confinamento), 103 test adbSafe, migrazione script device (niente settings/wm/input/monkey/KEYCODE; rotazione+font via CDP/ponte), eliminati settings.sh/_drift-bg.cjs. tsc/lint/test pending.
+- t+~60: FASE 2 verificata (gen-stress STANDARD ok, meta.simulato+conferma+snapshot già implementati). FASE 3.7 qa:render 0 violazioni, qa:matrice 276, qa:pulsanti 404. FASE 4: MANUALE-ALLENATORE, CHECKLIST-TELEFONO, PROVE-MANUALI-UTENTE scritti; versione 0.3.1/versionCode 3; build web OK; gradle assembleDebug in corso.

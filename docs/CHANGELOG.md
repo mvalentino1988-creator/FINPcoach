@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.3.1 — Collaudo stress 3: guardia di confinamento (2026-12-14)
+
+- **Confinamento sul dispositivo**: nuovo `scripts/qa/adb-safe.mjs` — unico punto di esecuzione adb, whitelist a regex esatte (devices, install -r, am start/force-stop solo sul componente dell'app produzione e `.qa`, logcat, pidof, dumpsys meminfo|gfxinfo, pm list/path, ls/pull/push solo `/sdcard/Download`, forward/reverse tcp, exec-out screencap -p), audit in `docs/qa/adb-audit.log`.
+- **`npm run qa:confinamento`** (`check-no-system-cmds.mjs`): fallisce se in scripts/, package.json o docs/qa compaiono comandi vietati (settings, wm, input, monkey, KEYCODE, cmd, svc, am broadcast, pm distruttivi, setprop, run-as, su).
+- **103 test unitari** (`src/qa/adbSafe.test.ts`) su casi ammessi/vietati del validatore.
+- **Migrazione script device**: `device-interrupt`, `device-live-test`, `device-misc-test`, `device-pulsanti`, `device-serie-10x25`, `device-serie-96`, `device-shots`, `fase02/03-*`, `grafica-shots` instradati su adb-safe; rotazione/font/tema/display piccolo ora **emulati dentro la pagina** (CDP `Emulation` + ponte `NativeOrientation.setOrientation` + html font-size); `am send-trim-memory` sostituito da `Memory.simulatePressureNotification`; eliminati `settings.sh` e `_drift-bg.cjs`; `lib.sh`/`grafica-shot.sh` via adb-safe.
+- **Documentazione**: `docs/MANUALE-ALLENATORE.md` (guida pratica), `docs/qa/CHECKLIST-TELEFONO.md`, `docs/qa/PROVE-MANUALI-UTENTE.md`, sezione confinamento in `docs/RILASCIO.md`.
+- **Versione**: allineati package.json `0.3.1` = versionName, versionCode 3.
+
 ## 0.3.0 — Dati dimostrativi realistici, serie 10×25 e risultati (2026-11-30)
 
 - **Contenuti demo realistici**: `src/data/nomi.ts` (137 nomi M + 134 F, 1287 cognomi deterministici con seme, verifica anti-omonimia contro `records.json`); seed e `gen-stress` senza marcatori "SIM-"; condizioni, note, gare ("Trofeo Città di Varese", "Coppa Italia Paralimpica - Fase regionale") e stagione "Stagione 2026/27" credibili.
