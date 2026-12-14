@@ -25,19 +25,21 @@ try {
   await backupBtn.click();
   await sleep(1200);
 
-  // 2. Clicca la card "Backup cifrato con password"
+  // 2. Clicca la card "Backup cifrato con password" (apre il modale encModalOpen)
   const clicked = await page.evaluate(() => {
-    const els = [...document.querySelectorAll('div,button')];
-    const el = els.find((e) => e.textContent?.includes('Backup cifrato con password') && e.children.length < 8);
+    const el = [...document.querySelectorAll('button')].find((e) => e.textContent?.includes('Backup cifrato con password'));
     if (!el) return false;
     el.click();
     return true;
   });
   if (!clicked) throw new Error('Card backup cifrato non trovata');
-  await sleep(800);
 
-  // 3. Compila password e conferma
-  const inputs = await page.$$('input[type="password"]');
+  // 3. Attendi il modale e compila password e conferma
+  let inputs = [];
+  for (let i = 0; i < 20 && inputs.length < 2; i++) {
+    await sleep(500);
+    inputs = await page.$$('input[type="password"]');
+  }
   if (inputs.length < 2) throw new Error(`Trovati ${inputs.length} campi password`);
   await inputs[0].click({ clickCount: 3 });
   await inputs[0].type(password);

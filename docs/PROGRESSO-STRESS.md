@@ -12,3 +12,9 @@
 - t+123: CONSEGNA completata — verifica finale tsc=0 lint=0err/9warn vitest 578/578 build+check-assets OK qa:render 0 violazioni qa:matrice 276 qa:pulsanti 404 OK; pull --rebase pulito, push de9857c. Nessuna impostazione di sistema modificata (nulla da ripristinare).
 - t+~35: FASE 1.2 guardia confinamento: adb-safe.mjs (whitelist+a+audit), check-no-system-cmds (qa:confinamento), 103 test adbSafe, migrazione script device (niente settings/wm/input/monkey/KEYCODE; rotazione+font via CDP/ponte), eliminati settings.sh/_drift-bg.cjs. tsc/lint/test pending.
 - t+~60: FASE 2 verificata (gen-stress STANDARD ok, meta.simulato+conferma+snapshot già implementati). FASE 3.7 qa:render 0 violazioni, qa:matrice 276, qa:pulsanti 404. FASE 4: MANUALE-ALLENATORE, CHECKLIST-TELEFONO, PROVE-MANUALI-UTENTE scritti; versione 0.3.1/versionCode 3; build web OK; gradle assembleDebug in corso.
+- t+~75: FASE 5.1 device: bundle index-d1KUtrNu.js verificato via CDP (hash ok), APK install -r. Import STANDARD ~15s.
+- t+~90: FASE 5.2 import L1 24MB ~17s (300 atleti), L2 89MB 46s (500 atleti, PSS picco 1280MB). device-shots 40/40 asserzioni OK, 0 duplicati.
+- t+~100: FASE 5.4 serie 10x25 portrait 48 atleti: 450 giri, 45 completati, 20 tocchi persi, lapError p50=81ms p95=992ms, 0 errori. 3 atlete corsia 6 a 0 giri = artefatto driver (tile fuori viewport), tap manuale reale OK.
+- t+~110: FASE 5.5 interruzioni OK (HOME x3, force-stop x2, trim); rotazione via ponte verificata 411x923<->923x411. Backup cifrato export ok ma round-trip FAIL.
+- t+~120: DIFETTO CRITICO trovato: b64encode chunk 0x8000 non multiplo di 3 -> .finpbackup >48KB illeggibile. Fix 0xC000 + test regressione. Rebuild+install, export->pull->decifra Node OK->reimport IMPORT_FATTO.
+- t+~125: fix driver serie (scrollIntoView+elementFromPoint) e fix device-backup-test (button card). Serie landscape rilanciata dopo fix overlay "Sessione interrotta" (backdrop senza role=dialog blocca tutti i tap).

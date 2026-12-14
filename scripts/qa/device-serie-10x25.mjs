@@ -77,8 +77,13 @@ const TILE_CENTER_SRC = `(laneN, idx) => {
   const tiles = [...sec.querySelectorAll('div[role="button"]')];
   const t = tiles[idx];
   if (!t) return null;
+  // La corsia puo' avere scroll interno: porta la tessera in vista prima di
+  // calcolare il centro, altrimenti il tap cade fuori o su un'altra corsia.
+  t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const r = t.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, vis: r.width > 0 && r.height > 0 };
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const hit = document.elementFromPoint(x, y);
+  return { x, y, w: r.width, h: r.height, vis: r.width > 0 && r.height > 0, hit: !!hit && (hit === t || t.contains(hit)) };
 }`;
 
 async function shot(page, name) {
@@ -177,21 +182,31 @@ async function main() {
   }
   console.log('VISTA_CRONOMETRO', await page.evaluate(() => !!document.querySelector('button[aria-label*="Serie" i], button') && [...document.querySelectorAll('button')].some(x => /Serie/i.test(x.textContent || ''))));
 
-  // Chiude qualunque overlay residuo (Risultati serie, dettaglio, dialoghi):
-  // i tap reali devono raggiungere le tessere, non i modali.
-  for (let i = 0; i < 6; i++) {
+  // Chiude qualunque overlay residuo (Risultati serie, dettaglio, dialoghi
+  // E il backdrop "Sessione interrotta" che NON ha role="dialog": i tap reali
+  // devono raggiungere le tessere, non i modali.
+  for (let i = 0; i < 8; i++) {
     const chiuso = await page.evaluate(() => {
-      const dlg = [...document.querySelectorAll('[role="dialog"]')].pop();
+      const dlg = [...document.querySelectorAll('[role="dialog"]')].pop()
+        || [...document.querySelectorAll('div.fixed.inset-0')].filter(e => /bg-black/.test(e.className || '')).pop();
       if (!dlg) return true;
-      const btn = dlg.querySelector('button[aria-label^="Chiudi"]') || [...dlg.querySelectorAll('button')].find(b => /chiudi|annulla|esci/i.test(b.textContent || ''));
+      const testo = dlg.innerText || '';
+      let btn = null;
+      if (/Sessione interrotta/i.test(testo)) {
+        // La sessione viene comunque reiniettata sotto: "Nuova" e' la scelta sicura.
+        btn = [...dlg.querySelectorAll('button')].find(b => /nuova/i.test(b.textContent || ''));
+      }
+      btn = btn || dlg.querySelector('button[aria-label^="Chiudi"]') || [...dlg.querySelectorAll('button')].find(b => /chiudi|annulla|esci/i.test(b.textContent || ''));
       if (btn) { btn.click(); return false; }
       return 'no-btn';
     });
     if (chiuso === true) break;
-    await sleep(500);
+    await sleep(600);
   }
-  const dialogiResidui = await page.evaluate(() => document.querySelectorAll('[role="dialog"]').length);
-  console.log('DIALOG_RESIDUI', dialogiResidui);
+  const overlayResidui = await page.evaluate(() =>
+    document.querySelectorAll('[role="dialog"]').length +
+    [...document.querySelectorAll('div.fixed.inset-0')].filter(e => /bg-black/.test(e.className || '')).length);
+  console.log('DIALOG_RESIDUI', overlayResidui);
 
   const inj = await page.evaluate((json) => {
     try {
@@ -239,7 +254,9 @@ async function main() {
   });
   console.log('VIA', via, 't0atteso');
   await sleep(1000);
-  const dlgPostVia = await page.evaluate(() => document.querySelectorAll('[role="dialog"]').length);
+  const dlgPostVia = await page.evaluate(() =>
+    document.querySelectorAll('[role="dialog"]').length +
+    [...document.querySelectorAll('div.fixed.inset-0')].filter(e => /bg-black/.test(e.className || '')).length);
   if (dlgPostVia > 0) throw new Error('overlay residuo dopo VIA: ' + dlgPostVia);
   const t0wall = Date.now();
 
@@ -310,7 +327,7 @@ async function main() {
       const pos = tileIndex[d.id];
       if (!pos) { console.log('NO_POS', d.id); continue; }
       const c = await page.evaluate(`(${TILE_CENTER_SRC})(${pos.lane},${pos.idx})`).catch(() => null);
-      if (!c || !c.vis) { console.log('NO_TILE', d.nome, pos.lane, pos.idx); sentTaps.delete(k); continue; }
+      if (!c || !c.vis || !c.hit) { console.log('NO_TILE', d.nome, pos.lane, pos.idx, c ? `hit=${c.hit}` : 'null'); sentTaps.delete(k); continue; }
       const tWall0 = Date.now();
       try {
         await page.touchscreen.tap(c.x, c.y);

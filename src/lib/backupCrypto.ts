@@ -26,7 +26,9 @@ const td = new TextDecoder();
 
 // base64 a blocchi: il loop byte-per-byte sulle stringhe di SOME(&H)
 // blocca la UI per minuti su backup grandi (L2 = 89 MB -> ~119 MB base64).
-const B64_CHUNK = 0x8000;
+// La dimensione deve essere multipla di 3: altrimenti ogni blocco chiude
+// con padding '=' e la base64 concatenata risulta invalida.
+const B64_CHUNK = 0xC000; // 49152 byte, divisibile per 3
 
 function b64encode(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);

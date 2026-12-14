@@ -8,6 +8,8 @@
 - **Migrazione script device**: `device-interrupt`, `device-live-test`, `device-misc-test`, `device-pulsanti`, `device-serie-10x25`, `device-serie-96`, `device-shots`, `fase02/03-*`, `grafica-shots` instradati su adb-safe; rotazione/font/tema/display piccolo ora **emulati dentro la pagina** (CDP `Emulation` + ponte `NativeOrientation.setOrientation` + html font-size); `am send-trim-memory` sostituito da `Memory.simulatePressureNotification`; eliminati `settings.sh` e `_drift-bg.cjs`; `lib.sh`/`grafica-shot.sh` via adb-safe.
 - **Documentazione**: `docs/MANUALE-ALLENATORE.md` (guida pratica), `docs/qa/CHECKLIST-TELEFONO.md`, `docs/qa/PROVE-MANUALI-UTENTE.md`, sezione confinamento in `docs/RILASCIO.md`.
 - **Versione**: allineati package.json `0.3.1` = versionName, versionCode 3.
+- **Fix critico backup cifrato**: `b64encode` in `backupCrypto.ts` usava chunk da 0x8000 byte non multipli di 3: ogni chunk chiudeva con padding `=` e i file `.finpbackup` oltre ~48 KB non erano più decifrabili (trovato sul dispositivo, round-trip export→import falliva sempre). Chunk ora 0xC000 (multiplo di 3) + test di regressione round-trip >300 KB.
+- **Prove dispositivo (FASE 5)**: import STANDARD/L1/L2 OK (L2 89 MB in 46 s, PSS picco 1280 MB); 40/40 screenshot con asserzioni; serie 10×25 portrait 48 atleti (450 giri, lapError p50=81 ms); interruzioni HOME/force-stop/trim preservano la sessione; rotazione via ponte verificata; backup cifrato export/pull/decifra/reimport round-trip OK.
 
 ## 0.3.0 — Dati dimostrativi realistici, serie 10×25 e risultati (2026-11-30)
 

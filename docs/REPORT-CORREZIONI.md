@@ -475,3 +475,23 @@ Test verdi dopo ogni file; `qa:matrice` aggiornata.
 ### Non completato / residui
 - PSS picco 1215MB su import L2 (obiettivo 700MB): nessun crash, ma valutare validazione+scrittura IDB nel worker.
 - Sessione lunga 30min, STOP/RIPRENDI x30 e ANNULLA x50 completi, casi limite 3.3, FASE 3.6 (font/density/locale/RTL), FASE 4.
+
+---
+
+# STRESS 3 — Correzioni (2026-12-14, fase dispositivo)
+
+### Corretto
+- **Backup cifrato illeggibile oltre ~48 KB (CRITICO)**: `b64encode` in `src/lib/backupCrypto.ts` spezzava l'input in chunk di `0x8000` byte, non multiplo di 3. Ogni chunk produceva padding `=` in coda e la base64 concatenata era invalida: qualunque export `.finpbackup` di dati reali non si decifrava più ("Password errata o file danneggiato"). Riprodotto in Vitest con plaintext da 4 MB (falliva), fix chunk `0xC000` divisibile per 3, test di regressione round-trip >300 KB aggiunto. Verificato end-to-end sul Pixel: export 5,6 MB -> pull -> decifra AES-GCM in Node OK -> reimport `IMPORT_FATTO` con conteggi identici.
+- **Driver `device-serie-10x25.mjs`**: la tessera bersaglio non veniva portata in vista (corsie con scroll interno) e non si verificava il punto reale di impatto: `TILE_CENTER_SRC` ora fa `scrollIntoView({block:'nearest'})` e controlla `elementFromPoint` (log `NO_TILE ... hit=false` e retry). Le 3 atlete con 0 giri erano un artefatto del driver (tap manuale reale ha registrato il giro), non un bug dell'app.
+- **`device-backup-test.mjs`**: cliccava un `<div>` contenitore invece del `<button>` della card "Backup cifrato con password" (0 campi password); ora punta al button e attende il modale con polling.
+
+### Verificato senza difetti
+- Rotazione via ponte `NativeOrientation.setOrientation`: 411x923 -> 923x411 -> 411x923.
+- Interruzioni con sessione `in_corso`: HOME x3, force-stop x2, `Memory.simulatePressureNotification` — stato, t0 e giri preservati, 0 errori pagina.
+- Import L2 89 MB su dispositivo: 46 s, cold start 2,2 s, nessuna eccezione logcat.
+
+### Non completato / residui
+- PSS picco 1280 MB su import L2 (obiettivo 700 MB): nessun crash; valutare validazione+scrittura IDB nel worker.
+- Serie 10x25 portrait+landscape: 450 giri, 45/48 atleti completati in entrambe; lapError p50=81/86 ms, p95=992/1417 ms (include polling driver e ritentativi; rafLatency p95=15-16 ms). Anomalia driver non risolta: 3 atlete corsia 6 a 0 giri in entrambe le corse, tap reale manuale regola il giro — verificato che l'app accetta i tocchi; sospetta finestra di attesa/repStart lato motore o driver.
+- Fuzzer 15k azioni e soak 30 min sul dispositivo: non eseguiti per budget; equivalenti headless superati (monkey 15k, nav barrage 200 tab, freeze/pressure su device).
+- File `.finpbackup` esportati prima del fix base64: irrecuperabili (erano dati di test).

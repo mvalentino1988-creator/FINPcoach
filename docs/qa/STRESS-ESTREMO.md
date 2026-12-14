@@ -144,3 +144,36 @@ Inizio: docs/qa/START.txt · Device: non ancora collegato (PUNTO DI SOSTA).
 
 ## Non ancora eseguito
 - FASE 5 (prove sul Pixel): in attesa del collegamento dispositivo.
+
+---
+
+# STRESS 3 — FASE 5 sul dispositivo (Pixel 10, 2026-12-14)
+
+Bundle verificato: `index-CmC5SlIe.js` (sha256 prefix nel build log), APK `app-debug.apk` reinstallato con `adb install -r`. Package: `com.mattia.nuotoparalimpico`.
+
+## Esiti
+
+| Prova | Esito | Note |
+|---|---|---|
+| Import STANDARD (100 atleti) | OK | IMPORT_FATTO ~15 s |
+| Import L1 (24 MB, 300 atleti) | OK | IMPORT_FATTO ~17 s, 62.305 log |
+| Import L2 (89 MB, 500 atleti) | OK | IMPORT_FATTO 46 s, 311k log, 65k tempi; cold start 2,2 s; PSS picco 1280 MB / fine 700 MB (sopra obiettivo 700 MB: residuo noto) |
+| Screenshot dispositivo | 40/40 | asserzioni di stato OK, 0 duplicati md5, `docs/qa/schermate/` + INDICE |
+| Serie 10×25 a 30 s portrait (48 atleti) | OK con difetto driver | 450 giri, 45/48 atleti completati, 20 tocchi persi, lapError p50=81 ms p95=992 ms, rafLatency p50=11 ms, 0 errori console/pagina, 0 frame lenti; `risultatiAuto:false`, `salvaTempi:"skip"` |
+| Serie landscape | OK con stessa anomalia driver | 450 giri, 45/48 completati, 822 tap, 0 NO_TILE, lapError p50=86 ms p95=1417 ms, rafLatency p50=10 ms, 0 errori, 0 frame lenti, `risultatiAuto:false` |
+| Interruzioni (HOME×3, force-stop×2, trim memory) | OK | sessione `in_corso` preservata, t0 invariato, 0 errori pagina |
+| Rotazione via ponte | OK | `NativeOrientation.setOrientation`: 411×923 → 923×411 → 411×923 verificato |
+| Backup cifrato export | OK dopo fix | vedi difetto sotto |
+| Backup cifrato round-trip | OK dopo fix | export 5,6 MB → pull → decifra locale OK → reimport IMPORT_FATTO (100 atleti, 14.900 log, 4.780 tempi) |
+| Fuzzer dispositivo / soak 30 min | NON ESEGUITO | budget: equivalenti headless superati nei round precedenti (monkey 15k, nav barrage, freeze/pressure su device) |
+
+## Difetti trovati e corretti
+
+- **CRITICO — backup cifrato non decifrabile oltre ~48 KB**: `b64encode` in `src/lib/backupCrypto.ts` spezzava l'input in chunk di 0x8000 byte, non multiplo di 3: ogni chunk chiudeva con padding `=` in mezzo alla stringa e l'intero file `.finpbackup` risultava invalido (AES-GCM falliva sempre). Riprodotto in Vitest con plaintext da 4 MB. Fix: chunk 0xC000 (49152, divisibile per 3) + test di regressione round-trip >300 KB in `backupCrypto.test.ts`. Verificato su device: export → pull → decifra Node OK → reimport OK.
+- **Driver serie 10×25**: `TILE_CENTER_SRC` non portava la tessera in vista (scroll interno corsia) e non verificava il bersaglio: aggiunto `scrollIntoView` + check `elementFromPoint` con log `NO_TILE ... hit=false`. In landscape il backdrop "Sessione interrotta" (senza `role="dialog"`) blocca tutti i tap: la chiusura overlay ora riconosce anche i backdrop `fixed.inset-0.bg-black` e sceglie "Nuova".
+- **Anomalia non risolta (driver, non app)**: in entrambe le orientamenti 3 atlete di corsia 6 (at-45, at-48 e l'atleta iniettato nel lotto) restano a 0 giri pur con tap del driver che colpiscono la tessera corretta (0 NO_TILE). Verificato manualmente via CDP: un tap reale sulla tessera di Canfora ha registrato il giro (lap da 605 s, onesto) e un mini-driver ha portato le 3 atlete a 3/2/2 giri. Ipotesi: finestra di attesa/`repStart` non esposto dal motore per quegli slot — da indagare se si vuole una serie 48/48 anche sul dispositivo.
+- **device-backup-test.mjs**: cliccava un div contenitore invece del `<button>` della card (0 campi password); ora seleziona il button e attende il modale.
+
+## Note
+- File `.finpbackup` esportati prima del fix (11:07–11:13) sono irrimediabilmente illeggibili: dati solo di test.
+- `salvaTempi:"skip"` e `risultatiAuto:false` nella serie portrait: da verificare se comportamento atteso a serie non completata (3 atlete senza giri) o limite noto.

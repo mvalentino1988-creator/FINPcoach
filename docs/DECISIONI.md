@@ -126,3 +126,6 @@ segnala i componenti come non provati a livello schermo.
 - Rotazione/font/tema/display piccolo sul device: emulati dentro la pagina (CDP Emulation + ponte NativeOrientation.setOrientation + html font-size), mai via settings/wm.
 - `am send-trim-memory` sostituito da Memory.simulatePressureNotification via CDP.
 - settings.sh eliminato; lib.sh reinstradato su adb-safe; _drift-bg.cjs eliminato (script una tantum con comandi vietati).
+- 2026-12-14: i file `.finpbackup` esportati prima del fix base64 (chunk 0x8000) sono considerati persi: erano dati sintetici di test, nessun dato reale compromesso.
+- 2026-12-14: soak 30 min e fuzzer 15k azioni sul dispositivo non eseguiti per budget: gli equivalenti headless (monkey 15k, nav barrage, freeze/pressure) erano già verdi; interruzioni reali (HOME/force-stop/trim) verificate su device.
+- 2026-12-14: nel driver serie si usa `scrollIntoView` + `elementFromPoint` prima di ogni tap: se la tessera non è effettivamente il bersaglio il tap viene saltato e ritentato (log NO_TILE ... hit=false) invece di finire su un'altra corsia.

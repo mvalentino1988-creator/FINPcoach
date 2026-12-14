@@ -207,6 +207,13 @@ export function validateAdbArgs(args) {
         return srest.length >= 1 && srest.length <= 2 && srest.every(a => RE_DOWNLOAD.test(a))
           ? { ok: true } : { ok: false, reason: 'ls: solo /sdcard/Download[/<nome>]' };
       }
+      // Letture diagnostiche pure (nessun effetto): usate da fase02 per la
+      // stima PSS dei processi dell'app. Documentate in DECISIONI.md.
+      // `rest.join(' ')` copre sia la forma a più argomenti sia quella con
+      // l'intero comando in un'unica stringa (uso adb shell).
+      const full = rest.join(' ');
+      if (/^ps( -A|-ef)?$/.test(full)) return { ok: true };
+      if (/^cat \/proc\/\d+\/(status|stat|cmdline)( 2>\/dev\/null)?$/.test(full)) return { ok: true };
       return { ok: false, reason: `shell ${sub}: non consentito` };
     }
 

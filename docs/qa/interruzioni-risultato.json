@@ -6,9 +6,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -18,9 +18,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -30,9 +30,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -42,9 +42,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -54,9 +54,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -65,9 +65,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     },
@@ -76,9 +76,9 @@
       "sessione": {
         "stato": "in_corso",
         "shiftMs": 0,
-        "t0": 1796297964500.5,
-        "laps": 0,
-        "nAt": 91,
+        "t0": 1797242015878.4,
+        "laps": 451,
+        "nAt": 48,
         "paused": null
       }
     }
@@ -86,17 +86,17 @@
   "inizio": {
     "stato": "in_corso",
     "shiftMs": 0,
-    "t0": 1796297964500.5,
-    "laps": 0,
-    "nAt": 91,
+    "t0": 1797242015878.4,
+    "laps": 451,
+    "nAt": 48,
     "paused": null
   },
   "fine": {
     "stato": "in_corso",
     "shiftMs": 0,
-    "t0": 1796297964500.5,
-    "laps": 0,
-    "nAt": 91,
+    "t0": 1797242015878.4,
+    "laps": 451,
+    "nAt": 48,
     "paused": null
   },
   "pageErrors": [],

@@ -1,4 +1,4 @@
-# Render audit — 2026-12-14T09:17:48.168Z
+# Render audit — 2026-12-14T10:55:29.224Z
 
 Viewport: 411x923 (portrait) e 923x411 (landscape), tema scuro, data finta 2026-11-19, dataset stress-100.
 

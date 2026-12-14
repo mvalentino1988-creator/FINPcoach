@@ -34,6 +34,11 @@ describe('adb-safe: comandi CONSENTITI', () => {
     ['reverse', '--remove', 'tcp:8080'],
     ['reverse', '--remove-all'],
     ['exec-out', 'screencap', '-p'],
+    ['shell', 'ps -A'],
+    ['shell', 'ps', '-A'],
+    ['shell', 'cat /proc/1234/status'],
+    ['shell', 'cat /proc/1234/status 2>/dev/null'],
+    ['shell', 'cat', '/proc/1234/cmdline'],
   ];
   it.each(allowed)('consente: %j', (...args: string[]) => {
     expect(ok(args)).toBe(true);
