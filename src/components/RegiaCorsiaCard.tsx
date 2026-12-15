@@ -207,7 +207,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
                   onPointerUp={onLongPressEnd}
                   onPointerLeave={onLongPressEnd}
                   onPointerCancel={onLongPressEnd}
-                  className={`regia-chip relative flex items-center gap-1 px-1 py-0 min-h-[30px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
+                  className={`regia-chip relative flex items-center gap-1 px-1 py-0 min-h-[48px] rounded-lg bg-surface-container-lowest border min-w-0 cursor-pointer transition active:scale-[0.98] ${
                     selezionato === id ? 'border-primary ring-2 ring-primary/30' : 'border-outline-variant/30'
                   }`}
                 >

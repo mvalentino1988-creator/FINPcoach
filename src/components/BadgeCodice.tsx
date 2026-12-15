@@ -30,7 +30,7 @@ export const BadgeCodice: React.FC<Props> = ({ codice, className = '' }) => {
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        className={`inline-flex items-center px-3.5 min-h-[44px] rounded-full border font-label-caps text-label-caps uppercase tracking-wider transition hover:opacity-90 hover:shadow-md active:scale-[0.97] shadow-sm ${tone} ${className}`}
+        className={`inline-flex min-w-[44px] items-center justify-center px-3.5 min-h-[44px] rounded-full border font-label-caps text-label-caps uppercase tracking-wider transition hover:opacity-90 hover:shadow-md active:scale-[0.97] shadow-sm ${tone} ${className}`}
         title="Clicca per info fisiologiche sul codice"
         aria-label={`Codice allenamento ${info.codice}: ${info.nome}. Tocca per i dettagli fisiologici.`}
       >

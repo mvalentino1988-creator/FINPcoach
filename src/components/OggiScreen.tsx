@@ -359,7 +359,7 @@ const OggiContent: React.FC = () => {
       <div className="flex items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-1.5 text-on-surface-variant font-label-caps uppercase tracking-wider min-w-0">
           <Calendar size={14} className="text-tertiary shrink-0" />
-          <span className="truncate">{dowNome} {formattaData(oggi)}</span>
+          <span className="whitespace-normal break-words leading-tight">{dowNome} {formattaData(oggi)}</span>
         </div>
         <button
           type="button"
@@ -377,7 +377,7 @@ const OggiContent: React.FC = () => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event('finp:open-backup'))}
-            className="flex-1 min-w-0 text-left text-xs font-semibold text-on-surface"
+            className="flex-1 min-w-0 min-h-[44px] text-left text-xs font-semibold text-on-surface"
           >
             {backupReminder.giorni == null
               ? 'Nessun backup: i dati sono solo su questo dispositivo.'
@@ -434,7 +434,7 @@ const OggiContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActivePopup('gare')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase"
               >
                 <Trophy size={14} className="text-tertiary-container" />
                 {prossimaGara ? `Gara tra ${prossimaGara.diffDays} gg` : 'Nessuna gara'}

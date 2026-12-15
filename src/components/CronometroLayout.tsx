@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Flag,
   ListOrdered,
@@ -12,6 +12,7 @@ import {
   RefreshCw,
   X,
   SlidersHorizontal,
+  MoreHorizontal,
 } from 'lucide-react';
 import {
   VascaSession,
@@ -31,6 +32,7 @@ interface Props {
   gridRef: React.RefObject<HTMLDivElement>;
   generalTimeRef: React.RefObject<HTMLOutputElement>;
   gridStyle: React.CSSProperties;
+  layoutOrient: 'portrait' | 'landscape';
   orientNotice: boolean;
   lanesVisibili: VascaLane[];
   laneCellH: (lane: VascaLane) => number;
@@ -77,13 +79,14 @@ interface Props {
 
 export const CronometroLayout: React.FC<Props> = ({
   s, now, inPronta, topBarRef, bottomBarRef, gridRef, generalTimeRef, gridStyle,
-  orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
+  layoutOrient, orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
   onOpenRipGlobal, onSwitchRegia, onNextSerie, hasNextSerie, corsiaFocus, onFocusCorsia,
   onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
   onToggleFermo, onReloadSync, onFine, onRequestReset, addLane, onLapGenerale,
   stopBtnHandlers, stopHold = false, onResume, onVia, undo, undoDepth, undoPulse, onExitPronta,
   overlays, sheetNode, summaryNode,
 }) => {
+  const [azioniAperte, setAzioniAperte] = useState(false);
   // In 'pronta' con composizione la vista e' "live": si nascondono i blocchi
   // "+ ATLETA"/"+ Corsia" (la composizione arriva dalla Regia) per dare
   // altezza alle tessere.
@@ -94,16 +97,17 @@ export const CronometroLayout: React.FC<Props> = ({
   const gridStyleVista = corsiaFocus == null
     ? gridStyle
     : { ...gridStyle, gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)' };
+  const focusLandscape = corsiaFocus != null && layoutOrient === 'landscape';
   return (
-  <div className="flex flex-col h-full min-h-0 w-full select-none bg-surface text-on-surface overflow-hidden">
+  <div className="relative flex flex-col h-full min-h-0 w-full select-none bg-surface text-on-surface overflow-hidden">
     {/* ============ BARRA SUPERIORE ============ */}
     <div
       ref={topBarRef}
-      className="shrink-0 flex items-center gap-0 px-0.5 py-0.5"
-      style={{ paddingTop: 'max(0.125rem, var(--safe-top, 0px))' }}
+      className={`shrink-0 flex items-center gap-0 px-0.5 ${focusLandscape ? 'py-0' : 'py-0.5'}`}
+      style={{ paddingTop: focusLandscape ? 'var(--safe-top, 0px)' : 'max(0.125rem, var(--safe-top, 0px))' }}
     >
       {onSwitchRegia && (
-        <button type="button" onClick={onSwitchRegia} className="shrink-0 h-9 w-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface" aria-label="Apri Regia" title="Apri Regia">
+        <button type="button" onClick={onSwitchRegia} className="shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface" aria-label="Apri Regia" title="Apri Regia">
           <SlidersHorizontal size={14} />
         </button>
       )}
@@ -123,7 +127,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenRipGlobal}
-        className="shrink-0 h-9 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 min-h-11 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
         aria-label="Ripartenza generale"
       >
         <Timer size={13} />
@@ -135,7 +139,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenSerie}
-        className="shrink-0 h-9 min-w-9 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
+        className="shrink-0 h-11 min-w-11 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
         aria-label="Serie di ripetizioni"
         title="Serie"
       >
@@ -152,7 +156,7 @@ export const CronometroLayout: React.FC<Props> = ({
           onClick={onReloadSync}
           aria-label="Ricarica composizione dalla Regia"
           title="Ricarica composizione dalla Regia"
-          className="shrink-0 h-9 w-9 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
+          className="hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high text-on-surface-variant items-center justify-center active:scale-95 transition"
         >
           <RefreshCw size={15} />
         </button>
@@ -163,7 +167,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onFine}
-          className="shrink-0 h-9 min-w-9 px-1.5 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
+          className="hidden sm:flex shrink-0 h-11 min-w-11 px-1.5 rounded-lg bg-surface-container-high text-on-surface items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
           aria-label="Fine sessione"
           title="Fine"
         >
@@ -175,7 +179,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExitPronta}
-          className="shrink-0 h-9 px-2 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[10px] font-bold whitespace-nowrap active:scale-95 transition"
+          className="hidden sm:flex shrink-0 h-11 min-w-11 px-2 rounded-lg bg-surface-container-high text-on-surface-variant items-center gap-1 text-[10px] font-bold whitespace-nowrap active:scale-95 transition"
           aria-label="Esci dalla vista cronometro"
         >
           <X size={13} /> Esci
@@ -187,7 +191,7 @@ export const CronometroLayout: React.FC<Props> = ({
         type="button"
         onClick={onRequestReset}
         aria-label="Azzera sessione"
-        className="shrink-0 h-9 w-9 rounded-lg bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
+        className="hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg bg-error-container/70 hover:bg-error-container text-on-error-container items-center justify-center active:scale-95 transition"
       >
         <RotateCcw size={15} />
       </button>
@@ -196,20 +200,55 @@ export const CronometroLayout: React.FC<Props> = ({
         onClick={undo}
         disabled={undoDepth === 0}
         aria-label="Annulla ultima azione"
-        className={`shrink-0 h-9 w-9 rounded-lg flex items-center justify-center border disabled:opacity-40 ${
+        className={`hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg items-center justify-center border disabled:opacity-40 ${
           undoPulse > 0 ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-high text-on-surface border-outline-variant/60'
         }`}
       >
         <Undo2 size={14} />
       </button>
+      <button
+        type="button"
+        onClick={() => setAzioniAperte(open => !open)}
+        aria-label="Altre azioni cronometro"
+        aria-expanded={azioniAperte}
+        className="sm:hidden shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center"
+      >
+        <MoreHorizontal size={18} />
+      </button>
     </div>
 
-    {!inPronta && lanesVisibili.length > 1 && (
+    {lanesVisibili.length > 1 && (
       <div className="shrink-0 flex items-center gap-1 px-1 overflow-hidden" aria-label="Vista corsie">
-        <button type="button" onClick={() => onFocusCorsia(null)} aria-pressed={corsiaFocus == null} className={`min-h-7 px-2 rounded-md text-[10px] font-bold ${corsiaFocus == null ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>Tutte</button>
+        <button type="button" onClick={() => onFocusCorsia(null)} aria-pressed={corsiaFocus == null} className={`min-h-11 min-w-11 px-2 rounded-md text-[10px] font-bold ${corsiaFocus == null ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>Tutte</button>
         {lanesVisibili.map(lane => (
-          <button key={lane.numero} type="button" onClick={() => onFocusCorsia(lane.numero)} aria-pressed={corsiaFocus === lane.numero} className={`min-h-7 min-w-8 px-1.5 rounded-md text-[10px] font-bold ${corsiaFocus === lane.numero ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>C{lane.numero}</button>
+          <button key={lane.numero} type="button" onClick={() => onFocusCorsia(lane.numero)} aria-pressed={corsiaFocus === lane.numero} className={`min-h-11 min-w-11 px-1.5 rounded-md text-[10px] font-bold ${corsiaFocus === lane.numero ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>C{lane.numero}</button>
         ))}
+      </div>
+    )}
+
+    {azioniAperte && (
+      <div className="absolute right-1 top-11 z-50 flex min-w-52 flex-col rounded-xl border border-outline-variant bg-surface-container-lowest p-1 shadow-float sm:hidden">
+        {inPronta && (
+          <button type="button" onClick={() => { onReloadSync(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+            Ricarica composizione
+          </button>
+        )}
+        {!inPronta && (
+          <button type="button" onClick={() => { onFine(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+            Fine sessione
+          </button>
+        )}
+        {inPronta && onExitPronta && (
+          <button type="button" onClick={() => { onExitPronta(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+            Esci dalla vista cronometro
+          </button>
+        )}
+        <button type="button" onClick={() => { onRequestReset(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold text-on-error-container">
+          Azzera sessione
+        </button>
+        <button type="button" disabled={undoDepth === 0} onClick={() => { undo(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold disabled:opacity-40">
+          Annulla ultima azione
+        </button>
       </div>
     )}
 
@@ -219,7 +258,7 @@ export const CronometroLayout: React.FC<Props> = ({
       </div>
     )}
 
-    {s.stato === 'ferma' && (
+    {s.stato === 'ferma' && !focusLandscape && (
       <div className="shrink-0 mx-1.5 mb-1 px-2.5 py-1.5 rounded-lg bg-warning-container/80 border border-warning/40 text-on-warning-container text-[12px] font-bold text-center uppercase tracking-wide">
         Cronometri fermi
       </div>
@@ -262,6 +301,7 @@ export const CronometroLayout: React.FC<Props> = ({
         const tileH = laneCellH(lane);
         const tileW = laneCellW();
         const compact = tileH < 68;
+        const denseOverview = corsiaFocus == null && tileH < 44;
         // Con corsie strette (griglia a 3+ colonne) il dettaglio completo
         // "C1 · 3/8 · 30s · +5s" non ci sta: resta "C1 · 3/8" e il popup
         // della corsia (tap sull'intestazione) mostra il dettaglio pieno.
@@ -272,36 +312,52 @@ export const CronometroLayout: React.FC<Props> = ({
             className="flex flex-col min-h-0 min-w-0 rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden"
           >
             {/* Intestazione corsia: una riga "C1 · 3/8 · 30s · +5s" */}
-            <button
-              type="button"
-              onClick={() => onOpenLaneSheet(lane)}
-              className="shrink-0 min-h-[36px] px-2 flex items-center gap-1 bg-surface-container-high/70 text-on-surface active:scale-[0.99] transition overflow-hidden"
-              aria-label={`Corsia ${lane.numero}`}
-            >
-              <span className="font-label-caps text-label-caps font-bold uppercase tracking-wider whitespace-nowrap">
-                C{lane.numero}
-              </span>
-              {s.serie?.targetLaps != null && (
-                <span className="text-[12px] font-bold text-primary whitespace-nowrap">
-                  · {lane.atleti.filter(a => a.fermo || a.laps.length >= (s.serie?.targetLaps ?? Infinity)).length}/{lane.atleti.length}
+            <div className="shrink-0 min-h-11 flex items-stretch bg-surface-container-high/70 text-on-surface">
+              <button
+                type="button"
+                onClick={() => denseOverview ? onFocusCorsia(lane.numero) : onOpenLaneSheet(lane)}
+                className="min-w-0 flex-1 min-h-11 px-2 flex items-center gap-1 overflow-hidden text-left"
+                aria-label={denseOverview ? `Apri corsia ${lane.numero}` : `Opzioni corsia ${lane.numero}`}
+                title={denseOverview ? 'Apri il focus corsia' : 'Opzioni corsia'}
+              >
+                <span className="font-label-caps text-label-caps font-bold uppercase tracking-wider whitespace-nowrap">
+                  C{lane.numero}
                 </span>
-              )}
-              {!headerCompatto && (
-                <>
+                {s.serie?.targetLaps != null && (
                   <span className="text-[12px] font-bold text-primary whitespace-nowrap">
-                    · {formatRipartenza(lane.ripartenzaCorsia ?? s.ripartenzaGenerale)}
+                    · {lane.atleti.filter(a => a.fermo || a.laps.length >= (s.serie?.targetLaps ?? Infinity)).length}/{lane.atleti.length}
                   </span>
-                  {lane.intervalloPartenza != null && lane.intervalloPartenza > 0 && (
-                    <span className="text-[12px] font-bold text-on-surface-variant whitespace-nowrap">· +{lane.intervalloPartenza}s</span>
-                  )}
-                </>
+                )}
+                {!headerCompatto && (
+                  <>
+                    <span className="text-[12px] font-bold text-primary whitespace-nowrap">
+                      · {formatRipartenza(lane.ripartenzaCorsia ?? s.ripartenzaGenerale)}
+                    </span>
+                    {lane.intervalloPartenza != null && lane.intervalloPartenza > 0 && (
+                      <span className="text-[12px] font-bold text-on-surface-variant whitespace-nowrap">· +{lane.intervalloPartenza}s</span>
+                    )}
+                  </>
+                )}
+                {denseOverview ? <ChevronDown size={14} className="ml-auto shrink-0" /> : <SlidersHorizontal size={14} className="ml-auto shrink-0" />}
+              </button>
+              {denseOverview && (
+                <button
+                  type="button"
+                  onClick={() => onOpenLaneSheet(lane)}
+                  aria-label={`Opzioni corsia ${lane.numero}`}
+                  className="h-11 min-w-11 flex items-center justify-center border-l border-outline-variant/40"
+                >
+                  <SlidersHorizontal size={14} />
+                </button>
               )}
-              <ChevronDown size={11} className="text-on-surface-variant ml-auto shrink-0" />
-            </button>
+            </div>
 
             {/* Le tessere condividono l'altezza disponibile senza minimi che
                 possano spingere la corsia oltre la griglia. */}
-            <div className="flex-1 min-h-0 flex flex-col gap-px px-0.5 py-0.5 overflow-hidden">
+            <div
+              className={`flex-1 min-h-0 overflow-hidden ${focusLandscape ? 'grid grid-cols-2 p-0' : 'flex flex-col gap-px px-0.5 py-0.5'}`}
+              style={focusLandscape ? { gridTemplateRows: `repeat(${Math.ceil(lane.atleti.length / 2)}, minmax(0, 1fr))` } : undefined}
+            >
               {lane.atleti.map(a => {
                 const tileHEff = Math.max(tileH, 0);
                 return (
@@ -326,6 +382,7 @@ export const CronometroLayout: React.FC<Props> = ({
                   onLongPress={() => onOpenAthleteSheet(lane.numero, a)}
                   onToggleStop={() => onToggleFermo(lane.numero, a.id)}
                   ignoredSignal={ignoredSignals[a.id] ?? 0}
+                  interactive={corsiaFocus != null || tileH >= 44}
                 />
                 </div>
                 );
@@ -373,8 +430,8 @@ export const CronometroLayout: React.FC<Props> = ({
     {/* ============ BARRA INFERIORE ============ */}
     <div
       ref={bottomBarRef}
-      className="shrink-0 flex items-stretch gap-1 px-1 pt-1"
-      style={{ paddingBottom: 'max(0.25rem, var(--safe-bottom, 0px))' }}
+      className={`shrink-0 flex items-stretch gap-1 px-1 ${focusLandscape ? 'pt-0' : 'pt-1'}`}
+      style={{ paddingBottom: focusLandscape ? '0px' : 'max(0.25rem, var(--safe-bottom, 0px))' }}
     >
       {hasNextSerie && (
         <button type="button" onClick={onNextSerie} className="min-w-0 px-2 min-h-12 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold text-[10px] leading-tight">

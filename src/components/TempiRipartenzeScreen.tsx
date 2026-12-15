@@ -159,7 +159,7 @@ export const TempiRipartenzeScreen: React.FC<Props> = ({
         <div className="min-w-0">
           <h2 className="font-headline-sm text-headline-sm text-on-surface">Tempi Gara &amp; Calcolo Ripartenze</h2>
           <p className="font-label-caps text-label-caps text-on-surface-variant truncate">
-            Cronsometria, tabelle di andatura e ripartenze A1–D
+            Cronometria, tabelle di andatura e ripartenze A1–D
           </p>
         </div>
       </div>

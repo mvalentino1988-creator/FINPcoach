@@ -44,6 +44,7 @@ interface AthleteCardProps {
   tileW: number;
   now: number;
   pronta: boolean;
+  interactive: boolean;
   registerNode: (id: string, kind: keyof TimerNodes) => (el: HTMLElement | null) => void;
   onTap: () => void;
   onLongPress: () => void;
@@ -52,7 +53,7 @@ interface AthleteCardProps {
 }
 
 export const AthleteCard: React.FC<AthleteCardProps> = ({
-  session, lane, athlete: a, compact, tileH, tileW, now, pronta, registerNode, onTap, onLongPress, onToggleStop, ignoredSignal,
+  session, lane, athlete: a, compact, tileH, tileW, now, pronta, interactive, registerNode, onTap, onLongPress, onToggleStop, ignoredSignal,
 }) => {
   const [prevIgnoredSignal, setPrevIgnoredSignal] = useState(ignoredSignal ?? 0);
   const [ignoredFlash, setIgnoredFlash] = useState(false);
@@ -177,22 +178,27 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
     </button>
   );
 
-  const tileHandlers = {
-    role: 'button' as const,
-    tabIndex: 0,
-    'aria-label': `${a.cognome}, ${a.laps.length} giri${a.targetLaps != null ? ` su ${a.targetLaps}` : ''}, ${meta.label}`,
-    onPointerDown: handlePointerDown,
-    onPointerUp: handlePointerUp,
-    onPointerLeave: clearPress,
-    onPointerCancel: clearPress,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        onTap();
+  const tileHandlers = interactive
+    ? {
+        role: 'button' as const,
+        tabIndex: 0,
+        'aria-label': `${a.cognome}, ${a.laps.length} giri${a.targetLaps != null ? ` su ${a.targetLaps}` : ''}, ${meta.label}`,
+        onPointerDown: handlePointerDown,
+        onPointerUp: handlePointerUp,
+        onPointerLeave: clearPress,
+        onPointerCancel: clearPress,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onTap();
+          }
+        },
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
       }
-    },
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-  };
+    : {
+        role: 'group' as const,
+        'aria-label': `${a.cognome}, ${a.laps.length} giri${a.targetLaps != null ? ` su ${a.targetLaps}` : ''}, ${meta.label}`,
+      };
   const tileBorder = `relative flex-1 min-h-0 rounded-lg border-l-4 bg-surface-container-lowest overflow-hidden active:scale-[0.99] transition ${
     status === 'in_ritardo' ? 'border-warning' : status === 'in_ripartenza' ? 'border-primary' : status === 'in_nuoto' ? 'border-secondary' : 'border-outline-variant'
   } ${ignoredFlash ? 'ring-2 ring-warning' : ''}`;

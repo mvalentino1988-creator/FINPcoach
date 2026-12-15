@@ -2737,9 +2737,8 @@ body.vasca-ready .orient-notice {
    REGIA — su schermi bassi (orientamento orizzontale) le sezioni superiori
    comprimono per lasciare spazio utile all'area corsie.
    ============================================================================ */
-/* REGIA — una schermata per 6 corsie x 8 atleti: si compatta l'header
-   pagina (titolo "Bordo Vasca" nascosto in Regia) e si riducono le altezze
-   fisse; in schermi bassi (landscape) la compressione e' piu' spinta. */
+/* REGIA — si compatta l'header pagina sui display bassi, senza ridurre i
+   target tattili dei comandi e delle righe atleta. */
 .regia-active .bordo-title {
   display: none;
 }
@@ -2755,31 +2754,31 @@ body.vasca-ready .orient-notice {
     display: none;
   }
   .regia-commands button {
-    min-height: 42px !important;
+    min-height: 48px !important;
   }
   .regia-tray-btn {
-    min-height: 42px !important;
+    min-height: 48px !important;
   }
   .regia-cta button {
-    min-height: 46px !important;
+    min-height: 48px !important;
   }
 }
 
 @media (max-height: 560px) {
   .regia-commands button {
-    min-height: 36px !important;
+    min-height: 48px !important;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
   .regia-tray-btn {
-    min-height: 34px !important;
+    min-height: 48px !important;
   }
   .regia-cta button {
-    min-height: 40px !important;
+    min-height: 48px !important;
     font-size: 13px;
   }
   .regia-chip {
-    min-height: 24px !important;
+    min-height: 48px !important;
     padding-top: 0;
     padding-bottom: 0;
   }

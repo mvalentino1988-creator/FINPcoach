@@ -416,6 +416,8 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
         if (applied) {
           applyOrientation(applied.mode);
           setLayoutOrient(applied.mode);
+        } else {
+          setLayoutOrient(window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait');
         }
         return;
       }
@@ -972,11 +974,14 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
       const rows = layoutOrient === 'landscape' ? 1 : C <= 3 ? 1 : C <= 6 ? 2 : 3;
       const gap = 6;
       const cellH = (cellHTotal - (rows - 1) * gap) / rows;
-      // L'header corsia reale è ~41px (min-h-40 + bordo): la stima deve
+      // Nel focus landscape gli atleti usano due colonne per mantenere righe
+      // ampie anche con otto persone nella stessa corsia.
+      const n = Math.max(1, lane.atleti.length);
+      const athleteRows = corsiaFocus != null && layoutOrient === 'landscape' ? Math.ceil(n / 2) : n;
+      // L'header corsia reale è ~45px: la stima deve
       // restare >= reale, altrimenti le tessere sono dimensionate per
       // un'altezza maggiore di quella disponibile e il testo viene tagliato.
-      const headerH = 38;
-      const n = Math.max(1, lane.atleti.length);
+      const headerH = 46;
       const gapA = 2;
       // In 'pronta' con composizione i controlli "+ ATLETA"/"+ Corsia" sono
       // nascosti (vista live): niente altezza extra da sottrarre.
@@ -985,9 +990,9 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
       const extraPronta = !nascondiControlli && sessionRef.current.stato === 'pronta' && lane.atleti.length > 0 ? 56 : 0;
       // Margine di sicurezza: la stima resta sotto l'altezza reale cosi'
       // il layout non va mai in overflow per differenze di 1-2px.
-      return Math.max(0, (cellH - headerH - extraPronta - gapA * (n - 1)) / n - 6);
+      return Math.max(0, (cellH - headerH - extraPronta - gapA * (athleteRows - 1)) / athleteRows - 6);
     },
-    [layoutOrient, laneCount, gridSize, sessionRef],
+    [layoutOrient, laneCount, corsiaFocus, gridSize, sessionRef],
   );
 
   const laneCellW = useCallback((): number => {
@@ -1085,6 +1090,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
       gridRef={gridRef}
       generalTimeRef={generalTimeRef}
       gridStyle={gridStyle}
+      layoutOrient={layoutOrient}
       orientNotice={orientNotice}
       lanesVisibili={lanesVisibili}
       laneCellH={laneCellH}

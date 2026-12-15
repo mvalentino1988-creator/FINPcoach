@@ -705,7 +705,8 @@ async function main() {
           let shot = null;
           if (inattesi.length === 0) {
             shot = join(OUT, `${nomeFile}.jpg`);
-            await page.screenshot({ path: shot, type: 'jpeg', quality: 72 });
+            const image = await page.screenshot({ type: 'jpeg', quality: 72 });
+            writeFileSync(shot, image);
           } else {
             console.log(`${nomeFile}: SCARTATO — dialogo inatteso ${JSON.stringify(inattesi)}`);
           }
@@ -727,7 +728,18 @@ async function main() {
       }
     }
   } finally {
-    await browser.close();
+    const process = browser.process();
+    const closed = await Promise.race([
+      browser.close().then(() => true, error => {
+        console.warn(`Chromium cleanup failed: ${error.message}`);
+        return false;
+      }),
+      new Promise(resolve => setTimeout(() => resolve(false), 5000)),
+    ]);
+    if (!closed && process?.exitCode === null) {
+      process.kill();
+      console.warn('Chromium cleanup timed out; stopped the renderer process.');
+    }
     srv.close();
   }
 

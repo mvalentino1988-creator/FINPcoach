@@ -883,7 +883,7 @@ export const PianoScreen: React.FC = () => {
                           <span className={`h-2 w-2 shrink-0 rounded-full ${isSelected ? 'bg-on-primary/80' : 'bg-status-live'}`} />
                         )}
                       </div>
-                      <span className={`mt-1 block truncate font-label-caps text-label-caps ${isSelected ? 'text-on-primary' : 'text-on-surface-variant'}`}>
+                      <span className={`mt-1 block whitespace-normal break-words leading-tight font-label-caps text-label-caps ${isSelected ? 'text-on-primary' : 'text-on-surface-variant'}`}>
                         {formattaData(ma.inizio)} – {formattaData(ma.fine)}
                       </span>
                     </button>
@@ -1011,7 +1011,7 @@ export const PianoScreen: React.FC = () => {
                               } ${isFocused && !isCurrentWeek ? 'ring-2 ring-secondary/40' : ''}`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className={`truncate font-label-caps text-label-caps uppercase ${isCurrentWeek ? 'text-on-primary' : 'text-on-surface-variant'}`}>
+                                <span className={`min-w-0 flex-1 whitespace-normal break-words leading-tight font-label-caps text-label-caps uppercase ${isCurrentWeek ? 'text-on-primary' : 'text-on-surface-variant'}`}>
                                   {formattaData(mi.inizio)} – {formattaData(mi.fine)}
                                 </span>
                                 {isCurrentWeek && <CircleDot size={13} className="shrink-0 text-on-primary" />}
@@ -1107,8 +1107,8 @@ export const PianoScreen: React.FC = () => {
                                     <Timer size={14} />
                                     <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">Slot</span>
                                   </div>
-                                  <p className="mt-1 truncate font-headline-sm text-headline-sm font-bold text-on-surface">
-                                    {mi.inizioHHMM && mi.fineHHMM ? `${mi.inizioHHMM}–${mi.fineHHMM}` : '—'}
+                                  <p className="mt-1 whitespace-normal break-words leading-tight font-headline-sm text-headline-sm font-bold text-on-surface">
+                                    {mi.inizioHHMM && mi.fineHHMM ? `${mi.inizioHHMM} – ${mi.fineHHMM}` : '—'}
                                   </p>
                                 </div>
                               </div>

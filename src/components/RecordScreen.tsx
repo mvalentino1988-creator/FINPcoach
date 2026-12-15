@@ -158,7 +158,7 @@ export const RecordScreen: React.FC = () => {
         type="button"
         onClick={() => setRecordInfo(r)}
         aria-label={`Dettagli del record ${r.tm}`}
-        className={`font-stat-timer-mobile text-[24px] sm:text-[28px] leading-none tracking-tight tabular-nums ${toneClass} hover:underline underline-offset-4 decoration-2 rounded`}
+        className={`inline-flex min-w-[44px] min-h-[44px] items-center justify-center font-stat-timer-mobile text-[24px] sm:text-[28px] leading-none tracking-tight tabular-nums ${toneClass} hover:underline underline-offset-4 decoration-2 rounded`}
       >
         {r.tm}
       </button>
@@ -410,7 +410,7 @@ export const RecordScreen: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setRecordInfo(record)}
-                          className="text-xs text-primary hover:underline underline-offset-2 tabular-nums"
+                          className="inline-flex min-w-[44px] min-h-[44px] items-center text-xs text-primary hover:underline underline-offset-2 tabular-nums"
                         >
                           {record.tm}
                         </button>
