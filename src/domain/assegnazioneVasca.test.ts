@@ -228,6 +228,21 @@ describe('assegnazioneVasca — suggerimento automatico', () => {
     const altri = out.corsie.filter(c => c.numero !== 1).flatMap(c => c.atletiIds).sort();
     expect(altri).toEqual([1, 2, 3, 4, 5, 6]);
   });
+
+  it('applica il focus specifico lasciando intatte corsie bloccate e limite per corsia', () => {
+    const atleti = Array.from({ length: 7 }, (_, i) => atleta(i + 1));
+    const a = nuovaAssegnazione(OGGI, 50, 3, atleti.map(x => x.id));
+    let out = assegnaAtleta(a, 7, 1)!;
+    out = impostaBloccoCorsia(out, 1, true)!;
+    const tempi = atleti.map(x => tempo(x.id, 7000 + x.id * 100));
+    out = applicaSuggerimento(out, atleti, tempi, 2, {
+      stile: 'STILE_LIBERO',
+      distanzaMetri: 100,
+    });
+    expect(corsiaPerNumero(out, 1)?.atletiIds).toEqual([7]);
+    expect(out.corsie.every(c => c.atletiIds.length <= 2)).toBe(true);
+    expect(out.corsie.flatMap(c => c.atletiIds)).toHaveLength(5);
+  });
 });
 
 function assegnareInCorsia(a: AssegnazioneVasca, atletaId: number, corsia: number): AssegnazioneVasca {

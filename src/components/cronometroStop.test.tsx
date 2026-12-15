@@ -86,8 +86,8 @@ describe('CronometroVasca — STOP generale', () => {
       expect(container.textContent).not.toMatch(/Cronometri fermi/);
     });
     expect(screen.queryByRole('alert')).toBeNull();
-    // Torna la barra LAP GENERALE / STOP.
-    expect([...container.querySelectorAll('button')].some(x => x.textContent?.includes('LAP GENERALE'))).toBe(true);
+    // Torna la barra LAP TUTTI / STOP.
+    expect([...container.querySelectorAll('button')].some(x => x.textContent?.includes('LAP TUTTI'))).toBe(true);
   });
 
   it('il toast sparisce dopo 5 secondi', async () => {

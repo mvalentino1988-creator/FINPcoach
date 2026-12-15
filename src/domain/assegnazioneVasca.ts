@@ -1,5 +1,9 @@
 import { Atleta, Tempo } from '../types';
-import { ordineAssegnazioneCorsie, suggerisciComposizioneCorsie } from './composizioneCorsie';
+import {
+  FocusEsercizioCorsia,
+  ordineAssegnazioneCorsie,
+  suggerisciDisposizioneOttimale,
+} from './composizioneCorsie';
 
 /**
  * Assegnazione Vasca: fonte unica di verità per corsie, presenze,
@@ -326,7 +330,8 @@ export function applicaSuggerimento(
   a: AssegnazioneVasca,
   atleti: Atleta[],
   tempi: Tempo[],
-  maxPerCorsia: number = MAX_ATLETI_CORISIA
+  maxPerCorsia: number = MAX_ATLETI_CORISIA,
+  esercizio?: FocusEsercizioCorsia | null
 ): AssegnazioneVasca {
   const giaNelleBloccate = new Set<number>();
   for (const c of a.corsie) {
@@ -349,7 +354,14 @@ export function applicaSuggerimento(
   // priorita' centro -> bordi e' dato da ordineAssegnazioneCorsie. La r-esima
   // corsia reale non bloccata (in ordine di centralita') riceve il blocco della
   // corsia virtuale con lo stesso rango.
-  const suggestion = suggerisciComposizioneCorsie(candidati, tempi, nonBloccate.length, null);
+  const suggestion = suggerisciDisposizioneOttimale(
+    candidati,
+    tempi,
+    nonBloccate.length,
+    null,
+    esercizio,
+    maxPerCorsia
+  );
   const ordineVirtuale = ordineAssegnazioneCorsie(nonBloccate.length);
   const perCorsia = new Map<number, number[]>();
   nonBloccate.forEach((numero, r) => perCorsia.set(numero, suggestion[ordineVirtuale[r]] ?? []));

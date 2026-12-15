@@ -1,4 +1,5 @@
-import { Atleta, Tempo } from '../types';
+import { Atleta, Stile, Tempo } from '../types';
+import { classeRecordPerStile, recordPerRiferimento } from './recordBenchmark';
 
 export type TipoLavoroCorsia = 'V' | 'M' | 'F' | 'N';
 
@@ -9,6 +10,17 @@ export interface ProfiloCorsiaAtleta {
   /** Distanza tipica in metri (massima distanza con tempo registrato). */
   distanzaTipicaMetri: number | null;
   tipoLavoro: TipoLavoroCorsia;
+}
+
+export interface FocusEsercizioCorsia {
+  stile: Stile;
+  distanzaMetri: number;
+  vascaMetri?: 25 | 50;
+}
+
+export interface ProfiloEsercizioCorsia extends ProfiloCorsiaAtleta {
+  fontePasso: 'specifico' | 'generale' | 'classe' | 'senza_tempi';
+  classeFINP: string | null;
 }
 
 const NUM_CORSIE_DEFAULT = 4;
@@ -49,12 +61,72 @@ function tipoDaDistanza(distanzaMetri: number | null): TipoLavoroCorsia {
  * Le distanze corte sono penalizzate (un 50m veloce non è un 100m), quelle lunghe
  * danno una capacità 100m leggermente più veloce della media della gara lunga.
  */
-function stimaPasso100m(centesimi: number, distanzaMetri: number): number {
+export function stimaPasso100m(centesimi: number, distanzaMetri: number): number {
   const esponente =
     distanzaMetri <= 50 ? 1.15 :
     distanzaMetri <= 100 ? 1.08 :
     distanzaMetri <= 200 ? 1.06 : 1.04;
   return Math.round(centesimi * Math.pow(100 / distanzaMetri, esponente));
+}
+
+/** Profilo di passo per l'esercizio selezionato, con fallback dichiarato. */
+export function profiloEsercizioCorsia(
+  atleta: Atleta,
+  tempi: Tempo[],
+  esercizio: FocusEsercizioCorsia
+): ProfiloEsercizioCorsia {
+  const validi = tempi.filter(t =>
+    t.atletaId === atleta.id && t.distanzaMetri > 0 && t.centesimi > 0
+  );
+  const specifici = validi.filter(t => t.stile === esercizio.stile);
+  const stessaDistanza = specifici.filter(t => t.distanzaMetri === esercizio.distanzaMetri);
+  const specificiScelti = stessaDistanza.length > 0 ? stessaDistanza : specifici;
+  const classeFINP = esercizio.stile === 'RANA'
+    ? atleta.classeSB != null ? `SB${atleta.classeSB}` : null
+    : esercizio.stile === 'MISTI'
+      ? atleta.classeSM != null ? `SM${atleta.classeSM}` : null
+      : atleta.classeS != null ? `S${atleta.classeS}` : null;
+
+  if (specificiScelti.length > 0) {
+    const passo100mCentesimi = Math.min(...specificiScelti.map(t => stimaPasso100m(t.centesimi, t.distanzaMetri)));
+    return {
+      atletaId: atleta.id,
+      passo100mCentesimi,
+      distanzaTipicaMetri: esercizio.distanzaMetri,
+      tipoLavoro: tipoDaDistanza(esercizio.distanzaMetri),
+      fontePasso: 'specifico',
+      classeFINP,
+    };
+  }
+
+  const generale = profiloCorsiaAtleta(atleta, validi);
+  if (generale.passo100mCentesimi == null && esercizio.distanzaMetri > 0) {
+    const classe = classeRecordPerStile(atleta, esercizio.stile);
+    if (classe) {
+      const riferimento = recordPerRiferimento(
+        'Italiano',
+        classe,
+        esercizio.stile,
+        esercizio.distanzaMetri,
+        esercizio.vascaMetri ?? 25
+      );
+      if (riferimento.centesimi != null) {
+        return {
+          atletaId: atleta.id,
+          passo100mCentesimi: stimaPasso100m(riferimento.centesimi, esercizio.distanzaMetri),
+          distanzaTipicaMetri: esercizio.distanzaMetri,
+          tipoLavoro: tipoDaDistanza(esercizio.distanzaMetri),
+          fontePasso: 'classe',
+          classeFINP,
+        };
+      }
+    }
+  }
+  return {
+    ...generale,
+    fontePasso: generale.passo100mCentesimi == null ? 'senza_tempi' : 'generale',
+    classeFINP,
+  };
 }
 
 /** Profilo veloce per la composizione delle corsie: usa solo i tempi, mai dati medici. */
@@ -131,6 +203,47 @@ export function suggerisciComposizioneCorsie(
     corsie[ordineCorsie[best]].push(p.atletaId);
   });
 
+  return corsie;
+}
+
+/**
+ * Raggruppa per passo dell'esercizio (o passo generale come fallback),
+ * distribuendo blocchi contigui per minimizzare lo scarto in corsia.
+ */
+export function suggerisciDisposizioneOttimale(
+  atleti: Atleta[],
+  tempi: Tempo[],
+  numeroCorsie: number = NUM_CORSIE_DEFAULT,
+  presentiIds?: Iterable<number> | null,
+  esercizio?: FocusEsercizioCorsia | null,
+  maxPerCorsia: number = 12
+): number[][] {
+  if (!esercizio) {
+    return suggerisciComposizioneCorsie(atleti, tempi, numeroCorsie, presentiIds);
+  }
+
+  const n = Math.max(1, Math.min(8, Math.round(numeroCorsie)));
+  const limite = Math.max(1, Math.min(12, Math.round(maxPerCorsia)));
+  const ammessi = presentiIds != null ? new Set(presentiIds) : null;
+  const profili = atleti
+    .filter(a => ammessi == null || ammessi.has(a.id))
+    .map(a => profiloEsercizioCorsia(a, tempi, esercizio));
+  const ordinati = [
+    ...profili.filter(p => p.fontePasso !== 'senza_tempi')
+      .sort((a, b) => a.passo100mCentesimi! - b.passo100mCentesimi! || a.atletaId - b.atletaId),
+    ...profili.filter(p => p.fontePasso === 'senza_tempi')
+      .sort((a, b) => a.atletaId - b.atletaId),
+  ];
+  const corsie: number[][] = Array.from({ length: n }, () => []);
+  const ordine = ordineAssegnazioneCorsie(n);
+  let offset = 0;
+  for (let i = 0; i < n && offset < ordinati.length; i++) {
+    const corsieRimaste = n - i;
+    const atletiRimasti = ordinati.length - offset;
+    const inQuestaCorsia = Math.min(limite, Math.ceil(atletiRimasti / corsieRimaste));
+    corsie[ordine[i]].push(...ordinati.slice(offset, offset + inQuestaCorsia).map(p => p.atletaId));
+    offset += inQuestaCorsia;
+  }
   return corsie;
 }
 

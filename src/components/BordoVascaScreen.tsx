@@ -81,7 +81,7 @@ export const BordoVascaScreen: React.FC = () => {
       {/* Entrambe le viste restano montate: la sessione, i timer e le partenze
           automatiche continuano a funzionare anche con la Regia aperta. */}
       <div className={`flex-1 min-h-0 flex-col ${vista === 'cronometro' ? 'flex' : 'hidden'}`}>
-        <CronometroVasca attivo={vista === 'cronometro'} />
+        <CronometroVasca attivo={vista === 'cronometro'} onSwitchRegia={() => setVista('regia')} />
       </div>
       <div className={`flex-1 min-h-0 overflow-hidden flex-col ${vista === 'regia' ? 'flex' : 'hidden'}`}>
         <RegiaTecnicaCorsie />

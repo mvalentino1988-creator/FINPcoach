@@ -180,10 +180,17 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   const tileHandlers = {
     role: 'button' as const,
     tabIndex: 0,
+    'aria-label': `${a.cognome}, ${a.laps.length} giri${a.targetLaps != null ? ` su ${a.targetLaps}` : ''}, ${meta.label}`,
     onPointerDown: handlePointerDown,
     onPointerUp: handlePointerUp,
     onPointerLeave: clearPress,
     onPointerCancel: clearPress,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        onTap();
+      }
+    },
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
   const tileBorder = `relative flex-1 min-h-0 rounded-lg border-l-4 bg-surface-container-lowest overflow-hidden active:scale-[0.99] transition ${
@@ -280,19 +287,17 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         <span ref={bindTimeNode('short')} className="font-stat-timer text-on-surface tabular-nums shrink-0 whitespace-nowrap" style={{ fontSize: wEff < 95 ? 10 : 12 }}>
           —
         </span>
+        <span className="text-[10px] font-bold text-on-surface-variant tabular-nums shrink-0 leading-none">
+          {a.targetLaps != null ? `${a.laps.length}/${a.targetLaps}` : a.laps.length}
+        </span>
+        <span aria-hidden className={`text-[12px] leading-none shrink-0 ${meta.cls}`} title={meta.label}>{meta.symbol}</span>
       </div>
     );
   }
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={clearPress}
-      onPointerCancel={clearPress}
-      onContextMenu={e => e.preventDefault()}
+      {...tileHandlers}
       className={`relative flex-1 min-h-0 rounded-lg bg-surface-container-lowest border border-outline-variant/50 px-1.5 py-1 flex flex-col justify-between overflow-hidden active:scale-[0.99] transition ${ignoredFlash ? 'ring-2 ring-warning' : ''}`}
     >
       {/* 1) Cognome (iniziale): a tutta larghezza meno il tasto ■;

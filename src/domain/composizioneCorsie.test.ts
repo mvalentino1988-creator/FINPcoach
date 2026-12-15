@@ -1,6 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Atleta, Tempo } from '../types';
-import { ordineAssegnazioneCorsie, passoMedioCorsia, profiloCorsiaAtleta, suggerisciComposizioneCorsie, tipoPrevalenteCorsia } from './composizioneCorsie';
+import { RecordFINP, RecordService } from './recordService';
+import {
+  ordineAssegnazioneCorsie,
+  passoMedioCorsia,
+  profiloCorsiaAtleta,
+  profiloEsercizioCorsia,
+  suggerisciComposizioneCorsie,
+  suggerisciDisposizioneOttimale,
+  tipoPrevalenteCorsia,
+} from './composizioneCorsie';
 
 const atleta = (id: number, nome = `A${id}`): Atleta => ({
   id,
@@ -25,6 +34,7 @@ const tempo = (atletaId: number, distanzaMetri: number, centesimi: number): Temp
 });
 
 describe('composizioneCorsie', () => {
+  afterEach(() => vi.restoreAllMocks());
   it('stima il passo 100m e il tipo di lavoro dai tempi', () => {
     const p = profiloCorsiaAtleta(atleta(1), [tempo(1, 100, 9000), tempo(1, 200, 21000)]);
     expect(p.passo100mCentesimi).toBe(9000);
@@ -92,5 +102,71 @@ describe('composizioneCorsie', () => {
     expect(due).toHaveLength(2);
     expect(due.flat().sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
     expect(Math.max(...due.map(c => c.length)) - Math.min(...due.map(c => c.length))).toBeLessThanOrEqual(1);
+  });
+
+  it('raggruppa sullo stile target e indica passo generale o assenza di tempi', () => {
+    const atleti = [
+      { ...atleta(1), classeS: 7 },
+      { ...atleta(2), classeSB: 6 },
+      { ...atleta(3), classeSM: 5 },
+      atleta(4),
+    ];
+    const tempi = [
+      tempo(1, 100, 7000),
+      { ...tempo(2, 100, 9000), stile: 'RANA' as const },
+      { ...tempo(3, 100, 11000), stile: 'MISTI' as const },
+    ];
+    const focus = { stile: 'RANA' as const, distanzaMetri: 100 };
+    const profili = atleti.map(a => profiloEsercizioCorsia(a, tempi, focus));
+    expect(profili.map(p => p.classeFINP)).toEqual([null, 'SB6', null, null]);
+    expect(profili.map(p => p.fontePasso)).toEqual(['generale', 'specifico', 'generale', 'senza_tempi']);
+
+    const corsie = suggerisciDisposizioneOttimale(atleti, tempi, 2, undefined, focus, 2);
+    expect(corsie.flat().sort()).toEqual([1, 2, 3, 4]);
+    expect(corsie).toHaveLength(2);
+  });
+
+  it('ordina i nuotatori per passo target prima di riempire le corsie', () => {
+    const atleti = [atleta(1), atleta(2), atleta(3), atleta(4)];
+    const tempi = [
+      { ...tempo(1, 100, 9000), stile: 'RANA' as const },
+      { ...tempo(2, 100, 6000), stile: 'RANA' as const },
+      { ...tempo(3, 100, 8000), stile: 'RANA' as const },
+      { ...tempo(4, 100, 7000), stile: 'RANA' as const },
+    ];
+    const corsie = suggerisciDisposizioneOttimale(
+      atleti,
+      tempi,
+      2,
+      undefined,
+      { stile: 'RANA', distanzaMetri: 100 },
+      2
+    );
+    expect(corsie.flat().sort()).toEqual([1, 2, 3, 4]);
+    const corsiaVeloce = corsie.find(c => c.includes(2));
+    expect(corsiaVeloce).toContain(4);
+  });
+
+  it('usa la classe S, SB o SM per stimare il passo quando mancano tempi', () => {
+    const records: RecordFINP[] = [
+      { v: 50, g: 'M', ev: '100 Stile Libero', cl: 'S7', t: 'ITA', cat: 'Assoluto', tm: '01:10.00', d: null, y: null, n: null, l: null, dt: null, m: null },
+      { v: 50, g: 'M', ev: '100 Rana', cl: 'SB6', t: 'ITA', cat: 'Assoluto', tm: '01:20.00', d: null, y: null, n: null, l: null, dt: null, m: null },
+      { v: 50, g: 'M', ev: '100 Misti', cl: 'SM5', t: 'ITA', cat: 'Assoluto', tm: '01:30.00', d: null, y: null, n: null, l: null, dt: null, m: null },
+    ];
+    vi.spyOn(RecordService, 'tutti').mockReturnValue(records);
+    const atleti = [
+      { ...atleta(1), classeS: 7 },
+      { ...atleta(2), classeSB: 6 },
+      { ...atleta(3), classeSM: 5 },
+    ];
+    const stili = ['STILE_LIBERO', 'RANA', 'MISTI'] as const;
+    const profili = atleti.map((a, i) => profiloEsercizioCorsia(a, [], {
+      stile: stili[i],
+      distanzaMetri: 100,
+      vascaMetri: 50,
+    }));
+    expect(profili.map(p => p.fontePasso)).toEqual(['classe', 'classe', 'classe']);
+    expect(profili.map(p => p.classeFINP)).toEqual(['S7', 'SB6', 'SM5']);
+    expect(profili.every(p => p.passo100mCentesimi != null)).toBe(true);
   });
 });

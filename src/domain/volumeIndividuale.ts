@@ -1,6 +1,6 @@
 import { Assenza, Atleta, Microciclo, VolumeAtleta } from '../types';
 import { addDays, daysBetween, previousOrSameMonday, weeksBetween } from './dateUtils';
-import { assenzaCopreAmbito, isAssenteInData } from './assenze';
+import { assenzaCopreAmbito, giorniAssentiInPeriodo } from './assenze';
 
 export class VolumeIndividuale {
   /**
@@ -9,10 +9,15 @@ export class VolumeIndividuale {
    * assenze di almeno 14 giorni (60% nella settimana del rientro, 80% nella successiva).
    */
   static settimana(micro: Microciclo, atleta: Atleta, assenze: Assenza[]): VolumeAtleta {
-    const giorni = Array.from({ length: 7 }, (_, i) => addDays(micro.inizio, i));
-    const assenti = giorni.filter(d =>
-      isAssenteInData(atleta.id, d, assenze, 'ALLENAMENTO')
-    ).length;
+    const assenzeAllenamento = assenze.filter(a =>
+      a.atletaId === atleta.id && assenzaCopreAmbito(a, 'ALLENAMENTO')
+    );
+    const assenti = giorniAssentiInPeriodo(
+      atleta.id,
+      micro.inizio,
+      addDays(micro.inizio, 6),
+      assenzeAllenamento,
+    );
 
     if (assenti === 7) {
       return { metri: 0, note: ['assente tutta la settimana'] };
@@ -30,7 +35,6 @@ export class VolumeIndividuale {
     }
 
     // Solo le assenze che coprono l'allenamento contano per il rientro.
-    const assenzeAllenamento = assenze.filter(a => assenzaCopreAmbito(a, 'ALLENAMENTO'));
     let rientro = 1.0;
     for (const a of assenzeAllenamento) {
       const dur = daysBetween(a.dal, a.al) + 1;

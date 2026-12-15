@@ -39,8 +39,15 @@ import { beep, vibrate } from '../lib/beep';
 import { cloneSession, useVascaSession } from '../data/VascaSessionContext';
 import { leggiSessioneVasca, VASCA_SESSION_KEY } from '../lib/vascaSessione';
 import { kvDel } from '../data/kvStore';
-import { todayISO } from '../domain/dateUtils';
+import { formattaData, todayISO } from '../domain/dateUtils';
 import { presentiEffettiviInData } from '../domain/assenze';
+import { FINPStorage } from '../data/storage';
+import {
+  EsercizioSerie,
+  prossimoEsercizio,
+  serieDaTesto,
+} from '../domain/pianoSerieCronometro';
+import { secondi5 } from '../domain/assegnazioneVasca';
 import { SheetHost, SummaryOverlay, SheetKind, TimerNodes } from './cronometroParts';
 import { CronometroLayout } from './CronometroLayout';
 
@@ -113,7 +120,7 @@ function buildLanesDaAssegnazione(
 
 
 
-export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true }) => {
+export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () => void }> = ({ attivo = true, onSwitchRegia }) => {
   const { atleti, tempi, stagione, assenze, aggiungiTempo, assegnazioneVasca, salvaAssegnazioneVasca, parametriOggi, impostaOverrideSeduta } = useApp();
   // 'attivo' governa il possesso dell'orientamento (vedi effetto orientamento).
   const vascaMetri: 25 | 50 = stagione?.vascaMetri === 25 ? 25 : 50;
@@ -168,6 +175,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const desktopRef = useRef(false);
   const didMountEvalRef = useRef(false);
   const [ignoredSignals, setIgnoredSignals] = useState<Record<string, number>>({});
+  const [corsiaFocus, setCorsiaFocus] = useState<number | null>(null);
 
   // -------------------------------------------------------------------------
   // Wake lock durante la permanenza nella schermata
@@ -243,6 +251,11 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   // -------------------------------------------------------------------------
 
   const oggi = todayISO();
+  const eserciziSchedaOggi = useMemo<EsercizioSerie[]>(() => {
+    const dataIt = formattaData(oggi);
+    const workout = FINPStorage.getCustomWorkouts().find(w => w.data === dataIt || w.data === oggi);
+    return workout?.testo ? serieDaTesto(workout.testo) : [];
+  }, [oggi]);
   const assegnazioneCorrente = assegnazioneVasca && assegnazioneVasca.data === oggi ? assegnazioneVasca : null;
   const [syncNonce, setSyncNonce] = useState(0);
   const lastSyncSigRef = useRef('');
@@ -585,7 +598,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       pushUndo();
       const s = cloneSession(sessionRef.current);
       s.serie = {
-        id: s.serie?.id ?? nextId('serie'),
+        id: cfg.nuovoBlocco ? nextId('serie') : s.serie?.id ?? nextId('serie'),
         nome: cfg.nome,
         targetLaps: cfg.targetLaps,
         distanzaMetri: cfg.distanzaMetri,
@@ -594,13 +607,28 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       };
       s.ripartenzaGenerale = cfg.ripartenzaGenerale;
       for (const l of s.lanes) {
+        if (cfg.nuovoBlocco) l.pendingAuto = null;
         if (cfg.scope === 'tutti' || l.intervalloPartenza == null) {
           l.intervalloPartenza = cfg.intervalloPartenza;
         }
         if (cfg.scope === 'tutti') l.ripartenzaCorsia = null;
         for (const a of l.atleti) {
+          if (cfg.nuovoBlocco) {
+            a.repStart = null;
+            a.restUntil = null;
+            a.lastRepStart = null;
+            a.primoVia = null;
+            a.started = false;
+            a.fermo = false;
+            a.laps = [];
+            a.autoAnchorT = null;
+            a.autoWarned = false;
+            a.autoLate = false;
+          }
           a.targetLaps = cfg.targetLaps;
           if (cfg.scope === 'tutti') a.ripartenzaAtleta = null;
+          const ripAtleta = cfg.ripartenzeAtleta?.[a.atletaId ?? -1];
+          if (ripAtleta != null) a.ripartenzaAtleta = secondi5(ripAtleta);
         }
       }
       sessionRef.current = s;
@@ -623,13 +651,35 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
                 ? cfg.intervalloPartenza
                 : (c.intervalloPartenza ?? cfg.intervalloPartenza),
           })),
-          ripartenzeAtleta: cfg.scope === 'tutti' ? {} : a.ripartenzeAtleta,
+          ripartenzeAtleta: cfg.scope === 'tutti'
+            ? { ...(cfg.ripartenzeAtleta ?? {}) }
+            : { ...a.ripartenzeAtleta, ...(cfg.ripartenzeAtleta ?? {}) },
         };
+        for (const [id, valore] of Object.entries(a.ripartenzeAtleta)) {
+          a.ripartenzeAtleta[Number(id)] = secondi5(valore);
+        }
         salvaAssegnazioneVasca(a);
       }
     },
     [assegnazioneCorrente, bump, noteAction, pushUndo, salvaAssegnazioneVasca, sessionRef, setSession],
   );
+
+  const handleProssimaSerie = useCallback(() => {
+    const corrente = sessionRef.current;
+    const prossima = prossimoEsercizio(corrente.serie, eserciziSchedaOggi);
+    if (!prossima) return;
+    const cfg: SerieConfig = {
+      nome: prossima.esercizio.nome,
+      targetLaps: prossima.esercizio.ripetizioni ?? null,
+      distanzaMetri: prossima.esercizio.distanzaMetri,
+      stile: prossima.esercizio.stile,
+      ripartenzaGenerale: prossima.esercizio.ripartenzaSecondi ?? corrente.ripartenzaGenerale,
+      intervalloPartenza: null,
+      scope: 'non_personalizzati',
+      nuovoBlocco: true,
+    };
+    applySerie(cfg);
+  }, [applySerie, eserciziSchedaOggi, sessionRef]);
 
   // Apertura automatica dei risultati a serie completata + storico.
   useEffect(() => {
@@ -898,9 +948,10 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   // Layout
   // -------------------------------------------------------------------------
 
-  const laneCount = session.stato === 'pronta'
+  const laneCountTotale = session.stato === 'pronta'
     ? session.lanes.length
     : session.lanes.filter(l => l.atleti.length > 0).length;
+  const laneCount = corsiaFocus == null ? laneCountTotale : 1;
 
   const gridStyle = useMemo<React.CSSProperties>(() => {
     const C = Math.max(1, laneCount);
@@ -967,6 +1018,7 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
   const now = sessionNow(s);
   const inPronta = s.stato === 'pronta';
   const lanesVisibili = s.lanes.filter(l => l.atleti.length > 0 || inPronta);
+  const prossimaSerie = prossimoEsercizio(s.serie, eserciziSchedaOggi);
 
   // STOP: tocco singolo = stop immediato di tutti i cronometri (veloce a
   // bordo vasca) + toast "Cronometri fermati · Annulla" per 5 s. La
@@ -1040,6 +1092,11 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
       registerNode={registerNode}
       ignoredSignals={ignoredSignals}
       onOpenRipGlobal={() => setSheet({ type: 'ripGlobal' })}
+      onSwitchRegia={onSwitchRegia}
+      onNextSerie={handleProssimaSerie}
+      hasNextSerie={prossimaSerie != null}
+      corsiaFocus={corsiaFocus}
+      onFocusCorsia={setCorsiaFocus}
       onOpenSerie={() => setSerieOpen(true)}
       onOpenLaneSheet={lane => setSheet({ type: 'lane', lane })}
       onOpenPicker={lane => setSheet({ type: 'picker', lane })}
@@ -1168,6 +1225,10 @@ export const CronometroVasca: React.FC<{ attivo?: boolean }> = ({ attivo = true 
           onApply={applySerie}
           onClose={() => setSerieOpen(false)}
           onApriStorico={() => { setSerieOpen(false); setStoricoOpen(true); }}
+          eserciziScheda={eserciziSchedaOggi}
+          atleti={atleti}
+          tempi={tempi}
+          vascaMetri={vascaMetri}
         />
       )}
 

@@ -11,6 +11,7 @@ import {
   ChevronDown,
   RefreshCw,
   X,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   VascaSession,
@@ -37,6 +38,11 @@ interface Props {
   registerNode: (athleteId: string, kind: keyof TimerNodes) => (el: HTMLElement | null) => void;
   ignoredSignals: Record<string, number>;
   onOpenRipGlobal: () => void;
+  onSwitchRegia?: () => void;
+  onNextSerie: () => void;
+  hasNextSerie: boolean;
+  corsiaFocus: number | null;
+  onFocusCorsia: (numero: number | null) => void;
   onOpenSerie: () => void;
   onOpenLaneSheet: (lane: VascaLane) => void;
   onOpenPicker: (lane: VascaLane) => void;
@@ -72,7 +78,8 @@ interface Props {
 export const CronometroLayout: React.FC<Props> = ({
   s, now, inPronta, topBarRef, bottomBarRef, gridRef, generalTimeRef, gridStyle,
   orientNotice, lanesVisibili, laneCellH, laneCellW, registerNode, ignoredSignals,
-  onOpenRipGlobal, onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
+  onOpenRipGlobal, onSwitchRegia, onNextSerie, hasNextSerie, corsiaFocus, onFocusCorsia,
+  onOpenSerie, onOpenLaneSheet, onOpenPicker, onOpenAthleteSheet, onCardTap,
   onToggleFermo, onReloadSync, onFine, onRequestReset, addLane, onLapGenerale,
   stopBtnHandlers, stopHold = false, onResume, onVia, undo, undoDepth, undoPulse, onExitPronta,
   overlays, sheetNode, summaryNode,
@@ -81,14 +88,25 @@ export const CronometroLayout: React.FC<Props> = ({
   // "+ ATLETA"/"+ Corsia" (la composizione arriva dalla Regia) per dare
   // altezza alle tessere.
   const nascondiControlliPronta = inPronta && lanesVisibili.some(l => l.atleti.length > 0);
+  const corsieInVista = corsiaFocus == null
+    ? lanesVisibili
+    : lanesVisibili.filter(l => l.numero === corsiaFocus);
+  const gridStyleVista = corsiaFocus == null
+    ? gridStyle
+    : { ...gridStyle, gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)' };
   return (
   <div className="flex flex-col h-full min-h-0 w-full select-none bg-surface text-on-surface overflow-hidden">
     {/* ============ BARRA SUPERIORE ============ */}
     <div
       ref={topBarRef}
-      className="shrink-0 flex items-center gap-1 px-1 pb-1.5"
-      style={{ paddingTop: 'max(0.375rem, calc(var(--safe-top, 0px) + 0.125rem))' }}
+      className="shrink-0 flex items-center gap-0 px-0.5 py-0.5"
+      style={{ paddingTop: 'max(0.125rem, var(--safe-top, 0px))' }}
     >
+      {onSwitchRegia && (
+        <button type="button" onClick={onSwitchRegia} className="shrink-0 h-9 w-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface" aria-label="Apri Regia" title="Apri Regia">
+          <SlidersHorizontal size={14} />
+        </button>
+      )}
       <span
         className={`w-2 h-2 rounded-full shrink-0 ${s.stato === 'in_corso' ? 'bg-status-live animate-pulse' : s.stato === 'ferma' ? 'bg-warning' : 'bg-outline'}`}
         aria-hidden
@@ -96,7 +114,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <output
         ref={generalTimeRef}
         aria-label="Tempo generale"
-        className="font-stat-timer-mobile text-base sm:text-2xl font-bold tabular-nums text-primary leading-none whitespace-nowrap"
+        className="font-stat-timer-mobile text-[14px] sm:text-xl font-bold tabular-nums text-primary leading-none whitespace-nowrap"
       >
         00:00.00
       </output>
@@ -105,7 +123,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenRipGlobal}
-        className="shrink-0 h-11 px-2 rounded-xl bg-surface-container border border-outline-variant/60 text-[12px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 h-9 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
         aria-label="Ripartenza generale"
       >
         <Timer size={13} />
@@ -117,11 +135,12 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenSerie}
-        className="shrink-0 h-11 w-11 rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center active:scale-95 transition"
+        className="shrink-0 h-9 min-w-9 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
         aria-label="Serie di ripetizioni"
         title="Serie"
       >
-        <ListOrdered size={15} />
+        <ListOrdered size={13} />
+        {s.serie?.nome && <span className="hidden sm:inline max-w-16 truncate">{s.serie.nome}</span>}
       </button>
 
       <div className="flex-1" />
@@ -133,7 +152,7 @@ export const CronometroLayout: React.FC<Props> = ({
           onClick={onReloadSync}
           aria-label="Ricarica composizione dalla Regia"
           title="Ricarica composizione dalla Regia"
-          className="shrink-0 h-11 w-11 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
+          className="shrink-0 h-9 w-9 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition"
         >
           <RefreshCw size={15} />
         </button>
@@ -144,11 +163,11 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onFine}
-          className="shrink-0 h-11 w-11 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition"
+          className="shrink-0 h-9 min-w-9 px-1.5 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
           aria-label="Fine sessione"
           title="Fine"
         >
-          <Flag size={15} />
+          <Flag size={13} /> <span className="hidden sm:inline">Fine</span>
         </button>
       )}
       {/* Esci dalla vista live (solo in 'pronta': ripristina header/nav) */}
@@ -156,7 +175,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExitPronta}
-          className="shrink-0 h-11 px-2.5 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[12px] font-bold whitespace-nowrap active:scale-95 transition"
+          className="shrink-0 h-9 px-2 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center gap-1 text-[10px] font-bold whitespace-nowrap active:scale-95 transition"
           aria-label="Esci dalla vista cronometro"
         >
           <X size={13} /> Esci
@@ -168,11 +187,31 @@ export const CronometroLayout: React.FC<Props> = ({
         type="button"
         onClick={onRequestReset}
         aria-label="Azzera sessione"
-        className="shrink-0 h-11 w-11 rounded-xl bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
+        className="shrink-0 h-9 w-9 rounded-lg bg-error-container/70 hover:bg-error-container text-on-error-container flex items-center justify-center active:scale-95 transition"
       >
         <RotateCcw size={15} />
       </button>
+      <button
+        type="button"
+        onClick={undo}
+        disabled={undoDepth === 0}
+        aria-label="Annulla ultima azione"
+        className={`shrink-0 h-9 w-9 rounded-lg flex items-center justify-center border disabled:opacity-40 ${
+          undoPulse > 0 ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-high text-on-surface border-outline-variant/60'
+        }`}
+      >
+        <Undo2 size={14} />
+      </button>
     </div>
+
+    {!inPronta && lanesVisibili.length > 1 && (
+      <div className="shrink-0 flex items-center gap-1 px-1 overflow-hidden" aria-label="Vista corsie">
+        <button type="button" onClick={() => onFocusCorsia(null)} aria-pressed={corsiaFocus == null} className={`min-h-7 px-2 rounded-md text-[10px] font-bold ${corsiaFocus == null ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>Tutte</button>
+        {lanesVisibili.map(lane => (
+          <button key={lane.numero} type="button" onClick={() => onFocusCorsia(lane.numero)} aria-pressed={corsiaFocus === lane.numero} className={`min-h-7 min-w-8 px-1.5 rounded-md text-[10px] font-bold ${corsiaFocus === lane.numero ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>C{lane.numero}</button>
+        ))}
+      </div>
+    )}
 
     {orientNotice && (
       <div className="orient-notice shrink-0 mx-1.5 mb-1 px-2.5 py-1 rounded-lg bg-warning-container text-on-warning-container text-[12px] font-semibold text-center">
@@ -190,9 +229,9 @@ export const CronometroLayout: React.FC<Props> = ({
     <div
       ref={gridRef}
       className="flex-1 min-h-0 grid gap-1 px-0.5"
-      style={gridStyle}
+      style={gridStyleVista}
     >
-      {inPronta && lanesVisibili.every(l => l.atleti.length === 0) && (
+      {inPronta && corsieInVista.every(l => l.atleti.length === 0) && (
         <div className="col-span-full row-span-full min-h-0 flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-outline-variant/70 bg-surface-container-low/50 p-4 text-center">
           <Timer size={28} className="text-on-surface-variant" />
           <div className="max-w-[260px]">
@@ -219,7 +258,7 @@ export const CronometroLayout: React.FC<Props> = ({
           </div>
         </div>
       )}
-      {!(inPronta && lanesVisibili.every(l => l.atleti.length === 0)) && lanesVisibili.map(lane => {
+      {!(inPronta && corsieInVista.every(l => l.atleti.length === 0)) && corsieInVista.map(lane => {
         const tileH = laneCellH(lane);
         const tileW = laneCellW();
         const compact = tileH < 68;
@@ -260,20 +299,16 @@ export const CronometroLayout: React.FC<Props> = ({
               <ChevronDown size={11} className="text-on-surface-variant ml-auto shrink-0" />
             </button>
 
-            {/* Atleti: le tessere crescono (flex) per riempire lo spazio
-                della corsia — mai vuoti in fondo. Tetto 48px solo per le
-                tessere compatte piccole (tileH < 48): lo spazio residuo
-                viene distribuito uniformemente. Se il contenuto non ci sta
-                la corsia scrolla internamente (mai tessere illeggibili). */}
-            <div className={`flex-1 min-h-0 flex flex-col gap-0.5 px-1 py-0.5 overflow-y-auto overscroll-contain ${tileH >= 30 && tileH < 68 ? 'justify-evenly' : ''}`}>
+            {/* Le tessere condividono l'altezza disponibile senza minimi che
+                possano spingere la corsia oltre la griglia. */}
+            <div className="flex-1 min-h-0 flex flex-col gap-px px-0.5 py-0.5 overflow-hidden">
               {lane.atleti.map(a => {
-                const tileHEff = Math.max(tileH, 36);
-                const capped = tileH < 48;
+                const tileHEff = Math.max(tileH, 0);
                 return (
                 <div
                   key={a.id}
-                  className="flex shrink-0"
-                  style={{ flex: '1 1 0', minHeight: tileHEff, maxHeight: capped ? 48 : undefined }}
+                  className="flex min-h-0"
+                  style={{ flex: '1 1 0', minHeight: 0 }}
                 >
                 <AthleteCard
                   session={s}
@@ -338,22 +373,27 @@ export const CronometroLayout: React.FC<Props> = ({
     {/* ============ BARRA INFERIORE ============ */}
     <div
       ref={bottomBarRef}
-      className="shrink-0 flex items-stretch gap-2 px-1.5 pt-1.5"
-      style={{ paddingBottom: 'max(0.5rem, calc(var(--safe-bottom, 8px) + 0.25rem))' }}
+      className="shrink-0 flex items-stretch gap-1 px-1 pt-1"
+      style={{ paddingBottom: 'max(0.25rem, var(--safe-bottom, 0px))' }}
     >
+      {hasNextSerie && (
+        <button type="button" onClick={onNextSerie} className="min-w-0 px-2 min-h-12 rounded-lg bg-tertiary-container text-on-tertiary-container font-bold text-[10px] leading-tight">
+          SERIE<br />SUCC.
+        </button>
+      )}
       {s.stato === 'in_corso' ? (
         <>
           <button
             type="button"
             onClick={onLapGenerale}
-            className="flex-1 min-h-[52px] rounded-xl bg-secondary text-on-secondary font-headline-sm text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
+            className="flex-1 min-h-12 rounded-lg bg-secondary text-on-secondary font-headline-sm text-[12px] font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
           >
-            <Flag size={19} /> LAP GENERALE
+            <Flag size={16} /> LAP TUTTI
           </button>
           <button
             type="button"
             {...stopBtnHandlers}
-            className="relative flex-1 min-h-[52px] rounded-xl bg-surface-container-high text-on-surface font-headline-sm text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition border border-outline-variant/60 shadow-sm whitespace-nowrap overflow-hidden"
+            className="relative flex-1 min-h-12 rounded-lg bg-surface-container-high text-on-surface font-headline-sm text-[12px] font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition border border-outline-variant/60 shadow-sm whitespace-nowrap overflow-hidden"
           >
             {stopHold && (
               <svg aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -368,14 +408,14 @@ export const CronometroLayout: React.FC<Props> = ({
           <button
             type="button"
             onClick={onResume}
-            className="flex-1 min-h-[52px] rounded-xl bg-primary text-on-primary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
+            className="flex-1 min-h-12 rounded-lg bg-primary text-on-primary font-headline-sm text-sm font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
           >
             <Play size={20} /> RIPRENDI
           </button>
           <button
             type="button"
             onClick={onFine}
-            className="flex-1 min-h-[52px] rounded-xl bg-secondary text-on-secondary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
+            className="flex-1 min-h-12 rounded-lg bg-secondary text-on-secondary font-headline-sm text-sm font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition shadow-sm whitespace-nowrap"
           >
             <Flag size={19} /> FINE
           </button>
@@ -384,27 +424,12 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onVia}
-          disabled={s.lanes.every(l => l.atleti.length === 0)}
-          className="flex-1 min-h-[52px] rounded-xl bg-primary text-on-primary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm disabled:opacity-60 whitespace-nowrap"
+          className="flex-1 min-h-12 rounded-lg bg-primary text-on-primary font-headline-sm text-sm font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition shadow-sm disabled:opacity-60 whitespace-nowrap"
         >
           <Play size={20} /> {s.t0 != null ? 'RIPRENDI SESSIONE' : 'VIA GENERALE'}
         </button>
       )}
 
-      <button
-        type="button"
-        onClick={undo}
-        disabled={undoDepth === 0}
-        aria-label="Annulla ultima azione"
-        className={`w-14 rounded-xl font-bold text-xs flex flex-col items-center justify-center gap-0.5 active:scale-[0.95] transition border ${
-          undoPulse > 0
-            ? 'bg-primary-container text-on-primary border-primary-container animate-pulse'
-            : 'bg-surface-container-high text-on-surface border-outline-variant/60'
-        } disabled:opacity-60`}
-      >
-        <Undo2 size={18} />
-        <span>Annulla</span>
-      </button>
     </div>
 
     {overlays}

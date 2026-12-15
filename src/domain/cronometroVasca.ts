@@ -71,6 +71,7 @@ export interface SerieInfo {
   targetLaps: number | null;
   distanzaMetri: number;
   stile: string;
+  esercizio?: { id?: string; nome?: string };
   /** true dopo "Salva nei tempi" (idempotenza). */
   salvata?: boolean;
 }
@@ -89,6 +90,17 @@ export interface VascaSession {
   /** Serie di ripetizioni (es. 10×25 a 30 s); null = sessione libera. */
   serie?: SerieInfo | null;
 }
+
+export {
+  blocchiRimasti,
+  eserciziDaCustomWorkouts,
+  indiceBloccoCorrente,
+  passoStimatoEsercizio,
+  prossimoEsercizio,
+  ripartenzaAutomaticaEsercizio,
+  serieDaTesto,
+} from './pianoSerieCronometro';
+export type { EsercizioSerie, StileSerie } from './pianoSerieCronometro';
 
 export const RIPARTENZA_PRESETS = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const;
 export const INTERVALLO_PRESETS = [5, 10, 15, 20] as const;

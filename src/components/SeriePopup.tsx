@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { History, X } from 'lucide-react';
 import { VascaSession, RIPARTENZA_PRESETS, INTERVALLO_PRESETS } from '../domain/cronometroVasca';
 import { formatRipartenza } from '../domain/cronometroVasca';
+import { Atleta, CodiceAllenamentoKey, Stile, Tempo } from '../types';
+import { EsercizioSerie, STILE_SERIE_KEYS, STILE_SERIE_MAP, ripartenzaAutomaticaEsercizio } from '../domain/pianoSerieCronometro';
 
 export interface SerieConfig {
   nome: string;
@@ -12,6 +14,8 @@ export interface SerieConfig {
   intervalloPartenza: number | null;
   /** 'tutti' sovrascrive ripartenze corsia/atleta; 'non_personalizzati' le preserva. */
   scope: 'tutti' | 'non_personalizzati';
+  ripartenzeAtleta?: Record<number, number>;
+  nuovoBlocco?: boolean;
 }
 
 interface Props {
@@ -19,6 +23,10 @@ interface Props {
   onApply: (cfg: SerieConfig) => void;
   onClose: () => void;
   onApriStorico: () => void;
+  eserciziScheda?: EsercizioSerie[];
+  atleti?: Atleta[];
+  tempi?: Tempo[];
+  vascaMetri?: 25 | 50;
 }
 
 const PRESET_10X25: SerieConfig = {
@@ -31,16 +39,25 @@ const PRESET_10X25: SerieConfig = {
   scope: 'tutti',
 };
 
-export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriStorico }) => {
+export const SeriePopup: React.FC<Props> = ({
+  session, onApply, onClose, onApriStorico,
+  eserciziScheda = [], atleti = [], tempi = [], vascaMetri = 25,
+}) => {
   const [preset, setPreset] = useState<string>('custom');
   const [targetLaps, setTargetLaps] = useState<number | null>(session.serie?.targetLaps ?? null);
   const [distanza, setDistanza] = useState<number>(session.serie?.distanzaMetri ?? 25);
+  const [stile, setStile] = useState<Stile>(
+    STILE_SERIE_KEYS.map(key => STILE_SERIE_MAP[key]).find(value => value === session.serie?.stile) ?? 'STILE_LIBERO'
+  );
+  const [codice, setCodice] = useState<CodiceAllenamentoKey>('B1');
   const [rip, setRip] = useState<number>(session.ripartenzaGenerale);
   const [intervallo, setIntervallo] = useState<number | null>(null);
   const [scope, setScope] = useState<'tutti' | 'non_personalizzati'>('tutti');
+  const [esercizioId, setEsercizioId] = useState('');
+  const [ripartenzeAtleta, setRipartenzeAtleta] = useState<Record<number, number>>({});
 
   const nome = targetLaps != null
-    ? `${targetLaps}×${distanza} a ${formatRipartenza(rip)}`
+    ? `${targetLaps}×${distanza} ${codice} · ${stile} a ${formatRipartenza(rip)}`
     : `Sessione ${distanza} m`;
 
   const apply = (cfg?: SerieConfig) => {
@@ -48,12 +65,40 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
       nome,
       targetLaps,
       distanzaMetri: distanza,
-      stile: session.serie?.stile ?? 'STILE_LIBERO',
+      stile,
       ripartenzaGenerale: rip,
       intervalloPartenza: intervallo,
       scope,
+      ripartenzeAtleta: Object.keys(ripartenzeAtleta).length ? ripartenzeAtleta : undefined,
     });
     onClose();
+  };
+
+  const importaEsercizio = (id: string) => {
+    setEsercizioId(id);
+    setRipartenzeAtleta({});
+    const esercizio = eserciziScheda.find(e => e.id === id);
+    if (!esercizio) return;
+    setTargetLaps(esercizio.ripetizioni ?? null);
+    setDistanza(esercizio.distanzaMetri);
+    setStile(esercizio.stile);
+    setCodice(esercizio.codice ?? 'B1');
+    setRip(esercizio.ripartenzaSecondi ?? rip);
+    setPreset('scheda');
+  };
+
+  const calcolaRipartenzeAtleta = () => {
+    const calcolate: Record<number, number> = {};
+    for (const atleta of atleti) {
+      const valore = ripartenzaAutomaticaEsercizio(
+        tempi,
+        atleta,
+        { stile, codice },
+        vascaMetri
+      );
+      if (valore != null) calcolate[atleta.id] = valore;
+    }
+    setRipartenzeAtleta(calcolate);
   };
 
   const chip = (attivo: boolean) =>
@@ -72,6 +117,19 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
         </div>
 
         {/* Preset rapidi */}
+        <div>
+          <label htmlFor="serie-scheda" className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Scheda del giorno</label>
+          <select
+            id="serie-scheda"
+            value={esercizioId}
+            onChange={e => importaEsercizio(e.target.value)}
+            className="w-full min-h-12 rounded-xl border border-outline-variant bg-surface-container-low px-3 text-[13px] font-semibold text-on-surface"
+          >
+            <option value="">Libera / serie personalizzata</option>
+            {eserciziScheda.map((es, i) => <option key={`${es.id}-${i}`} value={es.id}>{es.nome}</option>)}
+          </select>
+        </div>
+
         <div>
           <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Preset</span>
           <div className="flex flex-wrap gap-1.5">
@@ -102,9 +160,38 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
           <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Distanza per ripetizione</span>
           <div className="flex gap-1.5">
             {[25, 50, 100].map(d => (
-              <button key={d} type="button" onClick={() => setDistanza(d)} className={`flex-1 ${chip(distanza === d)}`}>{d} m</button>
+            <button key={d} type="button" onClick={() => { setDistanza(d); setRipartenzeAtleta({}); }} className={`flex-1 ${chip(distanza === d)}`}>{d} m</button>
             ))}
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="serie-stile" className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Stile</label>
+          <select
+            id="serie-stile"
+            value={stile}
+            onChange={e => {
+              const next = STILE_SERIE_KEYS.map(key => STILE_SERIE_MAP[key]).find(value => value === e.target.value);
+              if (next) setStile(next);
+              setEsercizioId('');
+              setRipartenzeAtleta({});
+            }}
+            className="w-full min-h-12 rounded-xl border border-outline-variant bg-surface-container-low px-3 text-[13px] font-semibold text-on-surface"
+          >
+            {STILE_SERIE_KEYS.map(key => <option key={key} value={STILE_SERIE_MAP[key]}>{key}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="serie-codice" className="block font-label-caps text-label-caps uppercase tracking-wider text-primary mb-1.5">Zona / codice</label>
+          <select
+            id="serie-codice"
+            value={codice}
+            onChange={e => { setCodice(e.target.value as CodiceAllenamentoKey); setRipartenzeAtleta({}); }}
+            className="w-full min-h-12 rounded-xl border border-outline-variant bg-surface-container-low px-3 text-[13px] font-semibold text-on-surface"
+          >
+            {['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3', 'D'].map(key => <option key={key} value={key}>{key}</option>)}
+          </select>
         </div>
 
         <div>
@@ -113,6 +200,22 @@ export const SeriePopup: React.FC<Props> = ({ session, onApply, onClose, onApriS
             {RIPARTENZA_PRESETS.map(v => (
               <button key={v} type="button" onClick={() => setRip(v)} className={chip(rip === v)}>{formatRipartenza(v)}</button>
             ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-surface-container-low p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="block font-label-caps text-[12px] uppercase tracking-wider text-primary font-bold">Ripartenze atleta</span>
+              <span className="text-[12px] text-on-surface-variant">
+                {Object.keys(ripartenzeAtleta).length
+                  ? `${Object.keys(ripartenzeAtleta).length} calcolate dai tempi`
+                  : 'Calcolo da tempi e tabella ritmi'}
+              </span>
+            </div>
+            <button type="button" onClick={calcolaRipartenzeAtleta} className="min-h-11 px-3 rounded-lg bg-primary text-on-primary text-[12px] font-bold">
+              Calcola
+            </button>
           </div>
         </div>
 

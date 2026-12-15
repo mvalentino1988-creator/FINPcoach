@@ -27,6 +27,16 @@ import { presentiEffettiviInData } from '../domain/assenze';
 import { generaCodiciSeduta } from '../domain/generatoreCodiciSeduta';
 import { CodiceAllenamentoKey } from '../types';
 import {
+  EsercizioSerie,
+  STILE_SERIE_KEYS,
+  STILE_SERIE_MAP,
+  serieDaTesto,
+} from '../domain/pianoSerieCronometro';
+import {
+  profiloEsercizioCorsia,
+  passoMedioCorsia,
+} from '../domain/composizioneCorsie';
+import {
   AssegnazioneVasca,
   applicaSuggerimento,
   assegnaAtleta,
@@ -47,6 +57,13 @@ import { useSessioneVasca, sessioneBloccaRegia, vaiAVistaVasca } from '../lib/va
 const CODICI_VALIDI = new Set<CodiceAllenamentoKey>(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3', 'D']);
 
 const LONG_PRESS_MS = 500;
+const DISTANZE_FOCUS = [25, 50, 100, 200] as const;
+const ZONE_FOCUS: CodiceAllenamentoKey[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3', 'D'];
+
+function passoLabel(centesimi: number): string {
+  const secondi = Math.floor(centesimi / 100);
+  return `${Math.floor(secondi / 60)}'${String(secondi % 60).padStart(2, '0')}"`;
+}
 
 export const RegiaTecnicaCorsie: React.FC = () => {
   const {
@@ -82,6 +99,27 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       return Number.isFinite(v) && v > 0 ? Math.min(v, MAX_ATLETI_CORISIA) : 10;
     } catch { return 10; }
   });
+  const eserciziScheda = useMemo(() => {
+    const dataIt = formattaData(oggi);
+    const workout = FINPStorage.getCustomWorkouts().find(w => w.data === dataIt || w.data === oggi);
+    return workout?.testo ? serieDaTesto(workout.testo) : [];
+  }, [oggi]);
+  const [idEsercizioScheda, setIdEsercizioScheda] = useState(eserciziScheda[0]?.id ?? 'nessuno');
+  const [stileRapido, setStileRapido] = useState<(typeof STILE_SERIE_KEYS)[number]>('SL');
+  const [distanzaRapida, setDistanzaRapida] = useState<number>(100);
+  const [zonaRapida, setZonaRapida] = useState<CodiceAllenamentoKey>('B1');
+  const esercizioSchedaSelezionato = eserciziScheda.find(e => e.id === idEsercizioScheda);
+  const esercizioTarget: EsercizioSerie | null = idEsercizioScheda === 'manuale'
+    ? {
+      id: 'manuale-regia',
+      nome: `${distanzaRapida} ${stileRapido} ${zonaRapida}`,
+      stileSerie: stileRapido,
+      stile: STILE_SERIE_MAP[stileRapido],
+      distanzaMetri: distanzaRapida,
+      codice: zonaRapida,
+      fonte: 'manuale',
+    }
+    : esercizioSchedaSelezionato ?? null;
 
   const lpTimer = useRef<number | null>(null);
   const lpFired = useRef(false);
@@ -263,7 +301,15 @@ export const RegiaTecnicaCorsie: React.FC = () => {
     } else {
       setAvvisoCapacita(null);
     }
-    update(a => applicaSuggerimento(a, atleti, tempi, maxPerCorsia));
+    update(a => applicaSuggerimento(
+      a,
+      atleti,
+      tempi,
+      maxPerCorsia,
+      esercizioTarget
+        ? { stile: esercizioTarget.stile, distanzaMetri: esercizioTarget.distanzaMetri, vascaMetri }
+        : null
+    ));
   };
 
   const cambiaMaxPerCorsia = (v: number) => {
@@ -360,6 +406,58 @@ export const RegiaTecnicaCorsie: React.FC = () => {
 
       {/* Barra comandi su UNA riga: stepper, Suggerisci, menu ⋯ (Svuota e
           le altre azioni secondarie stanno nel menu per non andare a capo). */}
+      <section className="shrink-0 rounded-xl bg-surface-container-low p-2 space-y-1.5" aria-label="Focus esercizio Regia">
+        <div className="flex items-center gap-1.5">
+          <label htmlFor="regia-esercizio-scheda" className="font-label-caps text-[12px] uppercase font-bold text-on-surface-variant shrink-0">Focus</label>
+          <select
+            id="regia-esercizio-scheda"
+            value={idEsercizioScheda}
+            onChange={e => setIdEsercizioScheda(e.target.value)}
+            className="min-w-0 flex-1 min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold text-on-surface"
+          >
+            <option value="nessuno">Nessun focus · profilo generale</option>
+            {eserciziScheda.map((es, i) => <option key={`${es.id}-${i}`} value={es.id}>{es.nome} · scheda</option>)}
+            <option value="manuale">Imposta focus rapido…</option>
+          </select>
+        </div>
+        {idEsercizioScheda === 'manuale' && (
+          <div className="grid grid-cols-3 gap-1.5">
+            <label className="sr-only" htmlFor="regia-focus-stile">Stile</label>
+            <select id="regia-focus-stile" value={stileRapido} onChange={e => setStileRapido(e.target.value as (typeof STILE_SERIE_KEYS)[number])} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              {STILE_SERIE_KEYS.map(stile => <option key={stile} value={stile}>{stile}</option>)}
+            </select>
+            <label className="sr-only" htmlFor="regia-focus-distanza">Distanza</label>
+            <select id="regia-focus-distanza" value={distanzaRapida} onChange={e => setDistanzaRapida(Number(e.target.value))} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              {DISTANZE_FOCUS.map(d => <option key={d} value={d}>{d} m</option>)}
+            </select>
+            <label className="sr-only" htmlFor="regia-focus-zona">Zona</label>
+            <select id="regia-focus-zona" value={zonaRapida} onChange={e => setZonaRapida(e.target.value as CodiceAllenamentoKey)} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              {ZONE_FOCUS.map(z => <option key={z} value={z}>{z}</option>)}
+            </select>
+          </div>
+        )}
+        {esercizioTarget && (
+          <div className="flex flex-wrap gap-1.5" aria-live="polite">
+            {corrente.corsie.map(c => {
+              const atletiCorsia = c.atletiIds.map(id => atletaPerId.get(id)).filter((a): a is NonNullable<typeof a> => !!a);
+              const focus = { ...esercizioTarget, vascaMetri };
+              const profili = atletiCorsia.map(a => profiloEsercizioCorsia(a, tempi, focus));
+              const passo = passoMedioCorsia(c.atletiIds, new Map(profili.map(p => [p.atletaId, p])));
+              const stimati = profili.filter(p => p.fontePasso === 'generale' || p.fontePasso === 'classe').length;
+              const senzaTempi = profili.filter(p => p.fontePasso === 'senza_tempi').length;
+              const classi = [...new Set(profili.map(p => p.classeFINP).filter((x): x is string => x != null))].join(' · ');
+              return (
+                <span key={c.numero} className="inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-1 text-[12px] font-semibold text-on-surface">
+                  C{c.numero}: {passo == null ? '—' : `~${passoLabel(passo)}/100m`}
+                  {stimati > 0 && <span className="rounded bg-warning-container px-1 text-on-warning-container">passo stimato</span>}
+                  {senzaTempi > 0 && <span className="rounded bg-surface-container px-1 text-on-surface-variant">senza tempi {senzaTempi}</span>}
+                  {classi && <span className="text-[10px] text-on-surface-variant">{classi}</span>}
+                </span>
+              );
+            })}
+          </div>
+        )}
+      </section>
       <div className="regia-commands shrink-0 flex items-center gap-1.5 flex-nowrap overflow-hidden">
         {/* Stepper corsie: altezza contenuta, i bottoni restano >= 40px touch */}
         <div className="flex items-center rounded-lg bg-surface-container p-0.5 shadow-sm">
