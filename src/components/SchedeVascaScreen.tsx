@@ -11,6 +11,7 @@ import {
   Sparkles,
   User,
   Users,
+  Timer,
   Waves,
   Bot,
   Sliders,
@@ -21,6 +22,7 @@ import { calcolaVolumeSessione, SedutaSettimana } from '../domain/volumePrescrit
 import { GeneraSchedaIAModal } from './GeneraSchedaIAModal';
 import { FINPStorage } from '../data/storage';
 import { ParserScheda } from '../domain/parserScheda';
+import { VASCA_VISTA_EVENT } from '../lib/vascaSessione';
 
 interface PropostaCodici {
   codici: CodiceAllenamentoKey[];
@@ -56,9 +58,19 @@ export const SchedeVascaScreen: React.FC = () => {
   const [durataInput, setDurataInput] = useState('90');
   const [volumeManuale, setVolumeManuale] = useState<number | null>(null);
   const [volumeInput, setVolumeInput] = useState('');
+  const [testoSeduta, setTestoSeduta] = useState('');
+  const [bloccoAttivo, setBloccoAttivo] = useState(0);
 
   const oggi = parseData(dataTesto) ?? todayISO();
   const atletaSel = atleti.find(a => a.id === atletaSelId) ?? null;
+  const blocchiSeduta = useMemo(
+    () => ParserScheda.parseSerie(testoSeduta).map((blocco, indice) => ({
+      ...blocco,
+      indice,
+      conCronometro: blocco.metriTotali > 0 && !/senza\s+(?:crono|cronometro|tempo)|\bliber[oa]\b/i.test(`${blocco.descrizione} ${blocco.sezione ?? ''}`),
+    })),
+    [testoSeduta]
+  );
 
   const microCorrente = micro.find(m => !isBefore(oggi, m.inizio) && !isBefore(m.fine, oggi)) ?? micro[0];
   const mesoCorrente = microCorrente ? meso.find(me => me.id === microCorrente.mesocicloId) : null;
@@ -131,21 +143,37 @@ export const SchedeVascaScreen: React.FC = () => {
   const volumeSessione = volume.metriSessione;
   const volumeProposta = volumeManuale ?? volumeSessione;
 
-  /** La proposta smart viene generata solo su richiesta esplicita dell'allenatore. */
+  const generaCodiciOffline = () => generaCodiciSeduta({
+    fase: mesoCorrente?.fase ?? 'PREPARAZIONE_SPECIFICA',
+    tipoMicro: microCorrente?.tipo ?? 'CARICO',
+    etaAtleta: atletaSel?.dataNascita ? yearsBetween(atletaSel.dataNascita, oggi) : null,
+    condizioni: atletaSel ? condizioniAtleta : condizioni.filter(c => c.attiva),
+  }).codici;
+
+  /** La proposta viene calcolata in locale usando piano e limitazioni registrate. */
   const generaProposta = () => {
     setSchedaSalvata(false);
     setScheda({
-      codici: generaCodiciSeduta({
-        fase: mesoCorrente?.fase ?? 'PREPARAZIONE_SPECIFICA',
-        tipoMicro: microCorrente?.tipo ?? 'CARICO',
-        etaAtleta: atletaSel?.dataNascita ? yearsBetween(atletaSel.dataNascita, oggi) : null,
-        condizioni: atletaSel ? condizioniAtleta : condizioni.filter(c => c.attiva),
-      }).codici,
+      codici: generaCodiciOffline(),
       data: oggi,
       volume: volumeProposta,
       fase: mesoCorrente?.fase ?? 'PREPARAZIONE_SPECIFICA',
       tipoMicro: microCorrente?.tipo ?? 'CARICO',
     });
+  };
+
+  const generaScalettaOffline = () => {
+    const codici = scheda?.codici.length ? scheda.codici : generaCodiciOffline();
+    if (codici.length === 0) return;
+    const unitaTotali = Math.max(codici.length, Math.round(volumeProposta / 50));
+    const base = Math.floor(unitaTotali / codici.length);
+    const resto = unitaTotali % codici.length;
+    setTestoSeduta(codici.map((codice, indice) => {
+      const metri = (base + (indice < resto ? 1 : 0)) * 50;
+      const sezione = indice === 0 ? 'Riscaldamento' : indice === codici.length - 1 ? 'Defaticamento' : `Blocco ${indice + 1}`;
+      return `${sezione}: 1x${metri} SL ${codice}`;
+    }).join('\n'));
+    setBloccoAttivo(0);
   };
 
   /** Salvataggio esplicito della proposta (mai automatico). */
@@ -164,6 +192,32 @@ export const SchedeVascaScreen: React.FC = () => {
     };
     FINPStorage.saveCustomWorkouts([nuovo, ...FINPStorage.getCustomWorkouts()]);
     setSchedaSalvata(true);
+  };
+
+  const salvaScalettaEApriCronometro = () => {
+    if (!testoSeduta.trim()) return;
+    const atletaId = atletaSel?.id ?? null;
+    const workout = {
+      id: Date.now().toString(),
+      data: oggi,
+      testo: testoSeduta,
+      creatoIl: new Date().toISOString(),
+      atletaId,
+      metriTotali: ParserScheda.calcolaMetriDaTesto(testoSeduta),
+      codici: scheda?.codici ?? [],
+      fonte: 'manuale' as const,
+    };
+    const attuali = FINPStorage.getCustomWorkouts();
+    FINPStorage.saveCustomWorkouts([
+      workout,
+      ...attuali.filter(w => !(w.data === oggi || w.data === formattaData(oggi)) || w.atletaId !== atletaId),
+    ]);
+    window.dispatchEvent(new Event('finp:workout-updated'));
+    window.dispatchEvent(new CustomEvent('finp:navigate', { detail: 'vasca' }));
+    window.setTimeout(
+      () => window.dispatchEvent(new CustomEvent(VASCA_VISTA_EVENT, { detail: 'cronometro' })),
+      0
+    );
   };
 
   /** Variazione vasca/durata per la data selezionata: override persistito. */
@@ -232,6 +286,72 @@ export const SchedeVascaScreen: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <section className="ds-card space-y-3 p-3 sm:p-4" aria-labelledby="scaletta-offline-title">
+        <div className="flex items-start gap-2">
+          <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" />
+          <div>
+            <h2 id="scaletta-offline-title" className="font-headline-sm text-sm font-bold text-on-surface">Stesura seduta offline</h2>
+            <p className="text-xs text-on-surface-variant">Scrivi liberamente o genera una bozza locale dai codici del piano e dalle limitazioni note. Nessun servizio esterno.</p>
+          </div>
+        </div>
+        <label htmlFor="testo-scaletta" className="sr-only">Testo della seduta</label>
+        <textarea
+          id="testo-scaletta"
+          value={testoSeduta}
+          onChange={event => { setTestoSeduta(event.target.value); setBloccoAttivo(0); }}
+          placeholder={'Es. 400 risc.\n8x50 tecnica dorso senza crono\n6x100 SL B1\n200 def'}
+          rows={4}
+          className="ds-input min-h-28 w-full resize-y py-2"
+        />
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={generaScalettaOffline} className="ds-btn-secondary min-h-[48px]">
+            <Sparkles size={16} /> Genera scaletta offline
+          </button>
+          <button type="button" onClick={salvaScalettaEApriCronometro} disabled={!testoSeduta.trim()} className="ds-btn-primary min-h-[48px] disabled:opacity-50">
+            <Timer size={16} /> Salva e apri cronometro
+          </button>
+        </div>
+        {blocchiSeduta.length > 0 && (
+          <div className="space-y-2" aria-live="polite">
+            <h3 className="font-label-caps text-label-caps font-bold uppercase text-on-surface-variant">Scaletta di blocchi</h3>
+            <ol className="space-y-1.5">
+              {blocchiSeduta.map((blocco, indice) => (
+                <li key={`${indice}-${blocco.descrizione}`} className={`rounded-lg border px-3 py-2 text-sm ${indice === bloccoAttivo ? 'border-primary/40 bg-primary/5' : 'border-outline-variant bg-surface-container-lowest'}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 font-semibold text-on-surface">
+                      {blocco.sezione ? `${blocco.sezione}: ` : ''}{blocco.descrizione || 'Blocco da completare'}
+                    </span>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-bold ${blocco.conCronometro ? 'bg-primary-container text-on-primary-container' : 'bg-tertiary-container text-on-tertiary-container'}`}>
+                      {blocco.conCronometro ? 'Cronometro strutturato' : 'Libero · senza timer'}
+                    </span>
+                  </div>
+                  {blocco.metriTotali > 0 && <p className="mt-1 text-xs text-on-surface-variant">{blocco.ripetizioni} × {blocco.distanza} m · {blocco.metriTotali.toLocaleString('it-IT')} m · {blocco.codice}</p>}
+                </li>
+              ))}
+            </ol>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-on-surface-variant">
+                Blocco {Math.min(bloccoAttivo + 1, blocchiSeduta.length)} / {blocchiSeduta.length}
+              </span>
+              {blocchiSeduta[bloccoAttivo]?.conCronometro ? (
+                <button type="button" onClick={salvaScalettaEApriCronometro} className="ds-btn-primary min-h-[48px]">
+                  <Timer size={16} /> Cronometra la seduta
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={bloccoAttivo >= blocchiSeduta.length - 1}
+                  onClick={() => setBloccoAttivo(i => Math.min(i + 1, blocchiSeduta.length - 1))}
+                  className="ds-btn-secondary min-h-[48px] disabled:opacity-50"
+                >
+                  <Check size={16} /> {bloccoAttivo >= blocchiSeduta.length - 1 ? 'Fine scaletta' : 'Fatto / Avanti'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
 
       <div className="p-3 ds-card shadow-card space-y-3">
         {/* Segmented tabs stile Stitch */}

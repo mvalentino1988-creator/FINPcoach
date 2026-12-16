@@ -120,7 +120,12 @@ function buildLanesDaAssegnazione(
 
 
 
-export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () => void }> = ({ attivo = true, onSwitchRegia }) => {
+export const CronometroVasca: React.FC<{
+  attivo?: boolean;
+  onSwitchRegia?: () => void;
+  avvioNonce?: number;
+  eserciziSchedaOverride?: EsercizioSerie[];
+}> = ({ attivo = true, onSwitchRegia, avvioNonce = 0, eserciziSchedaOverride }) => {
   const { atleti, tempi, stagione, assenze, aggiungiTempo, assegnazioneVasca, salvaAssegnazioneVasca, parametriOggi, impostaOverrideSeduta } = useApp();
   // 'attivo' governa il possesso dell'orientamento (vedi effetto orientamento).
   const vascaMetri: 25 | 50 = stagione?.vascaMetri === 25 ? 25 : 50;
@@ -129,6 +134,12 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
   // (partenze automatiche, beep, persistenza) resta attivo anche quando
   // questa vista e' smontata.
   const { session, sessionRef, setSession, bump, schedulePersist } = useVascaSession();
+  const [, setWorkoutVersion] = useState(0);
+  useEffect(() => {
+    const aggiorna = () => setWorkoutVersion(v => v + 1);
+    window.addEventListener('finp:workout-updated', aggiorna);
+    return () => window.removeEventListener('finp:workout-updated', aggiorna);
+  }, []);
 
   const [resumeAsk, setResumeAsk] = useState<boolean>(() => {
     if (sessionStorage.getItem('finp_vasca_resume_asked') === '1') return false;
@@ -251,11 +262,11 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
   // -------------------------------------------------------------------------
 
   const oggi = todayISO();
-  const eserciziSchedaOggi = useMemo<EsercizioSerie[]>(() => {
+  const eserciziSchedaOggi: EsercizioSerie[] = eserciziSchedaOverride ?? (() => {
     const dataIt = formattaData(oggi);
     const workout = FINPStorage.getCustomWorkouts().find(w => w.data === dataIt || w.data === oggi);
     return workout?.testo ? serieDaTesto(workout.testo) : [];
-  }, [oggi]);
+  })();
   const assegnazioneCorrente = assegnazioneVasca && assegnazioneVasca.data === oggi ? assegnazioneVasca : null;
   const [syncNonce, setSyncNonce] = useState(0);
   const lastSyncSigRef = useRef('');
@@ -558,6 +569,10 @@ export const CronometroVasca: React.FC<{ attivo?: boolean; onSwitchRegia?: () =>
     vibrate([0, 160, 60, 160, 60, 400]);
     setLiveChrome(true);
   }, [bump, noteAction, pushUndo, sessionRef, setSession]);
+
+  useEffect(() => {
+    if (avvioNonce > 0 && sessionRef.current.stato === 'pronta') handleVia();
+  }, [avvioNonce, handleVia, sessionRef]);
 
   const handleResume = useCallback(() => {
     pushUndo();

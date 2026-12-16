@@ -189,6 +189,14 @@ export const PianoScreen: React.FC = () => {
   const volumeMediaSettimana = microDiMesoAttivo.length > 0
     ? Math.round(microDiMesoAttivo.reduce((sum, mi) => sum + mi.volumeTargetMetri, 0) / microDiMesoAttivo.length)
     : 0;
+  const prossimaGara = [...gare]
+    .filter(g => !isBefore(g.al, oggi))
+    .sort((a, b) => a.dal.localeCompare(b.dal))[0];
+  const consiglioAssistente = avvisiPiano.length > 0
+    ? `Il piano segnala ${avvisiPiano.length} avvisi di carico: prima di aumentare i metri, verifica la risposta individuale e valuta un microciclo di scarico.`
+    : prossimaGara
+      ? `Prossima gara: ${prossimaGara.nome} (${formattaData(prossimaGara.dal)}). Mantieni una progressione sostenibile nei microcicli e usa il taper già previsto dal piano avvicinandoti all’evento.`
+      : 'Non risultano gare future nel calendario. Mantieni mesocicli progressivi alternati a settimane di recupero e aggiorna il calendario per affinare il taper.';
 
   const focusMicro = (id: number) => {
     setMicroFocusId(id);
@@ -329,6 +337,20 @@ export const PianoScreen: React.FC = () => {
           </button>
         </div>
       </nav>
+
+      <section className="rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-4" aria-labelledby="assistente-piano-title" aria-live="polite">
+        <div className="flex items-start gap-2.5">
+          <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" />
+          <div className="min-w-0">
+            <h2 id="assistente-piano-title" className="font-headline-sm text-sm font-bold text-on-surface">Assistente offline · Piano stagionale</h2>
+            <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">{consiglioAssistente}</p>
+            <p className="mt-2 text-xs text-on-surface-variant">
+              Contesto: {atleti.length} atleti · {gare.length} gare · {volumeMediaSettimana.toLocaleString('it-IT')} m/settimana · {avvisiPiano.length} avvisi carico.
+              {' '}Suggerimento locale, senza invio di dati e senza modifiche automatiche al piano.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Pull to Refresh Indicator */}
       {pullToRefresh.isPulling && (

@@ -6,13 +6,14 @@
 import '../test/jsdomEnv';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { renderConDati } from '../test/renderApp';
 import { datasetStress } from '../test/stressDataset';
 
 import { BordoVascaScreen } from './BordoVascaScreen';
 import { CronometroVasca } from './CronometroVasca';
-import { RegiaTecnicaCorsie } from './RegiaTecnicaCorsie';
+import { assegnaPrioritaCorsieLaterali, RegiaTecnicaCorsie } from './RegiaTecnicaCorsie';
+import type { AssegnazioneVasca } from '../domain/assegnazioneVasca';
 import { BackupModal } from './BackupModal';
 import { HydrodynamicsChartsView } from './HydrodynamicsChartsView';
 import { ParaSwimmingCanvasChart } from './ParaSwimmingCanvasChart';
@@ -32,6 +33,14 @@ describe('BordoVascaScreen', () => {
     const { container } = renderConDati(<BordoVascaScreen />);
     expect(container.textContent).toMatch(/Cronometro|Regia/);
   });
+
+  it('offre i tre avvii e apre il cronometro libero con un tocco', () => {
+    const { getByRole } = renderConDati(<BordoVascaScreen />);
+    expect(getByRole('textbox', { name: 'Esercizio al volo' })).toBeTruthy();
+    expect(getByRole('button', { name: /Allenamento di oggi/ })).toBeTruthy();
+    fireEvent.click(getByRole('button', { name: /Cronometro libero/ }));
+    expect(getByRole('button', { name: 'Cronometro' }).getAttribute('aria-pressed')).toBe('true');
+  });
 });
 
 describe('CronometroVasca', () => {
@@ -45,6 +54,28 @@ describe('RegiaTecnicaCorsie', () => {
   it('renderizza la regia con 100 atleti', () => {
     const { container } = renderConDati(<RegiaTecnicaCorsie />);
     expect(container.textContent).toMatch(/Regia|corsia|assegnat/i);
+  });
+
+  it('mantiene stabili le corsie e porta una priorità logistica al bordo disponibile', () => {
+    const assegnazione: AssegnazioneVasca = {
+      data: '2026-12-16',
+      vascaMetri: 25,
+      numeroCorsie: 4,
+      presentiIds: [1, 2, 3, 4],
+      ripartenzaGenerale: 30,
+      ripartenzeAtleta: {},
+      corsie: [1, 2, 3, 4].map((numero, indice) => ({
+        numero,
+        atletiIds: [indice + 1],
+        ripartenzaCorsia: null,
+        intervalloPartenza: 5,
+        bloccata: false,
+      })),
+    };
+    const aggiornata = assegnaPrioritaCorsieLaterali(assegnazione, [2], 2);
+    expect(aggiornata.corsie[0].atletiIds).toContain(2);
+    expect(assegnazione.corsie[1].atletiIds).toEqual([2]);
+    expect(aggiornata.corsie.flatMap(c => c.atletiIds).sort()).toEqual([1, 2, 3, 4]);
   });
 });
 

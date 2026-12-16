@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../data/AppContext';
 import {
   ChevronDown,
@@ -65,6 +65,45 @@ function passoLabel(centesimi: number): string {
   return `${Math.floor(secondi / 60)}'${String(secondi % 60).padStart(2, '0')}"`;
 }
 
+export function assegnaPrioritaCorsieLaterali(
+  assegnazione: AssegnazioneVasca,
+  atletiPrioritari: Iterable<number>,
+  maxPerCorsia: number
+): AssegnazioneVasca {
+  const prioritari = new Set(atletiPrioritari);
+  const corsie = assegnazione.corsie.map(corsia => ({ ...corsia, atletiIds: [...corsia.atletiIds] }));
+  const estremi = new Set([1, assegnazione.numeroCorsie]);
+  const laterali = corsie
+    .filter(corsia => !corsia.bloccata && estremi.has(corsia.numero))
+    .sort((a, b) => a.atletiIds.length - b.atletiIds.length || a.numero - b.numero);
+  const capacita = Math.max(1, Math.round(maxPerCorsia));
+
+  for (const atletaId of prioritari) {
+    const origine = corsie.find(corsia => !corsia.bloccata && corsia.atletiIds.includes(atletaId));
+    if (!origine || estremi.has(origine.numero)) continue;
+    const destinazione = laterali.find(corsia =>
+      corsia.atletiIds.length < capacita || corsia.atletiIds.some(id => !prioritari.has(id))
+    );
+    if (!destinazione) continue;
+
+    origine.atletiIds.splice(origine.atletiIds.indexOf(atletaId), 1);
+    if (destinazione.atletiIds.length >= capacita) {
+      let sostituto = -1;
+      for (let i = destinazione.atletiIds.length - 1; i >= 0; i--) {
+        if (!prioritari.has(destinazione.atletiIds[i])) {
+          sostituto = i;
+          break;
+        }
+      }
+      if (sostituto < 0) continue;
+      origine.atletiIds.push(destinazione.atletiIds.splice(sostituto, 1)[0]);
+    }
+    destinazione.atletiIds.push(atletaId);
+  }
+
+  return { ...assegnazione, corsie };
+}
+
 export const RegiaTecnicaCorsie: React.FC = () => {
   const {
     atleti, tempi, condizioni, micro, meso, stagione, assenze,
@@ -76,6 +115,13 @@ export const RegiaTecnicaCorsie: React.FC = () => {
   const vascaMetri: 25 | 50 = stagione?.vascaMetri === 25 ? 25 : 50;
   const sessione = useSessioneVasca();
   const bloccata = sessioneBloccaRegia(sessione);
+  const [, setWorkoutVersion] = useState(0);
+  const suggerisciAlFocus = useRef(false);
+  useEffect(() => {
+    const aggiorna = () => setWorkoutVersion(v => v + 1);
+    window.addEventListener('finp:workout-updated', aggiorna);
+    return () => window.removeEventListener('finp:workout-updated', aggiorna);
+  }, []);
 
   const [precedente, setPrecedente] = useState<AssegnazioneVasca | null>(null);
   if (assegnazioneVasca && assegnazioneVasca.data !== oggi && precedente !== assegnazioneVasca) {
@@ -99,27 +145,51 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       return Number.isFinite(v) && v > 0 ? Math.min(v, MAX_ATLETI_CORISIA) : 10;
     } catch { return 10; }
   });
+  const workoutOggi = FINPStorage.getCustomWorkouts().find(w =>
+    w.data === formattaData(oggi) || w.data === oggi
+  );
+  const testoSchedaOggi = workoutOggi?.testo ?? '';
   const eserciziScheda = useMemo(() => {
-    const dataIt = formattaData(oggi);
-    const workout = FINPStorage.getCustomWorkouts().find(w => w.data === dataIt || w.data === oggi);
-    return workout?.testo ? serieDaTesto(workout.testo) : [];
-  }, [oggi]);
+    return testoSchedaOggi ? serieDaTesto(testoSchedaOggi) : [];
+  }, [testoSchedaOggi]);
   const [idEsercizioScheda, setIdEsercizioScheda] = useState(eserciziScheda[0]?.id ?? 'nessuno');
   const [stileRapido, setStileRapido] = useState<(typeof STILE_SERIE_KEYS)[number]>('SL');
   const [distanzaRapida, setDistanzaRapida] = useState<number>(100);
   const [zonaRapida, setZonaRapida] = useState<CodiceAllenamentoKey>('B1');
   const esercizioSchedaSelezionato = eserciziScheda.find(e => e.id === idEsercizioScheda);
-  const esercizioTarget: EsercizioSerie | null = idEsercizioScheda === 'manuale'
-    ? {
-      id: 'manuale-regia',
-      nome: `${distanzaRapida} ${stileRapido} ${zonaRapida}`,
-      stileSerie: stileRapido,
-      stile: STILE_SERIE_MAP[stileRapido],
-      distanzaMetri: distanzaRapida,
-      codice: zonaRapida,
-      fonte: 'manuale',
-    }
-    : esercizioSchedaSelezionato ?? null;
+  const esercizioTarget = useMemo<EsercizioSerie | null>(
+    () => idEsercizioScheda === 'manuale'
+      ? {
+        id: 'manuale-regia',
+        nome: `${distanzaRapida} ${stileRapido} ${zonaRapida}`,
+        stileSerie: stileRapido,
+        stile: STILE_SERIE_MAP[stileRapido],
+        distanzaMetri: distanzaRapida,
+        codice: zonaRapida,
+        fonte: 'manuale',
+      }
+      : esercizioSchedaSelezionato ?? null,
+    [distanzaRapida, esercizioSchedaSelezionato, idEsercizioScheda, stileRapido, zonaRapida]
+  );
+
+  useEffect(() => {
+    const onFocusRapido = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        stile: (typeof STILE_SERIE_KEYS)[number];
+        distanzaMetri: number;
+        codice?: string;
+      }>).detail;
+      if (!detail || !STILE_SERIE_KEYS.includes(detail.stile) || !Number.isFinite(detail.distanzaMetri)) return;
+      setIdEsercizioScheda('manuale');
+      setStileRapido(detail.stile);
+      setDistanzaRapida(detail.distanzaMetri);
+      suggerisciAlFocus.current = true;
+      const codice = ZONE_FOCUS.find(z => z === detail.codice);
+      if (codice) setZonaRapida(codice);
+    };
+    window.addEventListener('finp:regia-focus', onFocusRapido);
+    return () => window.removeEventListener('finp:regia-focus', onFocusRapido);
+  }, []);
 
   const lpTimer = useRef<number | null>(null);
   const lpFired = useRef(false);
@@ -151,11 +221,11 @@ export const RegiaTecnicaCorsie: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assegnazioneVasca?.data, oggi]);
 
-  const update = (fn: (a: AssegnazioneVasca) => AssegnazioneVasca | null) => {
+  const update = useCallback((fn: (a: AssegnazioneVasca) => AssegnazioneVasca | null) => {
     if (!corrente || bloccata) return;
     const next = fn(corrente);
     if (next && next !== corrente) salvaAssegnazioneVasca(next);
-  };
+  }, [bloccata, corrente, salvaAssegnazioneVasca]);
 
   // numeroCorsie e presenti si scrivono nei parametri del giorno (override di
   // oggi); l'AppContext allinea automaticamente l'assegnazione.
@@ -293,24 +363,46 @@ export const RegiaTecnicaCorsie: React.FC = () => {
   // Capacita' utile del suggerimento: solo corsie non bloccate contano.
   const corsieNonBloccate = corrente?.corsie.filter(c => !c.bloccata).length ?? 0;
   const capacita = corsieNonBloccate * maxPerCorsia;
-  const suggerisci = () => {
+  const suggerisci = useCallback(() => {
     if (!corrente) return;
+    if (corrente.corsie.some(c => c.atletiIds.length > 0) &&
+      !window.confirm('Vuoi applicare il nuovo suggerimento? Le corsie attuali resteranno invariate se annulli.')) return;
     const candidati = atleti.filter(a => presentiSet.has(a.id)).length;
     if (candidati > capacita) {
       setAvvisoCapacita(`Presenti (${candidati}) oltre la capacità (${capacita}): ${candidati - capacita} resteranno non assegnati.`);
     } else {
       setAvvisoCapacita(null);
     }
-    update(a => applicaSuggerimento(
-      a,
-      atleti,
-      tempi,
-      maxPerCorsia,
-      esercizioTarget
-        ? { stile: esercizioTarget.stile, distanzaMetri: esercizioTarget.distanzaMetri, vascaMetri }
-        : null
+    const prioritari = atleti
+      .filter(atleta => presentiSet.has(atleta.id) && (
+        atleta.classeS === 11 ||
+        condizioni.some(c => c.atletaId === atleta.id && c.attiva &&
+          /non ved|cec|tapp|mobil|spost|ausili|accompagn|supporto/i.test(`${c.descrizione} ${c.limitazioni}`)
+        )
+      ))
+      .map(atleta => atleta.id);
+    update(a => assegnaPrioritaCorsieLaterali(
+      applicaSuggerimento(
+        a,
+        atleti,
+        tempi,
+        maxPerCorsia,
+        esercizioTarget
+          ? { stile: esercizioTarget.stile, distanzaMetri: esercizioTarget.distanzaMetri, vascaMetri }
+          : null
+      ),
+      prioritari,
+      maxPerCorsia
     ));
-  };
+  }, [atleti, capacita, condizioni, corrente, esercizioTarget, maxPerCorsia, presentiSet, setAvvisoCapacita, tempi, update, vascaMetri]);
+
+  useEffect(() => {
+    if (!suggerisciAlFocus.current) return;
+    suggerisciAlFocus.current = false;
+    if (!corrente || corrente.corsie.some(c => c.atletiIds.length > 0)) return;
+    const timer = window.setTimeout(suggerisci, 0);
+    return () => window.clearTimeout(timer);
+  }, [corrente, suggerisci]);
 
   const cambiaMaxPerCorsia = (v: number) => {
     const n = Math.max(1, Math.min(MAX_ATLETI_CORISIA, v));
@@ -489,9 +581,10 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           type="button"
           disabled={bloccata}
           onClick={suggerisci}
+          aria-label="Suggerisci cambio corsia, con conferma"
           className="flex items-center gap-1 px-3 min-h-[48px] rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-[12px] font-bold disabled:opacity-50"
         >
-          <Sliders size={14} /> Suggerisci
+          <Sliders size={14} /> {corrente?.corsie.some(c => c.atletiIds.length > 0) ? 'Suggerisci cambio' : 'Disponi presenti'}
         </button>
         <div className="relative ml-auto shrink-0">
           <button

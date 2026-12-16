@@ -7,9 +7,10 @@
 import '../test/jsdomEnv';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderConDati, Providers } from '../test/renderApp';
 import { datasetStress } from '../test/stressDataset';
+import { VASCA_VISTA_EVENT } from '../lib/vascaSessione';
 
 import { AltroScreen } from './AltroScreen';
 import { AtletiScreen } from './AtletiScreen';
@@ -95,6 +96,27 @@ describe('schermate principali con 100 atleti', () => {
   it('SchedeVascaScreen renderizza', () => {
     const { container } = renderConDati(<SchedeVascaScreen />);
     expect(container.textContent!.length).toBeGreaterThan(30);
+  });
+
+  it('salva la scaletta e apre la vista cronometro in Vasca', async () => {
+    const naviga = vi.fn();
+    const vista = vi.fn();
+    const onNavigate = (event: Event) => naviga((event as CustomEvent).detail);
+    const onVista = (event: Event) => vista((event as CustomEvent).detail);
+    window.addEventListener('finp:navigate', onNavigate);
+    window.addEventListener(VASCA_VISTA_EVENT, onVista);
+    try {
+      const { getByRole } = renderConDati(<SchedeVascaScreen />);
+      fireEvent.change(getByRole('textbox', { name: 'Testo della seduta' }), {
+        target: { value: '4x100 SL B1' },
+      });
+      fireEvent.click(getByRole('button', { name: 'Salva e apri cronometro' }));
+      expect(naviga).toHaveBeenCalledWith('vasca');
+      await waitFor(() => expect(vista).toHaveBeenCalledWith('cronometro'));
+    } finally {
+      window.removeEventListener('finp:navigate', onNavigate);
+      window.removeEventListener(VASCA_VISTA_EVENT, onVista);
+    }
   });
 
   it('TempiRipartenzeScreen renderizza', () => {
