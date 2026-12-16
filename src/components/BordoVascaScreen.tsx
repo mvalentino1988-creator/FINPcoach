@@ -150,6 +150,7 @@ export const BordoVascaScreen: React.FC = () => {
               </div>
               <input
                 id="vasca-esercizio-rapido"
+                aria-label="Esercizio al volo"
                 value={testoEsercizio}
                 onChange={event => setTestoEsercizio(event.target.value)}
                 placeholder="Es. 4x100 rana B1"

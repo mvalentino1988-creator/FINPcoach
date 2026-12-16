@@ -230,14 +230,14 @@ const OggiContent: React.FC = () => {
 
   // Un solo significato di "presenti": gli effettivi della seduta di oggi
   // (stessa fonte di Regia/Cronometro: atletiPresentiIds meno gli assenti).
-  const { presentiOggi, assentiOggi, nonConvocatiOggi } = useMemo(() => {
+  const { presentiOggi, assentiOggi, _nonConvocatiOggi } = useMemo(() => {
     const presentiIds = presentiEffettiviInData(oggi, atleti, assenze, parametriSeduta.atletiPresentiIds);
     const convocati = new Set(parametriSeduta.atletiPresentiIds ?? atleti.map(a => a.id));
     const assenti = atleti.filter(a => convocati.has(a.id) && isAssenteInData(a.id, oggi, assenze)).length;
     return {
       presentiOggi: presentiIds.length,
       assentiOggi: assenti,
-      nonConvocatiOggi: atleti.length - convocati.size,
+      _nonConvocatiOggi: atleti.length - convocati.size,
     };
   }, [oggi, atleti, assenze, parametriSeduta.atletiPresentiIds]);
 
@@ -447,7 +447,7 @@ const OggiContent: React.FC = () => {
                 <Users size={18} className="text-white shrink-0" />
                 <div className="min-w-0">
                   <span className="block text-[10px] text-white/70 uppercase tracking-wider font-bold">Presenze</span>
-                  <span className="block text-sm font-bold text-white tabular-nums">{presentiOggi}/{atleti.length}</span>
+                  <span className="block text-sm font-bold text-white tabular-nums">{presentiOggi}/{atleti.length} presenti</span>
                 </div>
               </div>
               <button
