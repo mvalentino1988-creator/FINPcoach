@@ -15,6 +15,7 @@ import { pushBackHandler } from './lib/backHandler';
 import { Waves } from 'lucide-react';
 
 const AtletiScreen = lazy(() => import('./components/AtletiScreen').then(m => ({ default: m.AtletiScreen })));
+const PianoScreen = lazy(() => import('./components/PianoScreen').then(m => ({ default: m.PianoScreen })));
 const AltroScreen = lazy(() => import('./components/AltroScreen').then(m => ({ default: m.AltroScreen })));
 
 const TabFallback: React.FC = () => (
@@ -30,6 +31,7 @@ function normalizeTab(value: string | null): TabKey {
   switch (value) {
     case 'vasca':
     case 'squadra':
+    case 'piano':
     case 'altro':
     case 'oggi':
       return value;
@@ -38,7 +40,6 @@ function normalizeTab(value: string | null): TabKey {
     case 'cronometro':
     case 'regia':
       return 'vasca';
-    case 'piano':
     case 'dati':
     case 'fonti':
       return 'altro';
@@ -109,8 +110,8 @@ export const AppContent: React.FC = () => {
     });
   }, []);
 
-  const fixed = tab === 'vasca' || tab === 'oggi';
-  const wide = tab === 'vasca';
+  const fixed = true;
+  const wide = true;
 
   useEffect(() => {
     document.body.classList.toggle('app-no-scroll', fixed);
@@ -134,7 +135,7 @@ export const AppContent: React.FC = () => {
   }
 
   return (
-    <div className={`app-shell ${fixed ? 'app-shell-fixed' : ''}`}>
+    <div className="h-[100dvh] max-h-[100dvh] w-screen overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       {showOnboarding && <OnboardingModal onComplete={() => setShowOnboarding(false)} />}
 
       {saveError && !saveErrorHidden && (
@@ -155,11 +156,12 @@ export const AppContent: React.FC = () => {
         </div>
       )}
 
-      <Navbar currentTab={tab} onTabChange={setTab} layout={layout} />
+      {/* Navbar sidebar / mobile top header */}
+      <Navbar currentTab={tab} onTabChange={setTab} layout={layout} variant="sidebar-header" />
 
-      <div className="app-content flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden h-full">
         <main
-          className={`app-main flex-1 min-h-0 h-full flex flex-col w-full mx-auto px-gutter-mobile sm:px-gutter ${
+          className={`flex-1 min-h-0 h-full flex flex-col w-full mx-auto px-gutter-mobile sm:px-gutter ${
             wide ? 'max-w-none' : 'max-w-[1200px]'
           }`}
         >
@@ -167,10 +169,14 @@ export const AppContent: React.FC = () => {
           {tab === 'vasca' && <BordoVascaScreen />}
           <Suspense fallback={<TabFallback />}>
             {tab === 'squadra' && <AtletiScreen />}
+            {tab === 'piano' && <PianoScreen />}
             {tab === 'altro' && <AltroScreen />}
           </Suspense>
         </main>
       </div>
+
+      {/* Mobile bottom dock as dedicated shrink-0 block — zero overlap guaranteed */}
+      <Navbar currentTab={tab} onTabChange={setTab} layout={layout} variant="mobile-dock" />
     </div>
   );
 };

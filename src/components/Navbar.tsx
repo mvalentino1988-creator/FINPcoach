@@ -18,12 +18,13 @@ import { FINPStorage } from '../data/storage';
 import type { LayoutMetrics } from '../hooks/useLayoutMetrics';
 import { pushBackHandler } from '../lib/backHandler';
 
-export type TabKey = 'oggi' | 'vasca' | 'squadra' | 'altro';
+export type TabKey = 'oggi' | 'vasca' | 'squadra' | 'piano' | 'altro';
 
 interface Props {
   currentTab: TabKey;
   onTabChange: (tab: TabKey) => void;
   layout: LayoutMetrics;
+  variant?: 'sidebar-header' | 'mobile-dock' | 'all';
 }
 
 interface NavItem {
@@ -36,19 +37,21 @@ const ITEMS: Record<TabKey, NavItem> = {
   oggi:   { key: 'oggi',   label: 'Oggi',    Icon: LayoutDashboard },
   vasca:  { key: 'vasca',  label: 'Vasca',   Icon: Timer },
   squadra:{ key: 'squadra',label: 'Squadra', Icon: Users },
-  altro:  { key: 'altro',  label: 'Piano',   Icon: CalendarDays },
+  piano:  { key: 'piano',  label: 'Piano',   Icon: CalendarDays },
+  altro:  { key: 'altro',  label: 'Altro',   Icon: Settings2 },
 };
 
 const CONTESTO: Record<TabKey, string> = {
   oggi:    'Oggi',
   vasca:   'Bordo Vasca',
   squadra: 'Squadra',
-  altro:   'Piano',
+  piano:   'Piano',
+  altro:   'Altro',
 };
 
-const ORDINE: TabKey[] = ['oggi', 'vasca', 'squadra', 'altro'];
+const ORDINE: TabKey[] = ['oggi', 'vasca', 'squadra', 'piano', 'altro'];
 
-export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => {
+export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout, variant = 'all' }) => {
   const { themeMode, setThemeMode, stagione } = useApp();
   const [backupOpen, setBackupOpen] = useState(false);
   const [aspettoOpen, setAspettoOpen] = useState(false);
@@ -103,8 +106,8 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
         aria-current={active ? 'page' : undefined}
         className={
           mobile
-            ? `relative flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all duration-200 ${
-                active ? 'text-primary bg-primary/15 shadow-sm font-bold' : 'text-on-surface-variant hover:text-on-surface'
+            ? `relative flex flex-1 flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-300 ${
+                active ? 'text-primary bg-primary/20 shadow-primary/20 shadow-md font-bold scale-105' : 'text-on-surface-variant hover:text-on-surface'
               }`
             : `flex items-center gap-3 px-3.5 py-3 rounded-2xl font-semibold text-sm transition-all duration-200 ${
                 active
@@ -128,120 +131,123 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
     <>
       {backupOpen && <BackupModal onClose={() => setBackupOpen(false)} />}
 
-      {/* Desktop sidebar */}
-      <aside
-        aria-label="Menu principale"
-        className="hidden lg:flex flex-col shrink-0 w-[248px] sticky top-0 self-start h-[100dvh] overflow-y-auto border-r border-outline-variant px-3"
-        style={{ paddingTop: 'max(1rem, var(--safe-top, 0px))', paddingBottom: 'max(1rem, var(--safe-bottom, 0px))', background: 'var(--color-surface-container-lowest)' }}
-      >
-        <button
-          type="button"
-          onClick={() => vai('oggi')}
-          className="flex items-center gap-space-sm px-2 py-3 rounded-xl hover:bg-surface-container-low transition-colors mb-2"
-        >
-          <img src="/swim-icon.svg" alt="FINPcoach" className="h-9 w-9 object-contain shrink-0" />
-          <span className="flex flex-col items-start min-w-0">
-            <span className="font-headline-sm text-headline-sm font-bold text-primary tracking-tight leading-none">
-              FINPcoach
-            </span>
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-              {CONTESTO[currentTab]}
-            </span>
-          </span>
-        </button>
-
-        <nav aria-label="Sezioni principali" className="flex flex-col gap-1 flex-1">
-          <span className="sidebar-section-label">Navigazione</span>
-          {ORDINE.map(k => renderItem(k))}
-        </nav>
-
-        <div className="mt-auto pt-4 flex flex-col gap-1 border-t border-outline-variant">
-          <button type="button" onClick={() => setBackupOpen(true)} className="sidebar-item sidebar-item-inactive">
-            <CloudDownload size={18} className="shrink-0" />
-            <span>Backup e dati</span>
-          </button>
-          <button type="button" onClick={() => setAspettoOpen(true)} className="sidebar-item sidebar-item-inactive">
-            <Settings2 size={18} className="shrink-0" />
-            <span>Aspetto</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile header — stile mockup Stitch: logo + contesto + pill vasca + azioni */}
-      <header
-        ref={layout.headerRef}
-        className="lg:hidden sticky top-0 z-40 ds-glass border-b border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
-        style={{ paddingTop: 'var(--safe-top, 0px)' }}
-      >
-        <div className="mx-auto max-w-[1600px] px-gutter h-14 flex items-center justify-between gap-space-sm">
-          {/* Brand — stile mockup Stitch: logo + titolo headline-sm + contesto uppercase */}
-        <button
-          type="button"
-          onClick={() => vai('oggi')}
-          className="flex items-center gap-1.5 min-w-0 min-h-[48px] rounded-xl px-1 -ml-1 hover:bg-surface-container-low transition-colors"
-        >
-          {/* Su mobile stretti il marchio lascia posto al contesto: titolo sempre intero. */}
-          <span className="hidden min-[420px]:inline font-headline-sm text-headline-sm font-bold tracking-tight text-primary shrink-0">
-            FINP<span className="text-on-surface font-normal">coach</span>
-          </span>
-          <span className="hidden min-[420px]:inline text-outline-variant text-xs shrink-0">·</span>
-          <span className="font-headline-sm text-headline-sm font-semibold text-on-surface min-w-0 whitespace-nowrap">
-            {CONTESTO[currentTab]}
-          </span>
-        </button>
-
-        <div className="flex items-center gap-space-sm shrink-0">
-          {FINPStorage.isDatiDimostrativi() && (
-            <span
-              title="Dati dimostrativi importati da un backup di prova"
-              className="inline-flex items-center px-2 py-1 rounded-full bg-tertiary text-on-tertiary font-label-caps text-label-caps uppercase tracking-wider"
+      {(variant === 'all' || variant === 'sidebar-header') && (
+        <>
+          {/* Desktop sidebar */}
+          <aside
+            aria-label="Menu principale"
+            className="hidden lg:flex flex-col shrink-0 w-[248px] sticky top-0 self-start h-[100dvh] overflow-y-auto border-r border-outline-variant px-3"
+            style={{ paddingTop: 'max(1rem, var(--safe-top, 0px))', paddingBottom: 'max(1rem, var(--safe-bottom, 0px))', background: 'var(--color-surface-container-lowest)' }}
+          >
+            <button
+              type="button"
+              onClick={() => vai('oggi')}
+              className="flex items-center gap-space-sm px-2 py-3 rounded-xl hover:bg-surface-container-low transition-colors mb-2"
             >
-              Demo
-            </span>
-          )}
-          {stagione?.vascaMetri && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/90 text-primary whitespace-nowrap">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              <img src="/swim-icon.svg" alt="FINPcoach" className="h-9 w-9 object-contain shrink-0" />
+              <span className="flex flex-col items-start min-w-0">
+                <span className="font-headline-sm text-headline-sm font-bold text-primary tracking-tight leading-none">
+                  FINPcoach
+                </span>
+                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
+                  {CONTESTO[currentTab]}
+                </span>
               </span>
-              <span className="font-label-caps text-label-caps uppercase text-on-surface">
-                {stagione.vascaMetri}m<span className="hidden min-[430px]:inline"> LIVE</span>
-              </span>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => setAspettoOpen(true)}
-            aria-label="Aspetto"
-            className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high text-on-surface border border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] hover:bg-surface-container-highest transition-all active:scale-95"
-          >
-            <Palette size={19} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setBackupOpen(true)}
-            aria-label="Backup e dati"
-            className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high text-on-surface border border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] hover:bg-surface-container-highest transition-all active:scale-95"
-          >
-            <CloudDownload size={19} />
-          </button>
-        </div>
-        </div>
-      </header>
+            </button>
 
-      {/* Mobile bottom dock — stile mockup: pill attiva primary */}
-      <nav
-        // eslint-disable-next-line react-hooks/refs -- dockRef è un RefCallback stabile (useLayoutMetrics), non un ref .current
-        ref={layout.dockRef}
-        aria-label="Navigazione principale"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 ds-glass border-t border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] shadow-[0_-1px_12px_rgba(0,0,0,0.05)]"
-        style={{ paddingBottom: 'var(--safe-bottom, 10px)' }}
-      >
-        <div className="h-[68px] px-space-sm flex items-center justify-around gap-1">
-          {ORDINE.map(k => renderItem(k, true))}
-        </div>
-      </nav>
+            <nav aria-label="Sezioni principali" className="flex flex-col gap-1 flex-1">
+              <span className="sidebar-section-label">Navigazione</span>
+              {ORDINE.map(k => renderItem(k))}
+            </nav>
+
+            <div className="mt-auto pt-4 flex flex-col gap-1 border-t border-outline-variant">
+              <button type="button" onClick={() => setBackupOpen(true)} className="sidebar-item sidebar-item-inactive">
+                <CloudDownload size={18} className="shrink-0" />
+                <span>Backup e dati</span>
+              </button>
+              <button type="button" onClick={() => setAspettoOpen(true)} className="sidebar-item sidebar-item-inactive">
+                <Settings2 size={18} className="shrink-0" />
+                <span>Aspetto</span>
+              </button>
+            </div>
+          </aside>
+
+          {/* Mobile header — stile mockup Stitch: logo + contesto + pill vasca + azioni */}
+          <header
+            ref={layout.headerRef}
+            className="lg:hidden sticky top-0 z-40 ds-glass border-b border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+            style={{ paddingTop: 'var(--safe-top, 0px)' }}
+          >
+            <div className="mx-auto max-w-[1600px] px-gutter h-14 flex items-center justify-between gap-space-sm">
+              <button
+                type="button"
+                onClick={() => vai('oggi')}
+                className="flex items-center gap-1.5 min-w-0 min-h-[48px] rounded-xl px-1 -ml-1 hover:bg-surface-container-low transition-colors"
+              >
+                <span className="hidden min-[420px]:inline font-headline-sm text-headline-sm font-bold tracking-tight text-primary shrink-0">
+                  FINP<span className="text-on-surface font-normal">coach</span>
+                </span>
+                <span className="hidden min-[420px]:inline text-outline-variant text-xs shrink-0">·</span>
+                <span className="font-headline-sm text-headline-sm font-semibold text-on-surface min-w-0 whitespace-nowrap">
+                  {CONTESTO[currentTab]}
+                </span>
+              </button>
+
+              <div className="flex items-center gap-space-sm shrink-0">
+                {FINPStorage.isDatiDimostrativi() && (
+                  <span
+                    title="Dati dimostrativi importati da un backup di prova"
+                    className="inline-flex items-center px-2 py-1 rounded-full bg-tertiary text-on-tertiary font-label-caps text-label-caps uppercase tracking-wider"
+                  >
+                    Demo
+                  </span>
+                )}
+                {stagione?.vascaMetri && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/90 text-primary whitespace-nowrap">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+                    </span>
+                    <span className="font-label-caps text-label-caps uppercase text-on-surface">
+                      {stagione.vascaMetri}m<span className="hidden min-[430px]:inline"> LIVE</span>
+                    </span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setAspettoOpen(true)}
+                  aria-label="Aspetto"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high text-on-surface border border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] hover:bg-surface-container-highest transition-all active:scale-95"
+                >
+                  <Palette size={19} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBackupOpen(true)}
+                  aria-label="Backup e dati"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high text-on-surface border border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] hover:bg-surface-container-highest transition-all active:scale-95"
+                >
+                  <CloudDownload size={19} />
+                </button>
+              </div>
+            </div>
+          </header>
+        </>
+      )}
+
+      {(variant === 'all' || variant === 'mobile-dock') && (
+        <nav
+          // eslint-disable-next-line react-hooks/refs -- dockRef è un RefCallback stabile (useLayoutMetrics), non un ref .current
+          ref={layout.dockRef}
+          aria-label="Navigazione principale"
+          className="lg:hidden shrink-0 z-30 mx-3 mb-2 p-1.5 backdrop-blur-2xl bg-surface-container-lowest/90 dark:bg-slate-900/90 border border-outline-variant/30 dark:border-white/10 rounded-full shadow-2xl"
+          style={{ paddingBottom: 'var(--safe-bottom, 0px)' }}
+        >
+          <div className="h-14 px-1 grid grid-cols-5 items-center gap-0.5">
+            {ORDINE.map(k => renderItem(k, true))}
+          </div>
+        </nav>
+      )}
 
       {/* Aspetto modal */}
       {aspettoOpen && (

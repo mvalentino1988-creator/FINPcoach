@@ -43,7 +43,7 @@ export const AltroScreen: React.FC = () => {
         panelClassName="hidden"
       />
 
-      <div className={sezione === 'piano' ? 'flex-1 min-h-0 overflow-y-auto' : 'flex-1 min-h-0 overflow-hidden'}>
+      <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         <Suspense fallback={<Fallback />}>
           {sezione === 'piano' && <PianoScreen />}
           {sezione === 'dati' && <DatiScreen />}
