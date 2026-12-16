@@ -1,11 +1,10 @@
 /**
  * FINPcoach — Premium Tailwind Config
  *
- * Palette:
- *  Primary Blue:  #0f172a → #1e40af → #2563eb → #60a5fa → #93c5fd → #dbeafe
- *  Teal Accent:   #0d9488 / #ccfbf1
- *  Coral CTA:     #ea580c → #f97316 → #fb923c → #ffedd5
- *  Dark BG:       #0f172a
+ * Pool Deck Pro
+ *  Light: ice #F4F7FA, cards #FFFFFF, pool blue #0369A1, water cyan #06B6D4
+ *  Dark:  abyss #070D17, cards #0F172A / #1E293B, electric cyan #38BDF8
+ *  Status: emerald #10B981, amber #F59E0B, coral #F43F5E
  */
 export default {
   content: [
@@ -194,22 +193,23 @@ export default {
       },
 
       boxShadow: {
-        card:         '0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03)',
-        pop:          '0 4px 16px rgba(0, 0, 0, 0.08)',
-        float:        '0 12px 32px rgba(0, 0, 0, 0.12)',
-        'primary-sm': '0 2px 8px rgba(59, 130, 246, 0.25)',
-        'primary-md': '0 4px 16px rgba(59, 130, 246, 0.32)',
-        'tertiary-glow':'0 4px 16px rgba(249, 115, 22, 0.35)',
-        'tertiary-lg': '0 8px 24px rgba(249, 115, 22, 0.42)',
-        nav:          '0 -1px 16px rgba(0, 0, 0, 0.06)',
-        'inner-sm':   'inset 0 1px 2px rgba(0, 0, 0, 0.06)',
+        card:         '0 1px 2px rgba(15, 23, 42, 0.05)',
+        pop:          '0 4px 14px rgba(15, 23, 42, 0.08)',
+        float:        '0 16px 40px rgba(15, 23, 42, 0.14)',
+        'primary-sm': '0 2px 8px rgba(3, 105, 161, 0.22)',
+        'primary-md': '0 6px 18px rgba(2, 132, 199, 0.28)',
+        'tertiary-glow':'0 4px 16px rgba(244, 63, 94, 0.28)',
+        'tertiary-lg': '0 8px 24px rgba(244, 63, 94, 0.34)',
+        nav:          '0 -1px 12px rgba(15, 23, 42, 0.06)',
+        'inner-sm':   'inset 0 1px 2px rgba(15, 23, 42, 0.06)',
+        sm:           '0 1px 2px rgba(15, 23, 42, 0.06)',
       },
 
       backgroundImage: {
         'gradient-blue':   'var(--gradient-blue)',
-        'gradient-orange': 'linear-gradient(135deg, #ea580c 0%, #f97316 60%, #fb923c 100%)',
-        'gradient-teal':   'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)',
-        'gradient-mesh':   'radial-gradient(ellipse at 20% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(249, 115, 22, 0.06) 0%, transparent 50%)',
+        'gradient-orange': 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)',
+        'gradient-teal':   'linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)',
+        'gradient-mesh':   'radial-gradient(ellipse at 12% 0%, rgba(6, 182, 212, 0.10) 0%, transparent 46%), radial-gradient(ellipse at 90% 8%, rgba(2, 132, 199, 0.08) 0%, transparent 42%)',
       },
 
       transitionDuration: {

@@ -31,6 +31,8 @@ tmp/
 *.log
 ,
 *.tmp
+stitch-screenshots/
+
 
 # ---- Artefatti QA e dati prelevati dal telefono (MAI committare) ----
 # output generati dagli script QA (backup sintetici, screenshot grezzi)

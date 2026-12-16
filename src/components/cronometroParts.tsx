@@ -241,7 +241,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         {...tileHandlers}
         ref={tileRef}
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : a.cognome}
-        className={`${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
+        data-status={status}
+        className={`athlete-tile ${tileBorder} flex flex-col justify-center gap-0.5 pl-1.5 pr-1.5`}
       >
         {lpRing}
         <div className="flex items-center gap-1 min-w-0">
@@ -278,7 +279,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         {...tileHandlers}
         ref={tileRef}
         title={canStop && !a.fermo ? 'Tenere premuto: stop individuale' : undefined}
-        className={`${tileBorder} pl-1.5 pr-1.5 flex items-center justify-between gap-1`}
+        data-status={status}
+        className={`athlete-tile ${tileBorder} pl-1.5 pr-1.5 flex items-center justify-between gap-1`}
       >
         <span className="flex items-center gap-1 min-w-0 flex-1">
           {wEff >= 95 && (
@@ -305,7 +307,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
   return (
     <div
       {...tileHandlers}
-      className={`relative flex-1 min-h-0 rounded-lg bg-surface-container-lowest border border-outline-variant/50 px-1.5 py-1 flex flex-col justify-between overflow-hidden active:scale-[0.99] transition ${ignoredFlash ? 'ring-2 ring-warning' : ''}`}
+      data-status={status}
+      className={`athlete-tile relative flex-1 min-h-0 rounded-lg bg-surface-container-lowest border border-outline-variant/50 px-1.5 py-1 flex flex-col justify-between overflow-hidden active:scale-[0.99] transition ${ignoredFlash ? 'ring-2 ring-warning' : ''}`}
     >
       {/* 1) Cognome (iniziale): a tutta larghezza meno il tasto ■;
           oltre 16 caratteri va a capo solo tra parole, mai a meta'. */}

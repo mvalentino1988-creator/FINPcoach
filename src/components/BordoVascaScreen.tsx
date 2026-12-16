@@ -118,45 +118,63 @@ export const BordoVascaScreen: React.FC = () => {
       {/* Entrambe le viste restano montate: la sessione, i timer e le partenze
           automatiche continuano a funzionare anche con la Regia aperta. */}
       {vista === 'hub' && (
-        <section className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface-container-low p-3 sm:p-5" aria-labelledby="vasca-hub-title">
-          <div className="mx-auto max-w-3xl space-y-3">
-            <header>
-              <p className="font-label-caps text-label-caps font-bold uppercase tracking-wider text-primary">Pronto bordo vasca</p>
-              <h2 id="vasca-hub-title" className="font-headline-sm text-xl font-bold text-on-surface">Scegli come iniziare</h2>
+        <section className="min-h-0 flex-1 overflow-y-auto rounded-3xl bg-surface-container-low p-4 sm:p-6" aria-labelledby="vasca-hub-title">
+          <div className="mx-auto max-w-2xl space-y-4">
+            <header className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-label-caps text-xs font-bold uppercase tracking-wider">
+                Pool Deck Pro Hub
+              </span>
+              <h2 id="vasca-hub-title" className="font-headline-sm text-2xl font-bold text-on-surface">Scegli come iniziare in vasca</h2>
             </header>
+
             <button
               type="button"
               onClick={() => { setVista('cronometro'); setAvvioNonce(n => n + 1); }}
-              className="flex min-h-[56px] w-full items-center gap-3 rounded-xl bg-primary px-4 py-3 text-left font-bold text-on-primary shadow-card"
+              className="ds-bento-card w-full flex items-center gap-4 p-5 text-left active:scale-[0.98] transition-all group hover:border-primary/40"
             >
-              <Play size={22} />
-              <span><span className="block">Cronometro libero</span><span className="block text-xs font-medium opacity-85">Avvio immediato, senza configurazione</span></span>
+              <div className="w-14 h-14 rounded-2xl ds-gradient-aquatic flex items-center justify-center shrink-0 shadow-primary-sm group-hover:scale-105 transition-transform">
+                <Play size={28} className="text-white fill-white" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-lg font-bold text-on-surface">Cronometro libero</span>
+                <span className="block text-xs font-medium text-on-surface-variant mt-0.5">Avvio immediato, gestione corsie e tempi al volo</span>
+              </div>
             </button>
-            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
-              <label htmlFor="vasca-esercizio-rapido" className="mb-1.5 flex items-center gap-2 font-bold text-on-surface">
-                <Sparkles size={17} className="text-primary" /> Esercizio al volo
-              </label>
+
+            <div className="ds-bento-card p-5 space-y-3">
+              <div className="flex items-center gap-2 font-bold text-on-surface text-base">
+                <div className="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                  <Sparkles size={20} />
+                </div>
+                <span>Esercizio al volo</span>
+              </div>
               <input
                 id="vasca-esercizio-rapido"
                 value={testoEsercizio}
                 onChange={event => setTestoEsercizio(event.target.value)}
                 placeholder="Es. 4x100 rana B1"
-                className="ds-input min-h-12 w-full"
+                className="ds-input min-h-[52px] w-full text-base font-semibold px-4"
                 aria-describedby="vasca-esercizio-aiuto"
               />
-              <p id="vasca-esercizio-aiuto" className="mt-1 text-xs text-on-surface-variant">Il parser locale imposta il focus in Regia; le corsie restano stabili finché non confermi un suggerimento.</p>
-              <button type="button" onClick={avviaEsercizio} className="ds-btn-secondary mt-2 min-h-[48px] w-full justify-center">
-                <SlidersHorizontal size={17} /> Prepara focus in Regia
+              <p id="vasca-esercizio-aiuto" className="text-xs text-on-surface-variant">Il parser locale imposta il focus in Regia; le corsie restano stabili finché non confermi.</p>
+              <button type="button" onClick={avviaEsercizio} className="ds-btn-primary min-h-[52px] w-full justify-center text-sm font-bold shadow-sm">
+                <SlidersHorizontal size={18} /> Prepara focus in Regia
               </button>
             </div>
+
             <button
               type="button"
               disabled={!workoutOggi}
               onClick={() => setVista('cronometro')}
-              className="flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-left font-bold text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
+              className="ds-bento-card w-full flex items-center gap-4 p-5 text-left active:scale-[0.98] transition-all group disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 hover:border-primary/40"
             >
-              <ClipboardList size={22} className="text-primary" />
-              <span className="min-w-0"><span className="block">Allenamento di oggi</span><span className="block whitespace-normal break-words text-xs font-medium text-on-surface-variant">{workoutOggi?.testo ?? 'Nessuna scheda salvata per oggi'}</span></span>
+              <div className="w-14 h-14 rounded-2xl bg-surface-container text-primary flex items-center justify-center shrink-0 border border-outline-variant group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <ClipboardList size={28} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-lg font-bold text-on-surface">Allenamento di oggi</span>
+                <span className="block text-xs font-medium text-on-surface-variant mt-0.5 truncate">{workoutOggi?.testo ?? 'Nessuna scheda salvata per oggi'}</span>
+              </div>
             </button>
           </div>
         </section>

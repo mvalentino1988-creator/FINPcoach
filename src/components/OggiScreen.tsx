@@ -399,66 +399,81 @@ const OggiContent: React.FC = () => {
         </div>
       )}
 
-      {/* Card unica "Seduta di oggi" */}
-      <section className="ds-card p-space-md flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span className={`ds-chip ${microInfo.chip}`}>
+      {/* Card unica "Seduta di oggi" — Bento & Glass Sport UI (Apple Fitness+ style) */}
+      <section className="ds-bento-card ds-gradient-aquatic p-6 flex flex-col gap-4 relative overflow-hidden">
+        <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        
+        <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <span className="px-3 py-1 rounded-full bg-white/25 text-white font-label-caps text-xs font-bold uppercase tracking-wider backdrop-blur-md">
               {microInfo.label}
             </span>
             {faseLabel && (
-              <span className="ds-chip ds-chip-neutral">{faseLabel}</span>
+              <span className="px-3 py-1 rounded-full bg-black/20 text-white/90 font-label-caps text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+                {faseLabel}
+              </span>
             )}
           </div>
-          <span className="font-label-caps text-on-surface-variant uppercase tracking-wider shrink-0">
+          <span className="font-label-caps text-white/90 uppercase tracking-wider shrink-0 font-bold bg-black/15 px-3 py-1 rounded-full backdrop-blur-md">
             {parametriSeduta.durataMin} min · {parametriSeduta.vascaMetri}m
           </span>
         </div>
 
-        <h2 className="font-headline-md text-headline-md text-on-surface font-bold leading-tight">
-          {sessioneAttiva ? 'Seduta di oggi' : workoutOggi ? 'Scheda salvata per oggi' : statusLabel}
-        </h2>
-        {(sessioneAttiva || workoutOggi) && (
-          <p className="font-body-sm text-on-surface-variant">
-            {workoutOggi
-              ? `Scheda pronta${workoutOggi.metriTotali ? ` · ${workoutOggi.metriTotali.toLocaleString('it-IT')} m` : ''}${propostaCodici.length ? ` · Focus ${propostaCodici.join(' + ')}` : ''}`
-              : `Focus ${propostaCodici.join(' + ')}`}
-          </p>
-        )}
+        <div className="space-y-1 relative z-10">
+          <h2 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            {sessioneAttiva ? 'Seduta di oggi' : workoutOggi ? 'Scheda salvata per oggi' : statusLabel}
+          </h2>
+          {(sessioneAttiva || workoutOggi) && (
+            <p className="font-body-base text-white/90 text-sm sm:text-base font-medium">
+              {workoutOggi
+                ? `Scheda pronta${workoutOggi.metriTotali ? ` · ${workoutOggi.metriTotali.toLocaleString('it-IT')} m` : ''}${propostaCodici.length ? ` · Focus ${propostaCodici.join(' + ')}` : ''}`
+                : `Focus ${propostaCodici.join(' + ')}`}
+            </p>
+          )}
+        </div>
 
         {(sessioneAttiva || workoutOggi) ? (
           <>
-            {/* Metriche compatte in una riga */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase">
-                <Gauge size={14} className="text-primary" />
-                {formattaMetri(workoutOggi?.metriTotali && !sessioneAttiva ? workoutOggi.metriTotali : volumeSessione)} sessione
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase">
-                <Users size={14} className="text-tertiary" />
-                {presentiOggi}/{atleti.length} presenti{assentiOggi > 0 ? ` · ${assentiOggi} assenti` : ''}{nonConvocatiOggi > 0 ? ` · ${nonConvocatiOggi} non conv.` : ''}
-              </span>
+            {/* Metriche in Bento Grid pills */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 relative z-10">
+              <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10">
+                <Gauge size={18} className="text-white shrink-0" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] text-white/70 uppercase tracking-wider font-bold">Volume</span>
+                  <span className="block text-sm font-bold text-white tabular-nums">{formattaMetri(workoutOggi?.metriTotali && !sessioneAttiva ? workoutOggi.metriTotali : volumeSessione)}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10">
+                <Users size={18} className="text-white shrink-0" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] text-white/70 uppercase tracking-wider font-bold">Presenze</span>
+                  <span className="block text-sm font-bold text-white tabular-nums">{presentiOggi}/{atleti.length}</span>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setActivePopup('gare')}
-                className="inline-flex min-h-[44px] items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase"
+                className="col-span-2 sm:col-span-1 flex items-center gap-2.5 p-3 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10 text-left hover:bg-black/30 transition"
               >
-                <Trophy size={14} className="text-tertiary-container" />
-                {prossimaGara ? `Gara tra ${prossimaGara.diffDays} gg` : 'Nessuna gara'}
+                <Trophy size={18} className="text-white shrink-0" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] text-white/70 uppercase tracking-wider font-bold">Prossima Gara</span>
+                  <span className="block text-sm font-bold text-white truncate">{prossimaGara ? `${prossimaGara.diffDays} gg` : 'Nessuna'}</span>
+                </div>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => vai('vasca')}
-              className="w-full h-14 rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform"
+              className="w-full min-h-[56px] rounded-2xl bg-white text-slate-900 font-headline-sm text-base font-extrabold flex items-center justify-center gap-3 shadow-float active:scale-[0.98] transition-transform relative z-10 hover:bg-slate-50"
             >
-              <Timer size={22} />
-              <span>Vai in vasca</span>
+              <Timer size={24} className="text-primary" />
+              <span>Entra in Vasca →</span>
             </button>
           </>
         ) : (
-          <p className="font-body-sm text-on-surface-variant">
+          <p className="font-body-base text-white/90 relative z-10">
             Riposo{prossimaSeduta ? ` · prossima seduta ${prossimaSeduta.dow} ${formattaData(prossimaSeduta.iso)}` : ''}
           </p>
         )}

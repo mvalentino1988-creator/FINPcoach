@@ -74,7 +74,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
       }}
       onDragOver={e => { if (!bloccata) e.preventDefault(); }}
       onDrop={e => onDropAtleta(e, c.numero)}
-      className={`rounded-xl bg-surface-container-low relative overflow-hidden flex flex-col min-w-0 border transition ${
+      className={`pool-lane rounded-xl bg-surface-container-low relative overflow-hidden flex flex-col min-w-0 border transition active:scale-[0.98] ${
         evidenziata && !bloccata ? 'border-primary/50' : 'border-transparent'
       } ${c.bloccata ? 'opacity-90' : ''}`}
     >
@@ -84,7 +84,7 @@ export const RegiaCorsiaCard: React.FC<Props> = ({
             Mai testo troncato: il conteggio e' solo il numero ("8"), il
             significato e' nel titolo/accessibilita'. */}
         <div className="flex items-center gap-0.5 min-w-0">
-          <span className={`w-6 h-6 rounded-md ${accent.chip} text-[12px] font-bold flex items-center justify-center shrink-0`}>
+          <span className={`pool-lane-index min-w-8 h-8 rounded-lg ${accent.chip} text-sm font-bold flex items-center justify-center shrink-0 tabular-nums`}>
             {c.numero}
           </span>
           <span className="font-label-caps text-[12px] text-on-surface-variant font-bold shrink-0" title={`${c.atletiIds.length} atleti`}>

@@ -103,14 +103,20 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
         aria-current={active ? 'page' : undefined}
         className={
           mobile
-            ? `ds-nav-item ${active ? 'ds-nav-item-active' : ''}`
-            : `sidebar-item ${active ? 'sidebar-item-active' : 'sidebar-item-inactive'}`
+            ? `relative flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all duration-200 ${
+                active ? 'text-primary bg-primary/15 shadow-sm font-bold' : 'text-on-surface-variant hover:text-on-surface'
+              }`
+            : `flex items-center gap-3 px-3.5 py-3 rounded-2xl font-semibold text-sm transition-all duration-200 ${
+                active
+                  ? 'bg-primary text-on-primary shadow-primary-sm font-bold'
+                  : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+              }`
         }
       >
-        <item.Icon size={mobile ? 22 : 18} className="shrink-0" />
-        <span className={mobile ? 'whitespace-nowrap' : 'truncate flex-1'}>{item.label}</span>
+        <item.Icon size={mobile ? 22 : 20} className="shrink-0" />
+        <span className={mobile ? 'text-[11px] font-bold tracking-tight whitespace-nowrap mt-0.5' : 'truncate flex-1 text-left'}>{item.label}</span>
         {!mobile && (
-          <span className={`text-xs font-semibold tabular-nums shrink-0 ${active ? 'text-primary' : 'text-on-surface-variant'}`}>
+          <span className={`text-xs font-bold tabular-nums shrink-0 px-2 py-0.5 rounded-full ${active ? 'bg-on-primary/20 text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
             {ORDINE.indexOf(key) + 1}
           </span>
         )}
@@ -232,7 +238,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 ds-glass border-t border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] shadow-[0_-1px_12px_rgba(0,0,0,0.05)]"
         style={{ paddingBottom: 'var(--safe-bottom, 10px)' }}
       >
-        <div className="h-20 px-space-sm flex items-center justify-around gap-space-xs">
+        <div className="h-[68px] px-space-sm flex items-center justify-around gap-1">
           {ORDINE.map(k => renderItem(k, true))}
         </div>
       </nav>

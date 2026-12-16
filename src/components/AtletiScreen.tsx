@@ -475,7 +475,7 @@ const AtletiScreenContent: React.FC = () => {
                 padding="sm"
                 className="flex items-center gap-2.5 !p-2"
               >
-                <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-headline-sm text-[12px] font-bold shrink-0">
+                <div className="athlete-avatar w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-headline-sm text-[12px] font-bold shrink-0">
                   {a.nome?.[0] || 'A'}{a.cognome?.[0] || 'T'}
                 </div>
                 <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -513,7 +513,7 @@ const AtletiScreenContent: React.FC = () => {
               padding="sm"
               className="flex items-center gap-3"
             >
-              <div className="relative w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-headline-sm text-[13px] font-bold shrink-0">
+              <div className="athlete-avatar relative w-11 h-11 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-headline-sm text-[13px] font-bold shrink-0">
                 {a.nome?.[0] || 'A'}{a.cognome?.[0] || 'T'}
                 {a.stato === 'UFFICIALE' && (
                   <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-secondary ring-2 ring-surface-container-lowest flex items-center justify-center">
