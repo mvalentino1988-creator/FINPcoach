@@ -103,7 +103,7 @@ export const CronometroLayout: React.FC<Props> = ({
     {/* ============ BARRA SUPERIORE ============ */}
     <div
       ref={topBarRef}
-      className={`shrink-0 flex items-center gap-0 px-0.5 ${focusLandscape ? 'py-0' : 'py-0.5'}`}
+      className={`shrink-0 flex items-center gap-1.5 px-1.5 ${focusLandscape ? 'py-0' : 'py-0.5'}`}
       style={{ paddingTop: focusLandscape ? 'var(--safe-top, 0px)' : 'max(0.125rem, var(--safe-top, 0px))' }}
     >
       {onSwitchRegia && (

@@ -57,7 +57,7 @@ export function Tabs({
         ref={listRef}
         role="tablist"
         aria-label={ariaLabel}
-        className="flex gap-1 overflow-x-auto border-b border-outline-variant"
+        className="flex gap-1 overflow-x-auto overflow-y-hidden ds-hscroll border-b border-outline-variant"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === activeId;
@@ -73,7 +73,7 @@ export function Tabs({
               onClick={() => !tab.disabled && onChange(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={cn(
-                'inline-flex min-h-[48px] items-center gap-2 px-4 text-body-bold whitespace-nowrap transition-colors',
+                'inline-flex min-h-[48px] shrink-0 items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 text-[13px] sm:text-body-bold whitespace-nowrap transition-colors',
                 'border-b-2 -mb-px',
                 'focus-visible:outline-2 focus-visible:outline-offset-2',
                 'disabled:opacity-50 disabled:pointer-events-none',

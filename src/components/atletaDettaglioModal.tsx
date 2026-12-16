@@ -434,10 +434,11 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
         </Tabs>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-outline-variant flex items-center justify-between shrink-0 bg-surface-container-low rounded-b-2xl">
+        <div className="p-3 sm:p-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 shrink-0 bg-surface-container-low rounded-b-2xl">
           <div className="flex gap-2">
             <Button
               variant="secondary"
+              className="!px-3 sm:!px-4 whitespace-nowrap"
               icon={<Edit2 size={14} />}
               onClick={() => setModificaOpen(true)}
             >
@@ -445,6 +446,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
             </Button>
             <Button
               variant="danger"
+              className="!px-3 sm:!px-4 whitespace-nowrap"
               icon={<Trash2 size={14} />}
               onClick={() => {
                 if (window.confirm(`Sei sicuro di voler eliminare ${atleta.nome} ${atleta.cognome}?`)) {
@@ -456,7 +458,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
             </Button>
           </div>
 
-          <Button variant="secondary" onClick={onChiudi}>
+          <Button variant="secondary" className="!px-3.5 sm:!px-4 whitespace-nowrap" onClick={onChiudi}>
             Chiudi
           </Button>
         </div>

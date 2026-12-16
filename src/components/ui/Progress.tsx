@@ -56,7 +56,7 @@ export const Progress: React.FC<ProgressProps> = ({
     <div className={cn('w-full', className)}>
       {(label || valueLabel) && (
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="font-label-caps text-label-caps uppercase text-on-surface-variant truncate">
+          <span className="font-label-caps text-label-caps uppercase text-on-surface-variant min-w-0">
             {label}
           </span>
           {valueLabel != null && (

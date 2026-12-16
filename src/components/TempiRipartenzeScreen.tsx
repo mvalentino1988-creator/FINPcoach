@@ -158,7 +158,7 @@ export const TempiRipartenzeScreen: React.FC<Props> = ({
         <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
         <div className="min-w-0">
           <h2 className="font-headline-sm text-headline-sm text-on-surface">Tempi Gara &amp; Calcolo Ripartenze</h2>
-          <p className="font-label-caps text-label-caps text-on-surface-variant truncate">
+          <p className="font-label-caps text-label-caps text-on-surface-variant leading-snug">
             Cronometria, tabelle di andatura e ripartenze A1–D
           </p>
         </div>
@@ -174,7 +174,8 @@ export const TempiRipartenzeScreen: React.FC<Props> = ({
           <select
             value={atletaSel.id}
             onChange={(e) => setAtletaSelId(Number(e.target.value))}
-            className="w-full bg-transparent font-headline-sm text-headline-sm text-on-surface border-0 p-0 focus:ring-0 cursor-pointer"
+            aria-label="Atleta attivo"
+            className="w-full min-h-[44px] py-2 bg-transparent font-headline-sm text-headline-sm text-on-surface border-0 focus:ring-0 cursor-pointer"
           >
             {atleti.map(a => (
               <option key={a.id} value={a.id}>{a.cognome} {a.nome}</option>
@@ -186,12 +187,12 @@ export const TempiRipartenzeScreen: React.FC<Props> = ({
       {/* Form Check Alert Card */}
       {formCheck && formCheck.necessario && (
         <div className="p-3.5 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm space-y-2 text-xs text-on-surface">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3 font-bold text-on-surface text-sm min-w-0">
               <span className="w-8 h-8 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
                 <Timer size={16} />
               </span>
-              <span className="truncate">{formCheck.titoloTest}</span>
+              <span className="leading-snug">{formCheck.titoloTest}</span>
             </div>
             <button
               type="button"

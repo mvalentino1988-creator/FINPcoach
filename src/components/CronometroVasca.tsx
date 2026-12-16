@@ -201,12 +201,12 @@ export const CronometroVasca: React.FC<{
     };
   }, []);
 
-  // Sessione ripresa già in corso/ferma: il live parte subito a schermo libero.
+  // Sincronizza la vista "live" (nascosta la chrome dell'app) solo quando
+  // il cronometro è effettivamente attivo (non in Regia o Hub o Riepilogo).
   useEffect(() => {
-    const st = sessionRef.current.stato;
-    if (st === 'in_corso' || st === 'ferma') setLiveChrome(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al mount
-  }, []);
+    const live = attivo && (session.stato === 'in_corso' || session.stato === 'ferma') && !summaryOpen && risultati == null;
+    setLiveChrome(live);
+  }, [attivo, session.stato, summaryOpen, risultati]);
 
   // Vista "pronta" live: con la vista cronometro attiva e una composizione
   // presente si nasconde il chrome dell'app (header, toggle, navigazione);
@@ -580,6 +580,7 @@ export const CronometroVasca: React.FC<{
     resumeGenerale(s);
     sessionRef.current = s;
     setSession(s);
+    setStopToast(false);
     noteAction();
     bump();
   }, [bump, noteAction, pushUndo, sessionRef, setSession]);
@@ -597,6 +598,7 @@ export const CronometroVasca: React.FC<{
   const handleFine = useCallback(() => {
     const s = sessionRef.current;
     if (s.stato === 'in_corso') handleStopGenerale();
+    setStopToast(false);
     setLiveChrome(false);
     if (s.serie) {
       setRisultati(daSessione(s, vascaMetri));
@@ -771,6 +773,7 @@ export const CronometroVasca: React.FC<{
     undoRef.current = [];
     setUndoDepth(0);
     setLiveChrome(false);
+    setStopToast(false);
     setSheet(null);
     setSummaryOpen(false);
     setConfirmReset(false);
@@ -1202,16 +1205,16 @@ export const CronometroVasca: React.FC<{
       )}
 
       {/* ============ TOAST: STOP eseguito (annulla = undo, 5 s) ============ */}
-      {stopToast && s.stato === 'ferma' && (
+      {stopToast && s.stato === 'ferma' && !summaryOpen && risultati == null && (
         <div
           role="alert"
-          className="fixed left-1/2 -translate-x-1/2 z-[68] bottom-20 sm:bottom-6 flex items-center gap-3 rounded-xl bg-inverse-surface text-inverse-on-surface pl-4 pr-1.5 py-1.5 shadow-float border border-outline-variant/40"
+          className="fixed left-1/2 -translate-x-1/2 z-[68] bottom-20 sm:bottom-6 w-max max-w-[calc(100vw-1.5rem)] flex items-center gap-3 rounded-xl bg-inverse-surface text-inverse-on-surface pl-4 pr-1.5 py-1.5 shadow-float border border-outline-variant/40"
         >
           <span className="text-[13px] font-bold whitespace-nowrap">Cronometri fermati</span>
           <button
             type="button"
             onClick={() => { setStopToast(false); undo(); }}
-            className="h-9 px-3 rounded-lg bg-primary text-on-primary text-[12px] font-black uppercase tracking-wide active:scale-95 transition"
+            className="min-h-[44px] px-3 rounded-lg bg-primary text-on-primary text-[12px] font-black uppercase tracking-wide whitespace-nowrap shrink-0 active:scale-95 transition"
           >
             Annulla
           </button>

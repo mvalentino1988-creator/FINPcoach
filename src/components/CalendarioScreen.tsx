@@ -75,7 +75,7 @@ export const CalendarioScreen: React.FC = () => {
       return;
     }
     if (form.al < form.dal) {
-      setMsg('La data fine non puo\' essere precedente alla data inizio.');
+      setMsg('La data fine non può essere precedente alla data inizio.');
       return;
     }
     const confermato = window.confirm(
@@ -171,10 +171,25 @@ export const CalendarioScreen: React.FC = () => {
           <select className="ds-select !min-h-[44px]" value={form.disciplina} onChange={e => setForm({ ...form, disciplina: e.target.value })}>
             <option>Nuoto</option><option>Fondo</option><option>Pallanuoto</option><option>Altro</option>
           </select>
-          <label className="flex items-center gap-2 text-sm text-on-surface min-h-[44px]">
-            <input type="checkbox" checked={form.prioritaria} onChange={e => setForm({ ...form, prioritaria: e.target.checked })} className="w-5 h-5 accent-primary" />
-            Gara prioritaria (A-Race)
-          </label>
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={form.prioritaria}
+            onClick={() => setForm({ ...form, prioritaria: !form.prioritaria })}
+            className="w-full flex items-center gap-2.5 text-sm text-on-surface min-h-[48px] text-left"
+          >
+            <span
+              aria-hidden="true"
+              className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                form.prioritaria
+                  ? 'bg-primary border-primary text-on-primary'
+                  : 'border-outline-variant bg-surface-container-lowest text-transparent'
+              }`}
+            >
+              <Check size={14} strokeWidth={3} />
+            </span>
+            <span>Gara prioritaria (A-Race)</span>
+          </button>
           <button type="button" onClick={submitManuale} className="ds-btn-primary w-full !min-h-[48px]">Salva evento</button>
         </div>
       )}
@@ -186,16 +201,26 @@ export const CalendarioScreen: React.FC = () => {
         </div>
       )}
 
-      <div className="rounded-xl bg-surface-container-lowest border border-outline-variant p-3 shadow-card">
-        <label className="flex items-center gap-3 min-h-[48px] text-sm font-semibold text-on-surface cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={soloProssimi}
-            onChange={e => setSoloProssimi(e.target.checked)}
-            className="w-5 h-5 rounded border-outline-variant accent-primary"
-          />
-          Mostra solo le gare future
-        </label>
+      <div className="rounded-xl bg-surface-container-lowest border border-outline-variant px-3 py-1 shadow-card">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={soloProssimi}
+          onClick={() => setSoloProssimi(v => !v)}
+          className="w-full flex items-center gap-3 min-h-[48px] text-sm font-semibold text-on-surface text-left"
+        >
+          <span
+            aria-hidden="true"
+            className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+              soloProssimi
+                ? 'bg-primary border-primary text-on-primary'
+                : 'border-outline-variant bg-surface-container-lowest text-transparent'
+            }`}
+          >
+            <Check size={14} strokeWidth={3} />
+          </span>
+          <span>Mostra solo le gare future</span>
+        </button>
       </div>
 
       {!stagione && (

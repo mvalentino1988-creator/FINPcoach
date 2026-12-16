@@ -351,6 +351,11 @@ const OggiContent: React.FC = () => {
     return lista.sort((a, b) => a.priorita - b.priorita);
   }, [noteTecniche, garaOggi, prossimaGara, chiusuraOggi]);
 
+  const workoutOggi = useMemo(() => {
+    const dataIt = formattaData(oggi);
+    const list = FINPStorage.getCustomWorkouts().filter(w => w.data === oggi || w.data === dataIt);
+    return list.find(w => w.atletaId == null) ?? list[0] ?? null;
+  }, [oggi]);
   const sessioneAttiva = isGiornoAllenamento || garaOggi != null;
 
   return (
@@ -411,21 +416,23 @@ const OggiContent: React.FC = () => {
         </div>
 
         <h2 className="font-headline-md text-headline-md text-on-surface font-bold leading-tight">
-          {sessioneAttiva ? 'Seduta di oggi' : statusLabel}
+          {sessioneAttiva ? 'Seduta di oggi' : workoutOggi ? 'Scheda salvata per oggi' : statusLabel}
         </h2>
-        {sessioneAttiva && (
+        {(sessioneAttiva || workoutOggi) && (
           <p className="font-body-sm text-on-surface-variant">
-            Focus {propostaCodici.join(' + ')}
+            {workoutOggi
+              ? `Scheda pronta${workoutOggi.metriTotali ? ` · ${workoutOggi.metriTotali.toLocaleString('it-IT')} m` : ''}${propostaCodici.length ? ` · Focus ${propostaCodici.join(' + ')}` : ''}`
+              : `Focus ${propostaCodici.join(' + ')}`}
           </p>
         )}
 
-        {sessioneAttiva ? (
+        {(sessioneAttiva || workoutOggi) ? (
           <>
             {/* Metriche compatte in una riga */}
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase">
                 <Gauge size={14} className="text-primary" />
-                {formattaMetri(volumeSessione)} sessione
+                {formattaMetri(workoutOggi?.metriTotali && !sessioneAttiva ? workoutOggi.metriTotali : volumeSessione)} sessione
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant uppercase">
                 <Users size={14} className="text-tertiary" />
@@ -519,7 +526,7 @@ const OggiContent: React.FC = () => {
               ].map(([k, v]) => (
                 <div key={k} className="bg-surface-container-low rounded-lg p-2.5 min-w-0">
                   <div className="font-label-caps text-[12px] text-on-surface-variant uppercase tracking-wider">{k}</div>
-                  <div className="font-label-md text-label-md font-bold text-on-surface truncate">{v}</div>
+                  <div className="font-label-md text-label-md font-bold text-on-surface leading-snug break-words">{v}</div>
                 </div>
               ))}
             </div>
@@ -529,7 +536,7 @@ const OggiContent: React.FC = () => {
                 <span>Codici Metabolici FINP</span>
                 <span className="text-primary">{percVolumeSettimana}% sett.</span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {[...propostaCodici]
                   .sort((a, b) => ORDINE_CODICI.indexOf(a) - ORDINE_CODICI.indexOf(b))
                   .map(codice => {
@@ -540,8 +547,8 @@ const OggiContent: React.FC = () => {
                           {codice}
                         </div>
                         <div className="min-w-0 flex flex-col">
-                          <span className="text-on-surface font-label-caps font-semibold truncate">{CODICE_LABEL[codice]}</span>
-                          <span className="text-on-surface-variant font-body-sm truncate text-[12px]">{info?.ambito ?? info?.nome}</span>
+                          <span className="text-on-surface font-label-caps font-semibold leading-snug">{CODICE_LABEL[codice]}</span>
+                          <span className="text-on-surface-variant font-body-sm leading-snug text-[12px]">{info?.ambito ?? info?.nome}</span>
                         </div>
                       </div>
                     );

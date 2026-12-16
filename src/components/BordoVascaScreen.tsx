@@ -52,6 +52,7 @@ export const BordoVascaScreen: React.FC = () => {
         stile: esercizio.stileSerie,
         distanzaMetri: esercizio.distanzaMetri,
         codice: esercizio.codice,
+        ripetizioni: esercizio.ripetizioni,
       },
     }));
   };
@@ -80,36 +81,36 @@ export const BordoVascaScreen: React.FC = () => {
           type="button"
           onClick={() => setVista('hub')}
           aria-pressed={vista === 'hub'}
-          className={`flex-1 min-h-12 px-2 rounded-lg font-headline-sm text-[13px] font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+          className={`flex-1 min-h-12 px-1.5 sm:px-3 rounded-lg font-headline-sm text-[12px] sm:text-[13px] font-bold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition active:scale-[0.98] ${
             vista === 'hub' ? 'bg-primary-container text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <Home size={16} /><span>Avvio</span>
+          <Home size={15} className="shrink-0" /><span>Avvio</span>
         </button>
         <button
           type="button"
           onClick={() => setVista('cronometro')}
           aria-pressed={vista === 'cronometro'}
-          className={`flex-1 min-h-12 px-3 rounded-lg font-headline-sm text-[13px] font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+          className={`flex-1 min-h-12 px-1.5 sm:px-3 rounded-lg font-headline-sm text-[12px] sm:text-[13px] font-bold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition active:scale-[0.98] ${
             vista === 'cronometro'
               ? 'bg-primary-container text-on-primary shadow-sm'
               : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <Timer size={16} />
+          <Timer size={15} className="shrink-0" />
           <span>Cronometro</span>
         </button>
         <button
           type="button"
           onClick={() => setVista('regia')}
           aria-pressed={vista === 'regia'}
-          className={`flex-1 min-h-12 px-3 rounded-lg font-headline-sm text-[13px] font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+          className={`flex-1 min-h-12 px-1.5 sm:px-3 rounded-lg font-headline-sm text-[12px] sm:text-[13px] font-bold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition active:scale-[0.98] ${
             vista === 'regia'
               ? 'bg-primary-container text-on-primary shadow-sm'
               : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <SlidersHorizontal size={16} />
+          <SlidersHorizontal size={15} className="shrink-0" />
           <span>Regia</span>
         </button>
       </div>

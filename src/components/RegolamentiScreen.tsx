@@ -211,7 +211,7 @@ export const RegolamentiScreen: React.FC = () => {
         <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
         <div className="min-w-0">
           <h2 className="font-headline-sm text-headline-sm text-on-surface">Regolamento WPS &amp; Classificazioni</h2>
-          <p className="font-label-caps text-label-caps text-on-surface-variant truncate">
+          <p className="font-label-caps text-label-caps text-on-surface-variant leading-snug">
             Cerca una parola oppure scegli una fonte e apri il capitolo · snapshot {meta.aggiornato}
           </p>
         </div>
@@ -255,7 +255,7 @@ export const RegolamentiScreen: React.FC = () => {
         </div>
 
         {/* Document filter — discipline carousel pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto ds-hscroll py-0.5 -mx-1 px-1">
+        <div className="flex flex-wrap items-center gap-1.5 py-0.5">
           <button
             type="button"
             onClick={() => setDocFiltro('tutti')}

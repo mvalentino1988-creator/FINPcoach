@@ -236,20 +236,30 @@ export const GraficoVolumeSettimane: React.FC<GraficoVolumeProps> = ({ micro }) 
         </div>
       </div>
       <div className="flex items-end gap-1 h-28 pt-1">
-        {settimane.map(s => (
-          <div key={s.micro.id} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
-            {s.delta != null && s.delta > 10 && (
-              <span className={`font-label-caps text-[12px] font-bold leading-none mb-0.5 ${s.flag === 'errore' ? 'text-acwr-critico' : 'text-acwr-attenzione'}`}>
-                +{s.delta}%
-              </span>
-            )}
-            <div
-              className={`w-full rounded-t ${s.colore} ${s.flag === 'errore' ? 'ring-2 ring-acwr-critico' : s.flag === 'attenzione' ? 'ring-2 ring-acwr-attenzione' : ''}`}
-              style={{ height: s.h }}
-              title={`S${s.indice + 1} · ${microSemantica(s.micro.tipo).label} · ${formattaData(s.micro.inizio)} · ${s.micro.volumeTargetMetri.toLocaleString('it-IT')}m`}
-            />
-          </div>
-        ))}
+        {settimane.map(s => {
+          const haSalto = s.delta != null && s.delta > 10;
+          const etichettaInline = haSalto && settimane.length <= 10;
+          return (
+            <div key={s.micro.id} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+              {etichettaInline && (
+                <span className={`font-label-caps text-[12px] font-bold leading-none mb-0.5 whitespace-nowrap ${s.flag === 'errore' ? 'text-acwr-critico' : 'text-acwr-attenzione'}`}>
+                  +{s.delta}%
+                </span>
+              )}
+              {haSalto && !etichettaInline && (
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full mb-1 shrink-0 ${s.flag === 'errore' ? 'bg-acwr-critico' : 'bg-acwr-attenzione'}`}
+                />
+              )}
+              <div
+                className={`w-full rounded-t ${s.colore} ${s.flag === 'errore' ? 'ring-2 ring-acwr-critico' : s.flag === 'attenzione' ? 'ring-2 ring-acwr-attenzione' : ''}`}
+                style={{ height: s.h }}
+                title={`S${s.indice + 1} · ${microSemantica(s.micro.tipo).label} · ${formattaData(s.micro.inizio)} · ${s.micro.volumeTargetMetri.toLocaleString('it-IT')}m`}
+              />
+            </div>
+          );
+        })}
       </div>
       <div className="flex gap-1 mt-1">
         {(() => {
@@ -269,6 +279,24 @@ export const GraficoVolumeSettimane: React.FC<GraficoVolumeProps> = ({ micro }) 
           ));
         })()}
       </div>
+      {settimane.length > 10 && settimane.some(s => s.delta != null && s.delta > 10) && (
+        <div className="flex flex-wrap gap-1.5 pt-2">
+          {settimane
+            .filter(s => s.delta != null && s.delta > 10)
+            .map(s => (
+              <span
+                key={s.micro.id}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label-caps text-[12px] font-bold ${
+                  s.flag === 'errore'
+                    ? 'bg-error-container text-on-error-container'
+                    : 'bg-warning-container text-on-warning-container'
+                }`}
+              >
+                S{s.indice + 1}: +{s.delta}%
+              </span>
+            ))}
+        </div>
+      )}
     </div>
   );
 };

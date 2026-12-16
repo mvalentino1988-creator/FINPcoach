@@ -213,7 +213,7 @@ export const RecordScreen: React.FC = () => {
               value={classeEffettiva}
               onChange={e => setClasse(e.target.value)}
               aria-label="Classe"
-              className="bg-transparent text-primary font-headline-sm text-headline-sm min-h-[44px] p-0 border-0 focus:ring-0 cursor-pointer min-w-0"
+              className="bg-transparent text-primary font-headline-sm text-headline-sm min-w-[52px] h-11 py-2 border-0 focus:ring-0 cursor-pointer"
             >
               {classi.map(cl => <option key={cl} value={cl}>{cl}</option>)}
             </select>

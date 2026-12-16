@@ -165,6 +165,12 @@ export const SchedeVascaScreen: React.FC = () => {
   const generaScalettaOffline = () => {
     const codici = scheda?.codici.length ? scheda.codici : generaCodiciOffline();
     if (codici.length === 0) return;
+    if (
+      testoSeduta.trim() &&
+      !window.confirm('Sostituire il testo attuale della seduta con una scaletta generata dai parametri del piano?')
+    ) {
+      return;
+    }
     const unitaTotali = Math.max(codici.length, Math.round(volumeProposta / 50));
     const base = Math.floor(unitaTotali / codici.length);
     const resto = unitaTotali % codici.length;

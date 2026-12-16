@@ -199,7 +199,8 @@ export const AthleteCard: React.FC<AthleteCardProps> = ({
         role: 'group' as const,
         'aria-label': `${a.cognome}, ${a.laps.length} giri${a.targetLaps != null ? ` su ${a.targetLaps}` : ''}, ${meta.label}`,
       };
-  const tileBorder = `relative flex-1 min-h-0 rounded-lg border-l-4 bg-surface-container-lowest overflow-hidden active:scale-[0.99] transition ${
+  const radiusBorder = compact && tileH < 30 ? 'rounded border-l-[3px]' : 'rounded-lg border-l-4';
+  const tileBorder = `relative flex-1 min-h-0 ${radiusBorder} bg-surface-container-lowest overflow-hidden active:scale-[0.99] transition ${
     status === 'in_ritardo' ? 'border-warning' : status === 'in_ripartenza' ? 'border-primary' : status === 'in_nuoto' ? 'border-secondary' : 'border-outline-variant'
   } ${ignoredFlash ? 'ring-2 ring-warning' : ''}`;
 
@@ -521,7 +522,7 @@ const LaneSheet: React.FC<SheetHostProps & { lane: VascaLane }> = ({
         format={v => `${v}s`}
       />
     </div>
-    <p className="text-xs text-on-surface-variant mt-3">«Auto» eredita la ripartenza generale. L'intervallo fa partire in automatici gli atleti in attesa, uno ogni N secondi.</p>
+    <p className="text-xs text-on-surface-variant mt-3">«Auto» eredita la ripartenza generale. L'intervallo fa partire in automatico gli atleti in attesa, uno ogni N secondi.</p>
     {session.stato === 'pronta' && (
       <button
         type="button"

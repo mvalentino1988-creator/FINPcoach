@@ -360,28 +360,22 @@ export const RegistroScreen: React.FC = () => {
       {/* ==================================== SUBTAB TEMPI ==================================== */}
       {sezione === 'tempi' && atletaSel && (
         <div className="space-y-4">
-          {/* Athlete Selector — chip pills */}
-          <div className="p-2.5 ds-card shadow-card flex flex-wrap sm:flex-nowrap items-center gap-2">
-            <span className="hidden sm:inline font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider shrink-0 pl-1">
-              Atleta:
-            </span>
-            <div className="flex flex-wrap gap-1.5 w-full sm:w-auto sm:flex-1">
-              {atleti.map(a => (
-                <button
-                  key={a.id}
-                  onClick={() => setAtletaSelId(a.id)}
-                  aria-label={`${a.cognome} ${a.nome}`}
-                  title={`${a.cognome} ${a.nome}`}
-                  className={`px-3 min-h-[48px] rounded-full font-label-caps text-label-caps transition flex items-center gap-1.5 ${
-                    atletaSel.id === a.id
-                      ? 'bg-primary-container text-on-primary-container shadow-sm font-bold'
-                      : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  <User size={13} />
-                  <span className="truncate">{a.cognome} {a.nome?.[0]}.</span>
-                </button>
-              ))}
+          <div className="ds-card p-3 shadow-card flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-on-primary-fixed-variant shrink-0">
+              <User size={18} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <label htmlFor="registro-tempi-atleta" className="font-label-caps text-[12px] text-on-surface-variant uppercase block">Atleta attivo</label>
+              <select
+                id="registro-tempi-atleta"
+                value={atletaSel.id}
+                onChange={(e) => setAtletaSelId(Number(e.target.value))}
+                className="w-full min-h-[44px] py-2 bg-transparent font-headline-sm text-headline-sm text-on-surface border-0 focus:ring-0 cursor-pointer"
+              >
+                {atleti.map(a => (
+                  <option key={a.id} value={a.id}>{a.cognome} {a.nome}</option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -397,28 +391,22 @@ export const RegistroScreen: React.FC = () => {
       {/* ==================================== SUBTAB STORICO ==================================== */}
       {sezione === 'storico' && atletaSel && (
         <div className="space-y-4">
-          {/* Athlete Selector — chip pills */}
-          <div className="p-2.5 ds-card shadow-card flex flex-wrap sm:flex-nowrap items-center gap-2">
-            <span className="hidden sm:inline font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider shrink-0 pl-1">
-              Atleta:
-            </span>
-            <div className="flex flex-wrap gap-1.5 w-full sm:w-auto sm:flex-1">
-              {atleti.map(a => (
-                <button
-                  key={a.id}
-                  onClick={() => setAtletaSelId(a.id)}
-                  aria-label={`${a.cognome} ${a.nome}`}
-                  title={`${a.cognome} ${a.nome}`}
-                  className={`px-3 min-h-[48px] rounded-full font-label-caps text-label-caps transition flex items-center gap-1.5 ${
-                    atletaSel.id === a.id
-                      ? 'bg-primary-container text-on-primary-container shadow-sm font-bold'
-                      : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  <User size={13} />
-                  <span className="truncate">{a.cognome} {a.nome?.[0]}.</span>
-                </button>
-              ))}
+          <div className="ds-card p-3 shadow-card flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-on-primary-fixed-variant shrink-0">
+              <User size={18} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <label htmlFor="registro-storico-atleta" className="font-label-caps text-[12px] text-on-surface-variant uppercase block">Atleta attivo</label>
+              <select
+                id="registro-storico-atleta"
+                value={atletaSel.id}
+                onChange={(e) => setAtletaSelId(Number(e.target.value))}
+                className="w-full min-h-[44px] py-2 bg-transparent font-headline-sm text-headline-sm text-on-surface border-0 focus:ring-0 cursor-pointer"
+              >
+                {atleti.map(a => (
+                  <option key={a.id} value={a.id}>{a.cognome} {a.nome}</option>
+                ))}
+              </select>
             </div>
           </div>
 

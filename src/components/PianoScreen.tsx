@@ -315,25 +315,25 @@ export const PianoScreen: React.FC = () => {
             type="button"
             aria-pressed={vistaPiano === 'parametri'}
             onClick={() => setVistaPiano('parametri')}
-            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-2 font-headline-sm text-headline-sm font-bold transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-1.5 font-headline-sm text-[14px] sm:text-headline-sm font-bold whitespace-nowrap transition ${
               vistaPiano === 'parametri'
                 ? 'bg-surface-container-lowest text-primary shadow-sm'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <Sliders size={16} /> Parametri
+            <Sliders size={15} className="shrink-0" /> Parametri
           </button>
           <button
             type="button"
             aria-pressed={vistaPiano === 'programmazione'}
             onClick={() => setVistaPiano('programmazione')}
-            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-2 font-headline-sm text-headline-sm font-bold transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-1.5 font-headline-sm text-[14px] sm:text-headline-sm font-bold whitespace-nowrap transition ${
               vistaPiano === 'programmazione'
                 ? 'bg-surface-container-lowest text-primary shadow-sm'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <CalendarDays size={16} /> Programmazione
+            <CalendarDays size={15} className="shrink-0" /> Programmazione
           </button>
         </div>
       </nav>

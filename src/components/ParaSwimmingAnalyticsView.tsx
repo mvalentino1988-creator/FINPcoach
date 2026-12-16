@@ -91,7 +91,7 @@ export const ParaSwimmingAnalyticsView: React.FC = () => {
     <div className="space-y-4">
       <div>
         <h2 className="ds-title flex items-center gap-2">
-          <Activity size={22} className="text-primary-container" />
+          <Activity size={22} className="text-primary-container shrink-0" />
           <span>Analisi Biomeccanica & Indice di Costo Energetico</span>
         </h2>
         <p className="text-xs text-on-surface-variant mt-0.5">
@@ -99,10 +99,10 @@ export const ParaSwimmingAnalyticsView: React.FC = () => {
         </p>
       </div>
 
-      <div className="ds-card p-3 sm:p-4 flex items-center justify-between gap-2 text-xs text-primary-container">
+      <div className="ds-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs text-primary-container">
         <div className="flex items-center gap-2 min-w-0">
           <RefreshCw size={15} className="shrink-0" />
-          <span className="font-semibold truncate">Sincronizzazione Temporale Mensile: {syncStatus.lastUpdateDate}</span>
+          <span className="font-semibold leading-snug">Sincronizzazione Temporale Mensile: {syncStatus.lastUpdateDate}</span>
         </div>
         <span className="ds-chip-blue shrink-0">
           {syncStatus.refreshed ? 'Cluster Ricalcolati' : 'Allineato 30gg'}
@@ -110,7 +110,7 @@ export const ParaSwimmingAnalyticsView: React.FC = () => {
       </div>
 
       <div className="ds-card p-4 shadow-card space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <div>
             <label htmlFor="para-atleta" className="ds-label block mb-1">Atleta</label>
             <select

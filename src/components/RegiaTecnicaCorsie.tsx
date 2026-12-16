@@ -156,20 +156,22 @@ export const RegiaTecnicaCorsie: React.FC = () => {
   const [stileRapido, setStileRapido] = useState<(typeof STILE_SERIE_KEYS)[number]>('SL');
   const [distanzaRapida, setDistanzaRapida] = useState<number>(100);
   const [zonaRapida, setZonaRapida] = useState<CodiceAllenamentoKey>('B1');
+  const [ripetizioniRapida, setRipetizioniRapida] = useState<number | null>(null);
   const esercizioSchedaSelezionato = eserciziScheda.find(e => e.id === idEsercizioScheda);
   const esercizioTarget = useMemo<EsercizioSerie | null>(
     () => idEsercizioScheda === 'manuale'
       ? {
         id: 'manuale-regia',
-        nome: `${distanzaRapida} ${stileRapido} ${zonaRapida}`,
+        nome: `${ripetizioniRapida ? `${ripetizioniRapida}×` : ''}${distanzaRapida} ${stileRapido} ${zonaRapida}`,
         stileSerie: stileRapido,
         stile: STILE_SERIE_MAP[stileRapido],
         distanzaMetri: distanzaRapida,
+        ripetizioni: ripetizioniRapida ?? undefined,
         codice: zonaRapida,
         fonte: 'manuale',
       }
       : esercizioSchedaSelezionato ?? null,
-    [distanzaRapida, esercizioSchedaSelezionato, idEsercizioScheda, stileRapido, zonaRapida]
+    [distanzaRapida, esercizioSchedaSelezionato, idEsercizioScheda, ripetizioniRapida, stileRapido, zonaRapida]
   );
 
   useEffect(() => {
@@ -178,11 +180,13 @@ export const RegiaTecnicaCorsie: React.FC = () => {
         stile: (typeof STILE_SERIE_KEYS)[number];
         distanzaMetri: number;
         codice?: string;
+        ripetizioni?: number;
       }>).detail;
       if (!detail || !STILE_SERIE_KEYS.includes(detail.stile) || !Number.isFinite(detail.distanzaMetri)) return;
       setIdEsercizioScheda('manuale');
       setStileRapido(detail.stile);
       setDistanzaRapida(detail.distanzaMetri);
+      setRipetizioniRapida(detail.ripetizioni != null && Number.isFinite(detail.ripetizioni) ? detail.ripetizioni : null);
       suggerisciAlFocus.current = true;
       const codice = ZONE_FOCUS.find(z => z === detail.codice);
       if (codice) setZonaRapida(codice);
@@ -504,8 +508,8 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           <select
             id="regia-esercizio-scheda"
             value={idEsercizioScheda}
-            onChange={e => setIdEsercizioScheda(e.target.value)}
-            className="min-w-0 flex-1 min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold text-on-surface"
+            onChange={e => { setIdEsercizioScheda(e.target.value); if (e.target.value !== 'manuale') setRipetizioniRapida(null); }}
+            className="min-w-0 flex-1 h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold text-on-surface"
           >
             <option value="nessuno">Nessun focus · profilo generale</option>
             {eserciziScheda.map((es, i) => <option key={`${es.id}-${i}`} value={es.id}>{es.nome} · scheda</option>)}
@@ -513,19 +517,28 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           </select>
         </div>
         {idEsercizioScheda === 'manuale' && (
-          <div className="grid grid-cols-3 gap-1.5">
-            <label className="sr-only" htmlFor="regia-focus-stile">Stile</label>
-            <select id="regia-focus-stile" value={stileRapido} onChange={e => setStileRapido(e.target.value as (typeof STILE_SERIE_KEYS)[number])} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
-              {STILE_SERIE_KEYS.map(stile => <option key={stile} value={stile}>{stile}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="regia-focus-distanza">Distanza</label>
-            <select id="regia-focus-distanza" value={distanzaRapida} onChange={e => setDistanzaRapida(Number(e.target.value))} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
-              {DISTANZE_FOCUS.map(d => <option key={d} value={d}>{d} m</option>)}
-            </select>
-            <label className="sr-only" htmlFor="regia-focus-zona">Zona</label>
-            <select id="regia-focus-zona" value={zonaRapida} onChange={e => setZonaRapida(e.target.value as CodiceAllenamentoKey)} className="min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
-              {ZONE_FOCUS.map(z => <option key={z} value={z}>{z}</option>)}
-            </select>
+          <div className="space-y-1.5">
+            {ripetizioniRapida != null && (
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="ds-chip ds-chip-blue">
+                  Serie riconosciuta: {ripetizioniRapida}×{distanzaRapida} m {stileRapido} {zonaRapida}
+                </span>
+              </div>
+            )}
+            <div className="grid grid-cols-3 gap-1.5">
+              <label className="sr-only" htmlFor="regia-focus-stile">Stile</label>
+              <select id="regia-focus-stile" value={stileRapido} onChange={e => setStileRapido(e.target.value as (typeof STILE_SERIE_KEYS)[number])} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+                {STILE_SERIE_KEYS.map(stile => <option key={stile} value={stile}>{stile}</option>)}
+              </select>
+              <label className="sr-only" htmlFor="regia-focus-distanza">Distanza</label>
+              <select id="regia-focus-distanza" value={distanzaRapida} onChange={e => setDistanzaRapida(Number(e.target.value))} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+                {DISTANZE_FOCUS.map(d => <option key={d} value={d}>{d} m</option>)}
+              </select>
+              <label className="sr-only" htmlFor="regia-focus-zona">Zona</label>
+              <select id="regia-focus-zona" value={zonaRapida} onChange={e => setZonaRapida(e.target.value as CodiceAllenamentoKey)} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+                {ZONE_FOCUS.map(z => <option key={z} value={z}>{z}</option>)}
+              </select>
+            </div>
           </div>
         )}
         {esercizioTarget && (
@@ -550,7 +563,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           </div>
         )}
       </section>
-      <div className="regia-commands shrink-0 flex items-center gap-1.5 flex-nowrap overflow-hidden">
+      <div className="regia-commands relative z-30 shrink-0 flex items-center gap-1.5 flex-nowrap">
         {/* Stepper corsie: altezza contenuta, i bottoni restano >= 40px touch */}
         <div className="flex items-center rounded-lg bg-surface-container p-0.5 shadow-sm">
           <button

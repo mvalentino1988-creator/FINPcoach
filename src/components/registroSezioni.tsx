@@ -289,7 +289,7 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <HeartPulse size={16} className="text-error shrink-0" />
-            <span className="font-headline-sm text-headline-sm text-on-surface truncate">ACWR Telemetria</span>
+            <span className="font-headline-sm text-headline-sm text-on-surface">ACWR Telemetria</span>
             <span className="font-label-caps text-label-caps text-on-surface-variant hidden sm:inline">(Gabbett Model)</span>
           </div>
           <Badge acwr={acwrLevel}>
@@ -314,12 +314,12 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
         )}
 
         <p className="text-[12px] text-on-surface-variant leading-snug">
-          {ACWR_DISCLAIMER} Soglie: ottimale 0.8–1.3 · attenzione 1.3–1.5 · elevato &gt;1.5.
+          {ACWR_DISCLAIMER.replace(/\be'/g, 'è')} Soglie: ottimale 0.8–1.3 · attenzione 1.3–1.5 · elevato &gt;1.5.
         </p>
 
         {/* Gauge & KPI strip */}
-        <div className="grid grid-cols-12 gap-2 items-center bg-surface-container-low p-2.5 rounded-lg">
-          <div className="col-span-5 flex flex-col items-center justify-center bg-surface-container-lowest p-2 rounded-lg shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-surface-container-low p-2.5 rounded-lg">
+          <div className="sm:col-span-5 flex flex-col items-center justify-center bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
             <span className="font-label-caps text-[12px] text-on-surface-variant tracking-wider uppercase">Rapporto ACWR</span>
             <span className="font-stat-timer-mobile text-stat-timer-mobile text-primary tracking-tight tabular-nums">
               {acwr.acwrRapporto.toFixed(2)}
@@ -329,7 +329,7 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
               {acwr.acwrRapporto >= 0.8 && acwr.acwrRapporto <= 1.3 ? 'Sweet Spot' : acwrLabel}
             </span>
           </div>
-          <div className="col-span-7 flex flex-col justify-between h-full space-y-2.5 pl-1">
+          <div className="sm:col-span-7 flex flex-col justify-between h-full space-y-2.5 sm:pl-1">
             <Progress
               label="Acuto (7gg)"
               value={acwr.caricoAcuto}
@@ -407,7 +407,7 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
                 <span className="font-label-caps text-[12px] text-on-surface-variant normal-case tracking-normal">
                   {s.sedute} sedute · <strong className="text-on-surface">{s.metri.toLocaleString('it-IT')} m</strong>
                   {s.metriPrevisti != null && ` (previsti ${s.metriPrevisti.toLocaleString('it-IT')} m)`}
-                  {s.assenze > 0 && ` · ${s.assenze} assenze`}
+                  {s.assenze > 0 && ` · ${s.assenze} ${s.assenze === 1 ? 'assenza' : 'assenze'}`}
                 </span>
               </div>
 

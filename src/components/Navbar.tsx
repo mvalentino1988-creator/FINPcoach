@@ -199,8 +199,8 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
-              <span className="hidden min-[430px]:inline font-label-caps text-label-caps uppercase text-on-surface">
-                {stagione.vascaMetri}m LIVE
+              <span className="font-label-caps text-label-caps uppercase text-on-surface">
+                {stagione.vascaMetri}m<span className="hidden min-[430px]:inline"> LIVE</span>
               </span>
             </div>
           )}
@@ -267,7 +267,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
                     key={item.id}
                     type="button"
                     onClick={() => setThemeMode(item.id)}
-                    className={`flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl border font-label-caps text-label-caps uppercase tracking-wider transition-all ${
+                    className={`flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 rounded-xl border font-label-caps text-label-caps uppercase tracking-wide whitespace-nowrap transition-all ${
                       themeMode === item.id ? 'border-primary/30 bg-primary/10 text-primary' : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container'
                     }`}
                   >
@@ -281,19 +281,27 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout }) => 
 
             <div className="space-y-2.5">
               <span className="block font-label-caps text-label-caps uppercase tracking-wider text-primary">Feedback</span>
-              <label className="flex items-center gap-3 min-h-[48px] text-sm font-semibold text-on-surface cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={feedbackOn}
-                  onChange={e => {
-                    const on = e.target.checked;
-                    setFeedbackOn(on);
-                    try { localStorage.setItem('finp_feedback', on ? 'on' : 'off'); } catch { /* noop */ }
-                  }}
-                  className="w-5 h-5 rounded border-outline-variant accent-primary"
-                />
-                Suoni e vibrazioni (ripartenze, allarmi)
-              </label>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={feedbackOn}
+                onClick={() => {
+                  const on = !feedbackOn;
+                  setFeedbackOn(on);
+                  try { localStorage.setItem('finp_feedback', on ? 'on' : 'off'); } catch { /* noop */ }
+                }}
+                className="w-full flex items-center gap-3 min-h-[48px] text-sm font-semibold text-on-surface text-left"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                    feedbackOn ? 'bg-primary border-primary text-on-primary' : 'border-outline-variant bg-surface-container-lowest text-transparent'
+                  }`}
+                >
+                  {feedbackOn && <span className="text-[12px] font-black leading-none">✓</span>}
+                </span>
+                <span>Suoni e vibrazioni (ripartenze, allarmi)</span>
+              </button>
               <p className="text-xs text-on-surface-variant">Disattiva per non ricevere beep e vibrazioni del cronometro.</p>
             </div>
 
