@@ -119,3 +119,59 @@ Verifica finale post-upgrade:
 | `npm run qa:confinamento` | PASS — nessun comando di sistema vietato |
 | `npm run build:android` | PASS — asset web rigenerati; `check-assets: OK — nessun segreto negli asset` |
 | `./gradlew :app:assembleDebug` | BUILD SUCCESSFUL — APK `app/build/outputs/apk/debug/app-debug.apk` (~69,4 MB) |
+
+## Motore scientifico oggettivo (no RPE), supercompensazione e Laboratorio Desktop / Bordo Vasca Mobile (18 dicembre 2026)
+
+### 1. Eliminazione totale dell'RPE e carico oggettivo
+- **Nuovo dominio `src/domain/caricoOggettivo.ts`**: il carico non usa più la percezione
+  soggettiva (RPE/sRPE) ma solo grandezze misurabili ed è espresso in **UA** (unità arbitrarie = metri-equivalenti):
+  1. **Volume reale** (metri effettivamente completati dall'atleta, `metriEffettivi`);
+  2. **Intensità oggettiva** = zona energetica `A1–D` dedotta dal rapporto tra densità della seduta
+     (metri/minuto) e **velocità di riferimento** dell'atleta (CSS da 400m+100m SL, altrimenti PB 100m SL,
+     altrimenti miglior tempo normalizzato a 100m, altrimenti default 1'00"/100m);
+  3. **Profilo atleta** (`fattoreAdattamento`): classe paralimpica `S/SB/SM`, condizioni mediche
+     (spasticità/neuromuscolare, termoregolazione, cardiorespiratoria, spalla) e rientro dopo assenza ≥ 14 gg.
+- `Riepilogo.perAtleta(...)` ora restituisce `caricoUA` e `zonaPrevalente` per settimana; la catena
+  **ACWR** (`CalcoloScienzaNuoto.calcolaACWR`) consuma direttamente questo carico oggettivo.
+- **RPE rimosso ovunque** da UI, form di registro, card, filtri e calcoli: campo eliminato da
+  `LogSeduta` (`src/types/index.ts`), dallo stepper del `RegistroScreen`, dal riepilogo settimanale
+  (`RiepilogoSettimana.caricoSrpe` → `caricoUA`), dal seed di `storage.ts` e dallo stress-generator.
+  L'importazione dei vecchi backup resta compatibile (il validatore non richiede `rpe`).
+- **Collegamento bidirezionale** ACWR ↔ Storico sedute ↔ Scheda atleta: ogni seduta salvata
+  aggiorna subito il carico acuto/cronico e lo stato fisiologico individuale.
+
+### 2. Curva di supercompensazione individuale
+- **Nuovo dominio `src/domain/supercompensazione.ts`**: modello a due componenti (impulso-risposta,
+  stile Banister) formato da una componente **forma** (decadimento lento, `τ = 40 gg`) e una **fatica**
+  (decadimento rapido, `τ` modulato dal profilo/classe e dalle condizioni mediche). Da queste deriva un
+  indice di **freschezza/prontezza (0–100%)**.
+- Per ogni atleta vengono mostrate: la **fase corrente** (*Affaticamento acuto*, *Recupero in corso*,
+  *Supercompensazione/Picco*, *Detraining*), l'indice di prontezza e un **suggerimento operativo** per
+  la prossima seduta (scarico A1 vs lavoro di qualità B2/C1 o test gara).
+- Componente riutilizzabile `src/components/SupercompensazioneCard.tsx` con sparkline della curva
+  (28 gg di storico + 14 gg di proiezione), inserita nello **Storico Registro** e nella
+  **Scheda Atleta Analitica**.
+
+### 3. Laboratorio Desktop vs Bordo Vasca Mobile
+- **Desktop (≥ 1024px) = Laboratorio di elaborazione dati & programmazione**: nuova sezione in
+  `OggiScreen.tsx` con il **quadro fisiologico di squadra** — distribuzione degli stati di
+  supercompensazione per atleta, elenco degli atleti in **finestra di supercompensazione** pronti per
+  lavoro di qualità, alert di **sovraccarico ACWR** e di **rientro post-assenza**. Restano il cockpit
+  (riepilogo squadra, gare imminenti, gauge ACWR Sweet Spot) e la scheda atleta con curva e storico carichi.
+- **Mobile (< 1024px) = Bordo vasca pratico e raccolta dati rapida**: layout zero-scroll `100dvh`,
+  registro rapido (presenze + metri reali) con il minimo numero di tap e cronometro sempre visibile con
+  `AVVIA`, `LAP` individuale, `LAP TUTTI`, `STOP` (annullamento sicuro via toast *Annulla*) e numeri
+  tabellari ad alto contrasto (`font-stat-timer-mobile`).
+
+### 4. Verifica finale
+- Nuovi test: `src/domain/caricoOggettivo.test.ts` (30), `src/domain/supercompensazione.test.ts` (14)
+  e `src/components/SupercompensazioneCard.test.tsx` (2), inclusi i test del carico/ACWR oggettivo senza RPE.
+
+| Controllo | Esito |
+|---|---|
+| `npx tsc --noEmit` | PASS — 0 errori |
+| `npm run lint` | PASS — 0 warning, 0 errori |
+| `npm test` | PASS — 59 file, 744 test |
+| `npm run qa:confinamento` | PASS — nessun comando di sistema vietato |
+| `npm run build:android` | PASS — asset web rigenerati; `check-assets: OK — nessun segreto negli asset` |
+| `./gradlew.bat :app:assembleDebug` | BUILD SUCCESSFUL — APK `app/build/outputs/apk/debug/app-debug.apk` |

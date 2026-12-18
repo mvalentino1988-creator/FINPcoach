@@ -10,8 +10,6 @@ import {
   AlertTriangle,
   Check,
   CheckCircle,
-  Minus,
-  Plus,
   User,
   Waves
 } from 'lucide-react';
@@ -47,7 +45,7 @@ export const RegistroScreen: React.FC = () => {
   const durataInt = parseInt(durata, 10);
 
   // Athletes attendance row state
-  const [righe, setRighe] = useState<Record<number, { presente: boolean; metri: string; rpe: string }>>({});
+  const [righe, setRighe] = useState<Record<number, { presente: boolean; metri: string }>>({});
 
   // Indici una tantum: con 300 atleti e >100k log un find() per atleta
   // nella costruzione delle righe diventerebbe O(N*M).
@@ -71,8 +69,8 @@ export const RegistroScreen: React.FC = () => {
 
   // Inizializza/aggiorna le righe quando i dati sottostanti cambiano
   // (pattern "adjust state during render": niente effect + setState).
-  const costruisciRigheIniziali = (): Record<number, { presente: boolean; metri: string; rpe: string }> => {
-    const initial: Record<number, { presente: boolean; metri: string; rpe: string }> = {};
+  const costruisciRigheIniziali = (): Record<number, { presente: boolean; metri: string }> => {
+    const initial: Record<number, { presente: boolean; metri: string }> = {};
     if (!dataParsed) return initial;
 
     const settimana = micro.find(m => m.inizio <= dataParsed && m.fine >= dataParsed) ?? null;
@@ -83,8 +81,7 @@ export const RegistroScreen: React.FC = () => {
       if (esistente) {
         initial[a.id] = {
           presente: esistente.presente,
-          metri: esistente.presente ? esistente.metriEffettivi.toString() : '',
-          rpe: esistente.rpe?.toString() ?? ''
+          metri: esistente.presente ? esistente.metriEffettivi.toString() : ''
         };
       } else {
         const assente = isAssenteInData(a.id, dataParsed, assenzePerAtleta.get(a.id) ?? ASSENZE_VUOTE, 'ALLENAMENTO');
@@ -100,8 +97,7 @@ export const RegistroScreen: React.FC = () => {
 
         initial[a.id] = {
           presente: !assente,
-          metri: previsti > 0 ? previsti.toString() : '1800',
-          rpe: '6'
+          metri: previsti > 0 ? previsti.toString() : '1800'
         };
       }
     });
@@ -127,9 +123,8 @@ export const RegistroScreen: React.FC = () => {
     if (!dataParsed || isNaN(durataInt) || durataInt <= 0) return;
 
     const items: Omit<LogSeduta, 'id'>[] = atleti.map(a => {
-      const r = righe[a.id] ?? { presente: true, metri: '1800', rpe: '6' };
+      const r = righe[a.id] ?? { presente: true, metri: '1800' };
       const metriInt = parseInt(r.metri, 10);
-      const rpeInt = parseInt(r.rpe, 10);
 
       return {
         atletaId: a.id,
@@ -137,7 +132,6 @@ export const RegistroScreen: React.FC = () => {
         presente: r.presente,
         durataMin: r.presente ? durataInt : 0,
         metriEffettivi: r.presente && !isNaN(metriInt) ? metriInt : 0,
-        rpe: r.presente && !isNaN(rpeInt) ? rpeInt : undefined,
         note: ''
       };
     });
@@ -236,22 +230,12 @@ export const RegistroScreen: React.FC = () => {
           <div className="ds-card p-4 shadow-card space-y-2">
             <div className="flex items-center justify-between pb-2 border-b border-outline-variant/60">
               <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Atleta</span>
-              <div className="flex gap-14 sm:gap-16 mr-1">
-                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider hidden sm:block">Metri</span>
-                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider hidden sm:block">RPE</span>
-              </div>
+              <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider hidden sm:block mr-1">Metri effettivi</span>
             </div>
 
             <div className="divide-y divide-outline-variant/50">
             {atleti.map(a => {
-              const r = righe[a.id] ?? { presente: true, metri: '1800', rpe: '6' };
-              const rpeNum = Math.min(10, Math.max(1, parseInt(r.rpe, 10) || 6));
-              const setRpe = (v: number) => {
-                setRighe(prev => ({
-                  ...prev,
-                  [a.id]: { ...r, rpe: String(Math.min(10, Math.max(1, v))) }
-                }));
-              };
+              const r = righe[a.id] ?? { presente: true, metri: '1800' };
               return (
                 <div
                   key={a.id}
@@ -304,30 +288,7 @@ export const RegistroScreen: React.FC = () => {
                           }}
                           className="w-28 px-3 h-12 border border-outline-variant/60 bg-surface-container-low rounded-xl text-center font-headline-sm font-bold text-base tabular-nums focus:outline-none focus:border-primary"
                         />
-                        <span className="text-on-surface-variant text-xs font-semibold">m</span>
-                      </div>
-
-                      <div className="flex items-center gap-1 ml-auto" role="group" aria-label={`RPE per ${a.cognome} ${a.nome}`}>
-                        <button
-                          type="button"
-                          aria-label="Diminuisci RPE"
-                          onClick={() => setRpe(rpeNum - 1)}
-                          className="w-12 h-12 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition active:scale-95"
-                        >
-                          <Minus size={18} />
-                        </button>
-                        <div className="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed flex flex-col items-center justify-center">
-                          <span className="font-stat-timer-mobile text-[20px] leading-none tabular-nums">{rpeNum}</span>
-                          <span className="font-label-caps text-[12px] uppercase">RPE</span>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label="Aumenta RPE"
-                          onClick={() => setRpe(rpeNum + 1)}
-                          className="w-12 h-12 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition active:scale-95"
-                        >
-                          <Plus size={18} />
-                        </button>
+                        <span className="text-on-surface-variant text-xs font-semibold">m nuotati</span>
                       </div>
                     </div>
                   ) : (
@@ -415,6 +376,8 @@ export const RegistroScreen: React.FC = () => {
             log={log.filter(l => l.atletaId === atletaSel.id)}
             micro={micro}
             assenze={assenze.filter(a => a.atletaId === atletaSel.id)}
+            tempi={tempi.filter(t => t.atletaId === atletaSel.id)}
+            condizioni={condizioni.filter(c => c.atletaId === atletaSel.id)}
           />
         </div>
       )}

@@ -711,7 +711,6 @@ export class FINPStorage {
             presente,
             durataMin,
             metriEffettivi: presente ? metriEffettivi : 0,
-            rpe: presente ? 5 + Math.floor(rnd() * 5) : undefined,
             note: presente ? '' : 'Assente'
           });
         }

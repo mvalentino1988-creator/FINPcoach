@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Atleta, Assenza, ContestoTempo, LogSeduta, Microciclo, Stile, Tempo } from '../types';
+import { Atleta, Assenza, CondizioneMedica, ContestoTempo, LogSeduta, Microciclo, Stile, Tempo } from '../types';
 import { formattaData, parseData, todayISO } from '../domain/dateUtils';
 import { formattaTempo, parseTempo, primatiPersonali } from '../domain/tempoUtils';
 import { ACWR_DISCLAIMER, CalcoloScienzaNuoto } from '../domain/calcoloCSS';
 import { Riepilogo } from '../domain/riepilogo';
+import { CARICO_UA_LABEL } from '../domain/caricoOggettivo';
+import { SupercompensazioneCard } from './SupercompensazioneCard';
 import { Trash2, Check, CheckCircle, HeartPulse, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Input, Progress } from './ui';
 
@@ -244,20 +246,26 @@ export interface SezioneStoricoAtletaProps {
   log: LogSeduta[];
   micro: Microciclo[];
   assenze: Assenza[];
+  /** Tempi dell'atleta (per il passo di riferimento e la curva di supercompensazione). */
+  tempi?: Tempo[];
+  /** Condizioni mediche attive dell'atleta (adattano recupero e carico). */
+  condizioni?: CondizioneMedica[];
 }
 
 export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
   atleta,
   log,
   micro,
-  assenze
+  assenze,
+  tempi = [],
+  condizioni = []
 }) => {
   const settimane = useMemo(() => {
-    return Riepilogo.perAtleta(atleta, log, micro, assenze);
-  }, [atleta, log, micro, assenze]);
+    return Riepilogo.perAtleta(atleta, log, micro, assenze, 8, { tempi, condizioni });
+  }, [atleta, log, micro, assenze, tempi, condizioni]);
 
-  const carichiPrecedenti = settimane.slice(1).map(s => s.caricoSrpe);
-  const caricoAcuto = settimane[0]?.caricoSrpe ?? 0;
+  const carichiPrecedenti = settimane.slice(1).map(s => s.caricoUA);
+  const caricoAcuto = settimane[0]?.caricoUA ?? 0;
 
   const acwr = useMemo(() => {
     return CalcoloScienzaNuoto.calcolaACWR(caricoAcuto, carichiPrecedenti);
@@ -335,7 +343,7 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
               value={acwr.caricoAcuto}
               max={Math.max(1, acwr.caricoAcuto + acwr.caricoCronicoMedio)}
               tone="primary"
-              valueLabel={`${acwr.caricoAcuto} sRPE`}
+              valueLabel={`${acwr.caricoAcuto} ${CARICO_UA_LABEL}`}
               trackClassName="h-1.5"
             />
             <Progress
@@ -343,7 +351,7 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
               value={acwr.caricoCronicoMedio}
               max={Math.max(1, acwr.caricoAcuto + acwr.caricoCronicoMedio)}
               tone="secondary"
-              valueLabel={`${Math.round(acwr.caricoCronicoMedio)} sRPE`}
+              valueLabel={`${Math.round(acwr.caricoCronicoMedio)} ${CARICO_UA_LABEL}`}
               trackClassName="h-1.5"
             />
             <div className="flex items-center justify-between text-[12px] text-on-surface-variant pt-0.5">
@@ -381,15 +389,24 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
             <CheckCircle size={12} className="text-secondary" />
             Presenze: <strong className="text-on-surface font-headline-sm">{presentiCount}</strong> su {log.length}
           </span>
-          <span>sRPE = RPE × durata</span>
+          <span>{CARICO_UA_LABEL} = metri × coeff. energetico × fattore atleta</span>
         </div>
       </div>
+
+      {/* Supercompensazione Card — curva individuale dell'atleta */}
+      <SupercompensazioneCard
+        atleta={atleta}
+        log={log}
+        tempi={tempi}
+        condizioni={condizioni}
+        assenze={assenze}
+      />
 
       {/* Weekly History Cards */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <h4 className="font-headline-sm text-headline-sm text-on-surface">Riepilogo Ultime Settimane</h4>
-          <span className="font-label-caps text-label-caps text-on-surface-variant">sRPE</span>
+          <span className="font-label-caps text-label-caps text-on-surface-variant">Carico {CARICO_UA_LABEL}</span>
         </div>
 
         {settimane.length === 0 ? (
@@ -412,15 +429,15 @@ export const SezioneStoricoAtleta: React.FC<SezioneStoricoAtletaProps> = ({
               </div>
 
               <div className="text-left sm:text-right shrink-0">
-                {s.rpeMedio != null && (
+                {s.zonaPrevalente != null && (
                   <span className="block font-label-caps text-[12px] text-on-surface-variant uppercase">
-                    RPE medio: <strong className="text-on-surface font-headline-sm">{s.rpeMedio.toFixed(1)}</strong>
+                    Zona prevalente: <strong className="text-on-surface font-headline-sm">{s.zonaPrevalente}</strong>
                   </span>
                 )}
                 <span className="font-stat-timer-mobile text-[18px] text-primary-container tabular-nums leading-none">
-                  {s.caricoSrpe.toLocaleString('it-IT')}
+                  {s.caricoUA.toLocaleString('it-IT')}
                 </span>
-                <span className="font-label-caps text-[12px] text-on-surface-variant ml-1">sRPE</span>
+                <span className="font-label-caps text-[12px] text-on-surface-variant ml-1">{CARICO_UA_LABEL}</span>
               </div>
             </div>
           ))

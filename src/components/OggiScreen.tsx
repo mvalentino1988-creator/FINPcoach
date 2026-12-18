@@ -8,6 +8,7 @@ import {
 } from '../types';
 import { microSemantica, acwrSemantica } from '../lib/semantica';
 import {
+  daysBetween,
   formattaData,
   getDayOfWeek,
   isBefore,
@@ -28,6 +29,7 @@ import { risolviParametriSeduta, seduteSettimana } from '../domain/parametriSedu
 import { isAssenteInData, presentiEffettiviInData } from '../domain/assenze';
 import { Riepilogo } from '../domain/riepilogo';
 import { CalcoloScienzaNuoto } from '../domain/calcoloCSS';
+import { FASE_SUPERCOMPENSAZIONE_META, calcolaSupercompensazione, type FaseSupercompensazione } from '../domain/supercompensazione';
 import { calcolaVolumeSessione, type SedutaSettimana } from '../domain/volumePrescritto';
 import { VolumeIndividuale } from '../domain/volumeIndividuale';
 import {
@@ -290,11 +292,11 @@ const OggiContent: React.FC = () => {
     const rango: Record<string, number> = { 'sotto-allenamento': 0, ottimale: 0, attenzione: 1, elevato: 2 };
     const markers: AcwrMarker[] = [];
     for (const a of atleti) {
-      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
+      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5, { tempi, condizioni });
       if (settimane.length === 0) continue;
       const r = CalcoloScienzaNuoto.calcolaACWR(
-        settimane[0].caricoSrpe,
-        settimane.slice(1).map(s => s.caricoSrpe)
+        settimane[0].caricoUA,
+        settimane.slice(1).map(s => s.caricoUA)
       );
       valutati += 1;
       somma += r.acwrRapporto;
@@ -304,7 +306,53 @@ const OggiContent: React.FC = () => {
     }
     const rapporto = valutati > 0 ? somma / valutati : null;
     return { aRischio, valutati, peggiore, rapporto, markers, info: acwrSemantica(peggiore) };
-  }, [atleti, log, micro, assenze]);
+  }, [atleti, log, micro, assenze, tempi, condizioni]);
+
+  // Distribuzione degli stati di supercompensazione della squadra (laboratorio desktop).
+  const supercompensazioneSquadra = useMemo(() => {
+    const conteggi: Record<FaseSupercompensazione, number> = {
+      AFFATICAMENTO_ACUTO: 0,
+      RECUPERO_IN_CORSO: 0,
+      SUPERCOMPENSAZIONE: 0,
+      DETRAINING: 0,
+    };
+    const pronti: { id: number; nome: string; freschezza: number }[] = [];
+    for (const a of atleti) {
+      if (!log.some(l => l.atletaId === a.id && l.presente)) continue;
+      const r = calcolaSupercompensazione({
+        atleta: a,
+        log,
+        tempi,
+        condizioni,
+        assenze,
+        curva: false,
+      });
+      conteggi[r.fase] += 1;
+      if (r.fase === 'SUPERCOMPENSAZIONE') {
+        pronti.push({ id: a.id, nome: `${a.cognome} ${a.nome}`, freschezza: r.freschezza });
+      }
+    }
+    pronti.sort((x, y) => y.freschezza - x.freschezza);
+    return { conteggi, pronti };
+  }, [atleti, log, tempi, condizioni, assenze]);
+
+  // Atleti rientrati dopo un'assenza prolungata (>= 14 gg) nelle ultime 2 settimane:
+  // il loro carico e' maggiorato dal fattore di rientro graduale (vedi caricoOggettivo).
+  const rientriRecenti = useMemo(() => {
+    const out: { id: number; nome: string; giorni: number }[] = [];
+    for (const a of atleti) {
+      for (const ass of assenze) {
+        if (ass.atletaId !== a.id) continue;
+        if (daysBetween(ass.dal, ass.al) + 1 < 14) continue;
+        const daRientro = daysBetween(ass.al, oggi);
+        if (daRientro >= 0 && daRientro <= 14) {
+          out.push({ id: a.id, nome: `${a.cognome} ${a.nome}`, giorni: daRientro });
+          break;
+        }
+      }
+    }
+    return out.sort((x, y) => x.giorni - y.giorni);
+  }, [atleti, assenze, oggi]);
 
   const vai = (tab: TabKey, sezione?: string, datiTab?: string) => {
     if (sezione) sessionStorage.setItem('finp_altro_sezione', sezione);
@@ -634,6 +682,77 @@ const OggiContent: React.FC = () => {
               <span>Backup</span>
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Laboratorio DESKTOP (≥1024px): quadro fisiologico di squadra */}
+      <section className="hidden lg:grid grid-cols-3 gap-space-sm" aria-label="Quadro fisiologico di squadra">
+        {/* Distribuzione stati di supercompensazione */}
+        <div className="ds-card ds-slate-card p-space-sm flex flex-col gap-3 col-span-2">
+          <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
+            <Activity size={15} className="text-tertiary" />
+            <span>Supercompensazione · quadro di squadra</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(['SUPERCOMPENSAZIONE', 'RECUPERO_IN_CORSO', 'AFFATICAMENTO_ACUTO', 'DETRAINING'] as FaseSupercompensazione[]).map(fase => {
+              const meta = FASE_SUPERCOMPENSAZIONE_META[fase];
+              return (
+                <div key={fase} className={`rounded-xl border p-2.5 flex flex-col gap-1.5 ${meta.chip}`}>
+                  <span className="flex items-center gap-1.5 font-label-caps text-[11px] uppercase tracking-wider leading-tight">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dot}`} />
+                    <span className="min-w-0">{meta.label}</span>
+                  </span>
+                  <span className="font-headline-md text-headline-md tabular-nums">
+                    {supercompensazioneSquadra.conteggi[fase]}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex flex-col gap-1.5 mt-auto">
+            {acwrSquadra.aRischio > 0 && (
+              <p className="flex items-center gap-2 font-body-sm text-error">
+                <AlertTriangle size={14} className="shrink-0" />
+                <span>Sovraccarico ACWR: {acwrSquadra.aRischio} {acwrSquadra.aRischio === 1 ? 'atleta' : 'atleti'} in zona di attenzione.</span>
+              </p>
+            )}
+            {rientriRecenti.length > 0 && (
+              <p className="flex items-center gap-2 font-body-sm text-warning">
+                <AlertTriangle size={14} className="shrink-0" />
+                <span>Rientro post-assenza: {rientriRecenti.map(r => `${r.nome} (${r.giorni} gg)`).join(', ')}. Carico rientro graduale attivo.</span>
+              </p>
+            )}
+            {acwrSquadra.aRischio === 0 && rientriRecenti.length === 0 && (
+              <p className="font-body-sm text-on-surface-variant">Nessun sovraccarico o rientro critico rilevato.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Finestra di supercompensazione: atleti pronti per lavoro di qualità */}
+        <div className="ds-card ds-slate-card p-space-sm flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
+            <Sparkles size={15} className="text-tertiary" />
+            <span>Pronti per qualità</span>
+          </div>
+          {supercompensazioneSquadra.pronti.length === 0 ? (
+            <p className="font-body-sm text-on-surface-variant">
+              Nessun atleta in finestra di supercompensazione. Le prossime sedute restano su carichi organici A1/A2.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {supercompensazioneSquadra.pronti.map(p => (
+                <li key={p.id} className="flex items-center justify-between gap-2 rounded-xl bg-secondary-container/40 border border-secondary/20 px-3 py-2">
+                  <span className="font-label-md text-label-md font-semibold text-on-surface truncate min-w-0">{p.nome}</span>
+                  <span className="shrink-0 rounded-full bg-secondary/15 text-secondary font-label-caps text-[11px] font-bold px-2.5 py-1 tabular-nums">
+                    {p.freschezza}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-auto font-body-sm text-on-surface-variant leading-snug">
+            Suggerimento: sfrutta la finestra con lavoro B2/C1 o test gara; per gli atleti affaticati mantieni scarico A1.
+          </p>
         </div>
       </section>
 

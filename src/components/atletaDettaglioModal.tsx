@@ -8,6 +8,7 @@ import { generaCodiciSeduta } from '../domain/generatoreCodiciSeduta';
 import { ElencoAvvisi } from './ElencoAvvisi';
 import { CodiciSeduta } from './CodiciSeduta';
 import { Sezione } from './Sezione';
+import { SupercompensazioneCard } from './SupercompensazioneCard';
 import { AtletaBiomeccanicaView } from './AtletaBiomeccanicaView';
 import { GareAmmissibiliCard } from './GareAmmissibiliCard';
 import { PianoAtletaPanel } from './PianoAtletaPanel';
@@ -59,6 +60,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
   condizioni,
   assenze,
   tempi,
+  log,
   meso,
   micro,
   onChiudi,
@@ -265,6 +267,15 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
           {/* TAB 1: BIOMECCANICA & WPS */}
           {tabDettaglio === 'profilo' && (
             <div className="space-y-4">
+              {/* Stato fisiologico individuale: curva di supercompensazione */}
+              <SupercompensazioneCard
+                atleta={atleta}
+                log={log}
+                tempi={tempi}
+                condizioni={condizioni}
+                assenze={assenze}
+              />
+
               {/* MOBILE — consultazione rapida bordo vasca */}
               <div className="lg:hidden space-y-3">
                 <div className="grid grid-cols-2 gap-2">

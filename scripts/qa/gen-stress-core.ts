@@ -810,7 +810,6 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
         });
         const nonConvocato = !assente && rng.chance(0.08);
         const presente = !assente && !nonConvocato;
-        const rpe = presente ? rng.int(4, 9) : undefined;
         // Metri coerenti con la durata: ~20-32 m/min effettivi.
         const metri = presente ? Math.round(durata * (20 + rng.f() * 12)) : 0;
         if (LOG_KEEP >= 1 || rng.f() <= LOG_KEEP) logSedute.push({
@@ -820,7 +819,6 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
           presente,
           durataMin: presente ? durata : 0,
           metriEffettivi: metri,
-          ...(rpe != null ? { rpe } : {}),
           note: assente ? 'Assente' : nonConvocato ? 'Non convocato' : '',
         });
       }
@@ -886,7 +884,6 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
       if (!giorniAllenamento.includes(dow)) continue;
       for (const atleta of atleti) {
         const presente = rng.f() >= 0.12;
-        const rpe = presente ? rng.int(4, 9) : undefined;
         const metri = presente ? Math.round(paramS.durataMin * (20 + rng.f() * 12)) : 0;
         if (LOG_KEEP >= 1 || rng.f() <= LOG_KEEP) logSedute.push({
           id: logId++,
@@ -895,7 +892,6 @@ export function generaDatasetStress(seme: number = SEME_DEFAULT, opts: OpzioniSt
           presente,
           durataMin: presente ? paramS.durataMin : 0,
           metriEffettivi: metri,
-          ...(rpe != null ? { rpe } : {}),
           note: presente ? 'Stagione precedente' : 'Assente',
         });
         N_LOG_PRECEDENTI.n++;

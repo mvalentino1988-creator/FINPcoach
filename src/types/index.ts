@@ -225,7 +225,6 @@ export interface LogSeduta {
   presente: boolean;
   durataMin: number;
   metriEffettivi: number;
-  rpe?: number; // 1-10
   note: string;
 }
 
@@ -438,8 +437,10 @@ export interface RiepilogoSettimana {
   sedute: number;
   assenze: number;
   metri: number;
-  rpeMedio: number | null;
-  caricoSrpe: number;
+  /** Carico oggettivo (UA = metri-equivalenti energetici) accumulato nella settimana. */
+  caricoUA: number;
+  /** Zona energetica prevalente della settimana (A1-D), null se nessuna seduta svolta. */
+  zonaPrevalente: string | null;
   metriPrevisti: number | null;
 }
 

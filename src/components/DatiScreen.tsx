@@ -54,7 +54,7 @@ interface CustomWorkout {
 const CODICI_VALIDI_DATI = new Set<CodiceAllenamentoKey>(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3', 'D']);
 
 export const DatiScreen: React.FC = () => {
-  const { atleti, log, micro, assenze } = useApp();
+  const { atleti, log, micro, assenze, tempi, condizioni } = useApp();
   const [tab, setTab] = useState<DatiTab>(() => {
     const saved = sessionStorage.getItem('finp_dati_tab');
     const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
@@ -115,18 +115,18 @@ export const DatiScreen: React.FC = () => {
     let somma = 0;
     const markers: AcwrMarker[] = [];
     for (const a of atleti) {
-      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
+      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5, { tempi, condizioni });
       if (settimane.length === 0) continue;
       const r = CalcoloScienzaNuoto.calcolaACWR(
-        settimane[0].caricoSrpe,
-        settimane.slice(1).map(s => s.caricoSrpe)
+        settimane[0].caricoUA,
+        settimane.slice(1).map(s => s.caricoUA)
       );
       valutati += 1;
       somma += r.acwrRapporto;
       markers.push({ id: a.id, valore: r.acwrRapporto, titolo: `${a.cognome} ${a.nome}` });
     }
     return { rapporto: valutati > 0 ? somma / valutati : null, markers, valutati };
-  }, [atleti, log, micro, assenze]);
+  }, [atleti, log, micro, assenze, tempi, condizioni]);
 
   const pullToRefresh = usePullToRefresh({
     onRefresh: async () => { window.location.reload(); },

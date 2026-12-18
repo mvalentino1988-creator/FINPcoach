@@ -140,16 +140,16 @@ const AtletiScreenContent: React.FC = () => {
   const acwrPerAtleta = useMemo(() => {
     const map = new Map<number, string>();
     for (const a of atleti) {
-      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
+      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5, { tempi, condizioni });
       if (settimane.length === 0) continue;
       const r = CalcoloScienzaNuoto.calcolaACWR(
-        settimane[0].caricoSrpe,
-        settimane.slice(1).map(s => s.caricoSrpe)
+        settimane[0].caricoUA,
+        settimane.slice(1).map(s => s.caricoUA)
       );
       map.set(a.id, r.livelloRischio);
     }
     return map;
-  }, [atleti, log, micro, assenze]);
+  }, [atleti, log, micro, assenze, tempi, condizioni]);
 
   const atletiFiltrati = atleti.filter(a => {
     const q = searchQuery.toLowerCase().trim();

@@ -4,7 +4,7 @@ import { formattaTempo } from './tempoUtils';
 /**
  * Soglie ACWR (Acute:Chronic Workload Ratio) — UNICA fonte di verita' per
  * dominio, UI e documentazione. Modello Gabbett rivisto per il nuoto:
- *  - acuto = carico della settimana corrente (sRPE)
+ *  - acuto = carico della settimana corrente (carico oggettivo in UA, no RPE)
  *  - cronico = media dei carichi delle ultime 4 settimane (almeno 1.0)
  *  - < 0.8            : sotto-allenamento (volume ridotto)
  *  - 0.8 - 1.3        : ottimale (sweet spot)
