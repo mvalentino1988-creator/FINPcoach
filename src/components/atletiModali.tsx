@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Atleta, Tempo, Stile, ContestoTempo } from '../types';
 import { formattaData, parseData, todayISO } from '../domain/dateUtils';
 import { ClassiSportive } from '../domain/classiSportive';
@@ -32,6 +32,14 @@ export const ModalAtleta: React.FC<ModalAtletaProps> = ({ iniziale, onAnnulla, o
   );
   const [note, setNote] = useState(iniziale?.note ?? '');
   const [codiciEccezione, setCodiciEccezione] = useState<string[]>(iniziale?.codiciEccezione ?? []);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onAnnulla();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onAnnulla]);
 
   const cS = s.trim() ? parseInt(s, 10) : null;
   const cSB = sb.trim() ? parseInt(sb, 10) : null;
@@ -72,8 +80,11 @@ export const ModalAtleta: React.FC<ModalAtletaProps> = ({ iniziale, onAnnulla, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-surface-container-lowest rounded-t-2xl sm:rounded-xl shadow-float max-w-lg w-full p-4 sm:p-6 border border-outline-variant max-h-[92dvh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto"
+    >
+      <button type="button" aria-label="Chiudi modifica atleta" tabIndex={-1} onClick={onAnnulla} className="absolute inset-0 cursor-default" />
+      <div className="relative z-10 bg-surface-container-lowest rounded-t-2xl sm:rounded-xl shadow-float max-w-lg w-full p-4 sm:p-6 border border-outline-variant max-h-[92dvh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3 border-b border-outline-variant gap-2">
           <h3 className="font-bold text-on-surface text-lg whitespace-normal break-words">
             {iniziale ? 'Modifica Atleta' : 'Nuovo Atleta'}
@@ -272,6 +283,14 @@ export const ModalTempiAtleta: React.FC<ModalTempiAtletaProps> = ({
   const [contesto, setContesto] = useState<ContestoTempo>('GARA');
   const [note, setNote] = useState('');
 
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onChiudi();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onChiudi]);
+
   const dataParsed = parseData(dataTesto);
   const distInt = parseInt(distanza, 10);
   const centesimi = parseTempo(tempoTesto);
@@ -296,8 +315,11 @@ export const ModalTempiAtleta: React.FC<ModalTempiAtletaProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-surface-container-lowest rounded-t-2xl sm:rounded-xl shadow-float max-w-lg w-full p-4 sm:p-5 border border-outline-variant max-h-[92dvh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <button type="button" aria-label="Chiudi tempi atleta" tabIndex={-1} onClick={onChiudi} className="absolute inset-0 cursor-default" />
+      <div className="relative z-10 bg-surface-container-lowest rounded-t-2xl sm:rounded-xl shadow-float max-w-lg w-full p-4 sm:p-5 border border-outline-variant max-h-[92dvh] flex flex-col">
         <div className="flex items-center justify-between pb-3 border-b border-outline-variant gap-3 shrink-0">
           <h3 className="font-bold text-on-surface text-base truncate">
             Tempi di {atleta.nome} {atleta.cognome} ⏱️

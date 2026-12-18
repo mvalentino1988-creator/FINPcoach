@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Atleta, CodiceAllenamentoKey, CondizioneMedica, Assenza, Gara, Tempo, StimaClassiFINP, LogSeduta, Mesociclo, Microciclo, ParametriPiano, Stagione, ImpostazioniPiano } from '../types';
 import { formattaData, todayISO, yearsBetween, isBefore } from '../domain/dateUtils';
 import { AtletaValidator } from '../domain/validatori';
@@ -12,6 +12,8 @@ import { AtletaBiomeccanicaView } from './AtletaBiomeccanicaView';
 import { GareAmmissibiliCard } from './GareAmmissibiliCard';
 import { PianoAtletaPanel } from './PianoAtletaPanel';
 import { Button, Input, Tabs } from './ui';
+import { CalcoloScienzaNuoto } from '../domain/calcoloCSS';
+import { CalcoloRitmiRipartenze } from '../domain/calcoloRitmiRipartenze';
 import {
   AlertTriangle,
   Calendar,
@@ -94,7 +96,15 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
     }).codici);
   };
 
-  const [tabDettaglio, setTabDettaglio] = useState<'biomeccanica' | 'progressione' | 'certificati'>('biomeccanica');
+  const [tabDettaglio, setTabDettaglio] = useState<'profilo' | 'tempi' | 'gare'>('profilo');
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onChiudi();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onChiudi]);
 
   const applicaClassiStimate = (stima: StimaClassiFINP) => {
     onAggiornaAtleta({
@@ -105,9 +115,39 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
     });
   };
 
+  const tempiAtleta = tempi
+    .filter(t => t.atletaId === atleta.id)
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const tempo100 = tempiAtleta.find(t => t.distanzaMetri === 100 && t.stile === 'STILE_LIBERO');
+  const tempo400 = tempiAtleta.find(t => t.distanzaMetri === 400 && t.stile === 'STILE_LIBERO');
+  const css = tempo400 && tempo100
+    ? CalcoloScienzaNuoto.calcolaCSS(tempo400.centesimi, tempo100.centesimi)
+    : null;
+  const tabellaRitmi = tempo100
+    ? CalcoloRitmiRipartenze.calcolaTabellaRitmi(
+        atleta.id,
+        tempo100.centesimi,
+        tempo100.stile,
+        25,
+        css?.passo100mCentesimi
+      )
+    : null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-label={`Scheda atleta ${atleta.cognome} ${atleta.nome}`}>
-      <div className="bg-surface-container-lowest rounded-xl shadow-float max-w-2xl w-full max-h-[92vh] flex flex-col border border-outline-variant">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Scheda atleta ${atleta.cognome} ${atleta.nome}`}
+    >
+      <button
+        type="button"
+        aria-label="Chiudi scheda atleta"
+        tabIndex={-1}
+        onClick={onChiudi}
+        className="absolute inset-0 cursor-default"
+      />
+      <div className="relative z-10 bg-surface-container-lowest rounded-xl shadow-float max-w-2xl w-full max-h-[92vh] flex flex-col border border-outline-variant">
         {/* Athlete Top Bio Capsule - Stitch Aquatic Design System */}
         <div className="p-4 sm:p-5 border-b border-outline-variant flex flex-col gap-3 shrink-0 bg-surface-container-low rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
@@ -209,20 +249,20 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
         {/* Tabs profilo — lista fissa, pannello scrollabile */}
         <Tabs
           tabs={[
-            { id: 'biomeccanica', label: 'Biomeccanica', icon: <Sliders size={15} /> },
-            { id: 'progressione', label: 'Progressione', icon: <Timer size={15} /> },
-            { id: 'certificati', label: 'Certificati', icon: <HeartPulse size={15} /> },
+            { id: 'profilo', label: 'Profilo & Classe', icon: <Sliders size={15} /> },
+            { id: 'tempi', label: 'Tempi & CSS', icon: <Timer size={15} /> },
+            { id: 'gare', label: 'Gare & Assenze', icon: <Calendar size={15} /> },
           ]}
           activeId={tabDettaglio}
-          onChange={(id) => setTabDettaglio(id as 'biomeccanica' | 'progressione' | 'certificati')}
-          ariaLabel="Sezioni del profilo atleta"
+          onChange={(id) => setTabDettaglio(id as 'profilo' | 'tempi' | 'gare')}
+          ariaLabel="Sezioni della scheda atleta"
           className="flex-1 min-h-0"
           panelClassName="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pb-4 space-y-4 text-sm"
         >
           {avvisi.length > 0 && <ElencoAvvisi avvisi={avvisi} />}
 
           {/* TAB 1: BIOMECCANICA & WPS */}
-          {tabDettaglio === 'biomeccanica' && (
+          {tabDettaglio === 'profilo' && (
             <div className="space-y-4">
               <AtletaBiomeccanicaView atleta={atleta} tempi={tempi} />
 
@@ -295,8 +335,40 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
           )}
 
           {/* TAB 2: PROGRESSIONE & TEMPI */}
-          {tabDettaglio === 'progressione' && (
+          {tabDettaglio === 'tempi' && (
             <div className="space-y-4">
+              <Sezione titolo="CSS e ripartenze a 5 secondi" icon={<Timer size={15} />} defaultAperto={true} storageKey="atleta_css_ripartenze">
+                {css && tempo100 ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-primary-container p-3 text-on-primary-container">
+                        <div className="text-[11px] font-bold uppercase">CSS</div>
+                        <div className="text-lg font-bold tabular-nums">{css.cssVelocitaMs.toFixed(2)} m/s</div>
+                      </div>
+                      <div className="rounded-xl bg-surface-container-low p-3">
+                        <div className="text-[11px] font-bold uppercase text-on-surface-variant">Passo 100 m</div>
+                        <div className="text-lg font-bold tabular-nums">{css.passo100mFormatted}</div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {(['A1','A2','B1','B2','C1','C2','C3','D'] as const).map(codice => {
+                        const ritmo = tabellaRitmi?.ritmi[codice];
+                        return ritmo ? (
+                          <div key={codice} className="rounded-lg border border-outline-variant p-2">
+                            <div className="text-xs font-bold text-primary">{codice}</div>
+                            <div className="text-sm font-bold tabular-nums">{ritmo.ripartenzaFormatted}</div>
+                            <div className="text-[11px] text-on-surface-variant tabular-nums">{ritmo.passo100mFormatted}/100 m</div>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-on-surface-variant">
+                    Inserisci un personale 400 m e uno 100 m in stile libero per calcolare CSS e ripartenze.
+                  </p>
+                )}
+              </Sezione>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -342,8 +414,34 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
           )}
 
           {/* TAB 3: CERTIFICATI & LIMITAZIONI */}
-          {tabDettaglio === 'certificati' && (
+          {tabDettaglio === 'gare' && (
             <div className="space-y-4">
+              <Sezione
+                titolo="Iscrizioni gare"
+                icon={<Calendar size={15} />}
+                badge={gare.length}
+                riepilogoChiuso={`${gare.length} gare disponibili`}
+                storageKey="atleta_iscrizioni_gare"
+                defaultAperto={true}
+              >
+                {gare.length === 0 ? (
+                  <p className="text-xs text-on-surface-variant">Nessuna gara disponibile nel calendario stagionale.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {gare.map(g => (
+                      <div key={g.id} className="flex items-center justify-between gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-3">
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-on-surface truncate">{g.nome}</div>
+                          <div className="text-[11px] text-on-surface-variant">{formattaData(g.dal)} – {formattaData(g.al)}</div>
+                        </div>
+                        {g.prioritaria && (
+                          <span className="shrink-0 rounded-full bg-error-container px-2 py-1 text-[10px] font-bold text-on-error-container">Prioritaria</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Sezione>
               <Sezione 
                 titolo="Condizioni Mediche & Limitazioni" 
                 icon={<HeartPulse size={15} />}

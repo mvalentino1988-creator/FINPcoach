@@ -20,6 +20,7 @@
   "LoginScreen": "src/components/schermate.test.tsx",
   "Marquee": "src/components/ui.test.tsx",
   "Navbar": "src/components/schermate.test.tsx",
+  "NavbarDock": "src/components/schermate.test.tsx",
   "OcrGaraModal": "src/components/piano.test.tsx",
   "OcrPreviewModal": "src/components/piano.test.tsx",
   "OggiScreen": "src/components/schermate.test.tsx",

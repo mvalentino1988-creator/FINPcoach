@@ -107,7 +107,7 @@ export const CronometroLayout: React.FC<Props> = ({
       style={{ paddingTop: focusLandscape ? 'var(--safe-top, 0px)' : 'max(0.125rem, var(--safe-top, 0px))' }}
     >
       {onSwitchRegia && (
-        <button type="button" onClick={onSwitchRegia} className="shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface" aria-label="Apri Regia" title="Apri Regia">
+        <button type="button" onClick={onSwitchRegia} className="shrink-0 min-h-12 min-w-12 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface" aria-label="Apri Regia" title="Apri Regia">
           <SlidersHorizontal size={14} />
         </button>
       )}
@@ -127,7 +127,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenRipGlobal}
-        className="shrink-0 min-h-11 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
+        className="shrink-0 min-h-12 min-w-12 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-[11px] font-bold text-primary flex items-center gap-1 whitespace-nowrap active:scale-95 transition"
         aria-label="Ripartenza generale"
       >
         <Timer size={13} />
@@ -139,7 +139,7 @@ export const CronometroLayout: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenSerie}
-        className="shrink-0 h-11 min-w-11 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
+        className="shrink-0 min-h-12 min-w-12 px-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface flex items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
         aria-label="Serie di ripetizioni"
         title="Serie"
       >
@@ -156,7 +156,7 @@ export const CronometroLayout: React.FC<Props> = ({
           onClick={onReloadSync}
           aria-label="Ricarica composizione dalla Regia"
           title="Ricarica composizione dalla Regia"
-          className="hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high text-on-surface-variant items-center justify-center active:scale-95 transition"
+          className="hidden sm:flex shrink-0 min-h-12 min-w-12 rounded-lg bg-surface-container-high text-on-surface-variant items-center justify-center active:scale-95 transition"
         >
           <RefreshCw size={15} />
         </button>
@@ -167,7 +167,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onFine}
-          className="hidden sm:flex shrink-0 h-11 min-w-11 px-1.5 rounded-lg bg-surface-container-high text-on-surface items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
+          className="hidden sm:flex shrink-0 min-h-12 min-w-12 px-1.5 rounded-lg bg-surface-container-high text-on-surface items-center justify-center gap-1 active:scale-95 transition text-[10px] font-bold"
           aria-label="Fine sessione"
           title="Fine"
         >
@@ -179,7 +179,7 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExitPronta}
-          className="hidden sm:flex shrink-0 h-11 min-w-11 px-2 rounded-lg bg-surface-container-high text-on-surface-variant items-center gap-1 text-[10px] font-bold whitespace-nowrap active:scale-95 transition"
+          className="hidden sm:flex shrink-0 min-h-12 min-w-12 px-2 rounded-lg bg-surface-container-high text-on-surface-variant items-center gap-1 text-[10px] font-bold whitespace-nowrap active:scale-95 transition"
           aria-label="Esci dalla vista cronometro"
         >
           <X size={13} /> Esci
@@ -191,7 +191,7 @@ export const CronometroLayout: React.FC<Props> = ({
         type="button"
         onClick={onRequestReset}
         aria-label="Azzera sessione"
-        className="hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg bg-error-container/70 hover:bg-error-container text-on-error-container items-center justify-center active:scale-95 transition"
+        className="hidden sm:flex shrink-0 min-h-12 min-w-12 rounded-lg bg-error-container/70 hover:bg-error-container text-on-error-container items-center justify-center active:scale-95 transition"
       >
         <RotateCcw size={15} />
       </button>
@@ -200,7 +200,7 @@ export const CronometroLayout: React.FC<Props> = ({
         onClick={undo}
         disabled={undoDepth === 0}
         aria-label="Annulla ultima azione"
-        className={`hidden sm:flex shrink-0 h-11 min-w-11 rounded-lg items-center justify-center border disabled:opacity-40 ${
+        className={`hidden sm:flex shrink-0 min-h-12 min-w-12 rounded-lg items-center justify-center border disabled:opacity-40 ${
           undoPulse > 0 ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-surface-container-high text-on-surface border-outline-variant/60'
         }`}
       >
@@ -211,7 +211,7 @@ export const CronometroLayout: React.FC<Props> = ({
         onClick={() => setAzioniAperte(open => !open)}
         aria-label="Altre azioni cronometro"
         aria-expanded={azioniAperte}
-        className="sm:hidden shrink-0 h-11 min-w-11 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center"
+        className="sm:hidden shrink-0 min-h-12 min-w-12 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center"
       >
         <MoreHorizontal size={18} />
       </button>
@@ -219,9 +219,9 @@ export const CronometroLayout: React.FC<Props> = ({
 
     {lanesVisibili.length > 1 && (
       <div className="shrink-0 flex items-center gap-1 px-1 overflow-hidden" aria-label="Vista corsie">
-        <button type="button" onClick={() => onFocusCorsia(null)} aria-pressed={corsiaFocus == null} className={`min-h-11 min-w-11 px-2 rounded-md text-[10px] font-bold ${corsiaFocus == null ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>Tutte</button>
+        <button type="button" onClick={() => onFocusCorsia(null)} aria-pressed={corsiaFocus == null} className={`min-h-12 min-w-12 px-2 rounded-md text-[10px] font-bold ${corsiaFocus == null ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>Tutte</button>
         {lanesVisibili.map(lane => (
-          <button key={lane.numero} type="button" onClick={() => onFocusCorsia(lane.numero)} aria-pressed={corsiaFocus === lane.numero} className={`min-h-11 min-w-11 px-1.5 rounded-md text-[10px] font-bold ${corsiaFocus === lane.numero ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>C{lane.numero}</button>
+          <button key={lane.numero} type="button" onClick={() => onFocusCorsia(lane.numero)} aria-pressed={corsiaFocus === lane.numero} className={`min-h-12 min-w-12 px-1.5 rounded-md text-[10px] font-bold ${corsiaFocus === lane.numero ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>C{lane.numero}</button>
         ))}
       </div>
     )}
@@ -229,24 +229,24 @@ export const CronometroLayout: React.FC<Props> = ({
     {azioniAperte && (
       <div className="absolute right-1 top-11 z-50 flex min-w-52 flex-col rounded-xl border border-outline-variant bg-surface-container-lowest p-1 shadow-float sm:hidden">
         {inPronta && (
-          <button type="button" onClick={() => { onReloadSync(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+          <button type="button" onClick={() => { onReloadSync(); setAzioniAperte(false); }} className="min-h-12 rounded-lg px-3 text-left text-sm font-semibold">
             Ricarica composizione
           </button>
         )}
         {!inPronta && (
-          <button type="button" onClick={() => { onFine(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+          <button type="button" onClick={() => { onFine(); setAzioniAperte(false); }} className="min-h-12 rounded-lg px-3 text-left text-sm font-semibold">
             Fine sessione
           </button>
         )}
         {inPronta && onExitPronta && (
-          <button type="button" onClick={() => { onExitPronta(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold">
+          <button type="button" onClick={() => { onExitPronta(); setAzioniAperte(false); }} className="min-h-12 rounded-lg px-3 text-left text-sm font-semibold">
             Esci dalla vista cronometro
           </button>
         )}
-        <button type="button" onClick={() => { onRequestReset(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold text-on-error-container">
+        <button type="button" onClick={() => { onRequestReset(); setAzioniAperte(false); }} className="min-h-12 rounded-lg px-3 text-left text-sm font-semibold text-on-error-container">
           Azzera sessione
         </button>
-        <button type="button" disabled={undoDepth === 0} onClick={() => { undo(); setAzioniAperte(false); }} className="min-h-11 rounded-lg px-3 text-left text-sm font-semibold disabled:opacity-40">
+        <button type="button" disabled={undoDepth === 0} onClick={() => { undo(); setAzioniAperte(false); }} className="min-h-12 rounded-lg px-3 text-left text-sm font-semibold disabled:opacity-40">
           Annulla ultima azione
         </button>
       </div>
@@ -481,9 +481,9 @@ export const CronometroLayout: React.FC<Props> = ({
         <button
           type="button"
           onClick={onVia}
-          className="flex-1 min-h-12 rounded-lg bg-primary text-on-primary font-headline-sm text-sm font-bold flex items-center justify-center gap-1 active:scale-[0.97] transition shadow-sm disabled:opacity-60 whitespace-nowrap"
+          className="flex-1 min-h-[52px] rounded-lg bg-primary text-on-primary font-headline-sm text-base font-bold flex items-center justify-center gap-2 active:scale-[0.97] transition shadow-sm disabled:opacity-60 whitespace-nowrap"
         >
-          <Play size={20} /> {s.t0 != null ? 'RIPRENDI SESSIONE' : 'VIA GENERALE'}
+          <Play size={22} fill="currentColor" /> {s.t0 != null ? 'RIPRENDI SESSIONE' : 'AVVIA CRONOMETRO'}
         </button>
       )}
 

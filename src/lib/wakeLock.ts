@@ -26,7 +26,9 @@ export async function requestKeepScreenOn(): Promise<boolean> {
       }
       return true;
     } catch (err) {
-      console.warn('Navigator wakeLock request failed:', err);
+      if (!(err instanceof DOMException && err.name === 'NotAllowedError')) {
+        console.warn('Wake Lock non disponibile:', err);
+      }
     }
   }
 
@@ -44,7 +46,9 @@ export async function releaseKeepScreenOn(): Promise<void> {
     try {
       await wakeLockSentinel.release();
     } catch (err) {
-      console.warn('Navigator wakeLock release error:', err);
+      if (!(err instanceof DOMException && err.name === 'NotAllowedError')) {
+        console.warn('Rilascio Wake Lock non disponibile:', err);
+      }
     } finally {
       wakeLockSentinel = null;
     }

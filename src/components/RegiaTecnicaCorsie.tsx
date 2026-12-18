@@ -509,7 +509,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             id="regia-esercizio-scheda"
             value={idEsercizioScheda}
             onChange={e => { setIdEsercizioScheda(e.target.value); if (e.target.value !== 'manuale') setRipetizioniRapida(null); }}
-            className="min-w-0 flex-1 h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold text-on-surface"
+            className="min-w-0 flex-1 min-h-12 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold text-on-surface"
           >
             <option value="nessuno">Nessun focus · profilo generale</option>
             {eserciziScheda.map((es, i) => <option key={`${es.id}-${i}`} value={es.id}>{es.nome} · scheda</option>)}
@@ -527,15 +527,15 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             )}
             <div className="grid grid-cols-3 gap-1.5">
               <label className="sr-only" htmlFor="regia-focus-stile">Stile</label>
-              <select id="regia-focus-stile" value={stileRapido} onChange={e => setStileRapido(e.target.value as (typeof STILE_SERIE_KEYS)[number])} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              <select id="regia-focus-stile" value={stileRapido} onChange={e => setStileRapido(e.target.value as (typeof STILE_SERIE_KEYS)[number])} className="min-h-12 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
                 {STILE_SERIE_KEYS.map(stile => <option key={stile} value={stile}>{stile}</option>)}
               </select>
               <label className="sr-only" htmlFor="regia-focus-distanza">Distanza</label>
-              <select id="regia-focus-distanza" value={distanzaRapida} onChange={e => setDistanzaRapida(Number(e.target.value))} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              <select id="regia-focus-distanza" value={distanzaRapida} onChange={e => setDistanzaRapida(Number(e.target.value))} className="min-h-12 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
                 {DISTANZE_FOCUS.map(d => <option key={d} value={d}>{d} m</option>)}
               </select>
               <label className="sr-only" htmlFor="regia-focus-zona">Zona</label>
-              <select id="regia-focus-zona" value={zonaRapida} onChange={e => setZonaRapida(e.target.value as CodiceAllenamentoKey)} className="h-11 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
+              <select id="regia-focus-zona" value={zonaRapida} onChange={e => setZonaRapida(e.target.value as CodiceAllenamentoKey)} className="min-h-12 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-2 text-[12px] font-bold">
                 {ZONE_FOCUS.map(z => <option key={z} value={z}>{z}</option>)}
               </select>
             </div>
@@ -571,7 +571,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             disabled={bloccata || numeroCorsie <= 1}
             onClick={() => cambiaNumeroCorsie(-1)}
             aria-label="Riduci corsie"
-            className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
+            className="w-12 h-12 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
           >
             <Minus size={15} />
           </button>
@@ -583,7 +583,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
             disabled={bloccata || numeroCorsie >= MAX_CORISIE}
             onClick={() => cambiaNumeroCorsie(1)}
             aria-label="Aumenta corsie"
-            className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
+            className="w-12 h-12 rounded-md flex items-center justify-center text-on-surface disabled:opacity-40"
           >
             <Plus size={15} />
           </button>
@@ -649,7 +649,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
       {avvisoCapacita && (
         <div className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-warning-container/60 border border-warning/40 px-3 py-2">
           <span className="font-label-caps text-[12px] font-bold text-on-warning-container uppercase tracking-wide">{avvisoCapacita}</span>
-          <button type="button" onClick={() => setAvvisoCapacita(null)} aria-label="Chiudi avviso" className="w-11 h-11 flex items-center justify-center shrink-0">
+          <button type="button" onClick={() => setAvvisoCapacita(null)} aria-label="Chiudi avviso" className="w-12 h-12 flex items-center justify-center shrink-0">
             <X size={14} />
           </button>
         </div>
@@ -738,7 +738,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant space-y-3 animate-slide-up pb-[max(1.25rem,var(--safe-bottom,0px))]">
             <div className="flex items-center justify-between">
               <h3 className="font-headline-sm text-headline-sm font-bold">Intensità e focus</h3>
-              <button type="button" onClick={() => setIntensitaAperta(false)} aria-label="Chiudi" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-surface-container">
+              <button type="button" onClick={() => setIntensitaAperta(false)} aria-label="Chiudi" className="w-12 h-12 rounded-full flex items-center justify-center hover:bg-surface-container">
                 <X size={18} />
               </button>
             </div>
@@ -760,7 +760,7 @@ export const RegiaTecnicaCorsie: React.FC = () => {
           <div className="relative bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 max-w-md w-full shadow-float border border-outline-variant flex flex-col max-h-[85dvh] animate-slide-up pb-[max(1.25rem,var(--safe-bottom,0px))]">
             <div className="flex items-center justify-between shrink-0">
               <h3 className="font-headline-sm text-headline-sm font-bold">Presenti di oggi · {presentiIds.length}</h3>
-              <button type="button" onClick={() => setPresentiPopup(false)} aria-label="Chiudi" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-surface-container">
+              <button type="button" onClick={() => setPresentiPopup(false)} aria-label="Chiudi" className="w-12 h-12 rounded-full flex items-center justify-center hover:bg-surface-container">
                 <X size={18} />
               </button>
             </div>

@@ -25,6 +25,26 @@ Tutti i componenti reali di **FINPcoach** sono stati integrati con successo con 
 - **Logica Sportiva Intatta**: `src/domain/` completamente inviolato; tutti i test e la suite di QA restano verdi.
 - **Confinamento OK**: `npm run qa:confinamento` superato senza violazioni.
 
+---
+
+# Aggiornamento finale — 18 dicembre 2026
+
+## Intervento puntuale post-audit
+
+- Cronometro Libero: stato iniziale pronto con pulsante primario `AVVIA CRONOMETRO` alto 52 px e icona Play.
+- Transizione dinamica cronometro: stato in corso con `LAP TUTTI` e `STOP`.
+- Target touch: controlli operativi Cronometro e Regia portati a minimo 48 px.
+- Scheda Atleta: tre tab operative `Profilo & Classe`, `Tempi & CSS`, `Gare & Assenze`.
+- CSS: visualizzazione velocità critica, passo 100 m e ripartenze A1-D arrotondate a 5 secondi.
+- Validazione WPS preservata, inclusa la blocco di `SB10`.
+- Chiusura scheda/modali: pulsante X, backdrop e `ESC`.
+- ESLint: esito netto senza warning e senza errori.
+- Wake Lock: `NotAllowedError` silenziato su browser desktop.
+- Vitest: 56 file e 698 test superati.
+- TypeScript: nessun errore.
+- Build web: completata e asset sincronizzati su Android.
+- Sicurezza: nessun segreto `AIza...` o `VITE_FIREBASE_*` nei tracciamenti/asset Android.
+
 
 
 

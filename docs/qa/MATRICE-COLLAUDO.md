@@ -1,5 +1,5 @@
 # Matrice di collaudo — FINPcoach
-Generata da `scripts/qa/inventory.mjs` il 2026-12-14.
+Generata da `scripts/qa/inventory.mjs` il 2026-12-18.
 
 | Elemento | Tipo | Stato | Test |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Generata da `scripts/qa/inventory.mjs` il 2026-12-14.
 | IscrittiGaraPanel | componente | verde | src/components/piano.test.tsx |
 | LoginScreen | componente | verde | src/components/schermate.test.tsx |
 | Marquee | componente | verde | src/components/ui.test.tsx |
+| NavbarDock | componente | verde | src/components/schermate.test.tsx |
 | Navbar | componente | verde | src/components/schermate.test.tsx |
 | OcrGaraModal | componente | verde | src/components/piano.test.tsx |
 | OcrPreviewModal | componente | verde | src/components/piano.test.tsx |
@@ -133,8 +134,11 @@ Generata da `scripts/qa/inventory.mjs` il 2026-12-14.
 | codici::CODICI_KEYS | dominio | verde | src\domain\generatoreCodiciSeduta.test.ts |
 | composizioneCorsie::ordineAssegnazioneCorsie | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | composizioneCorsie::etichettaTipoLavoro | dominio | verde | src\domain\composizioneCorsie.test.ts |
+| composizioneCorsie::stimaPasso100m | dominio | verde | src\domain\composizioneCorsie.test.ts |
+| composizioneCorsie::profiloEsercizioCorsia | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | composizioneCorsie::profiloCorsiaAtleta | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | composizioneCorsie::suggerisciComposizioneCorsie | dominio | verde | src\domain\composizioneCorsie.test.ts |
+| composizioneCorsie::suggerisciDisposizioneOttimale | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | composizioneCorsie::passoMedioCorsia | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | composizioneCorsie::tipoPrevalenteCorsia | dominio | verde | src\domain\composizioneCorsie.test.ts |
 | cronometroVasca::RIPARTENZA_PRESETS | dominio | verde | src\domain\cronometroVasca.test.ts |
@@ -241,6 +245,15 @@ Generata da `scripts/qa/inventory.mjs` il 2026-12-14.
 | pianoAtleta::csvSquadra | dominio | verde | src\domain\pianoAtleta.test.ts |
 | pianoAtleta::pianoAtletaTesto | dominio | verde | src\domain\pianoAtleta.test.ts |
 | pianoGenerator::PianoGenerator | dominio | verde | src\domain\pianoGenerator.test.ts |
+| pianoSerieCronometro::STILE_SERIE_MAP | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::STILE_SERIE_KEYS | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::serieDaTesto | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::eserciziDaCustomWorkouts | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::passoStimatoEsercizio | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::ripartenzaAutomaticaEsercizio | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::indiceBloccoCorrente | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::prossimoEsercizio | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
+| pianoSerieCronometro::blocchiRimasti | dominio | verde | src\domain\pianoSerieCronometro.test.ts |
 | puntiTabellariService::PuntiTabellariService | dominio | verde | src/domain/serviziExtra.test.ts |
 | recordBenchmark::recordPerRiferimento | dominio | verde | src\domain\recordBenchmark.test.ts |
 | recordBenchmark::classiPerStile | dominio | verde | src\domain\recordBenchmark.test.ts |
