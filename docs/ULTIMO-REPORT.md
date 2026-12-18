@@ -67,6 +67,20 @@ Punti dell'audit `docs/AUDIT-FINALE-360.md` ricontrollati nel codice:
 - Wake Lock: `NotAllowedError` silenziato su desktop (`src/lib/wakeLock.ts:29,49`).
 - Sicurezza: nessun file `.env*` tracciato e nessuna chiave API reale nei file versionati.
 
+## Specializzazione contestuale Mobile vs Desktop (18 dicembre 2026)
 
+Riprogettazione responsive con breakpoint `lg` (1024px), mantenendo zero-scroll (`100dvh`) e l'intera suite verde. Le classi di visibilità non rimuovono nodi dal DOM, quindi i test restano validi.
 
+- **Mobile (< 1024px) = Bordo vasca operativo**: tasti ≥ 48 px, hub essenziale e nessun builder pesante.
+  - `Oggi`: hero card con presenti reali, badge ACWR sintetico e countdown prossima gara.
+  - `Vasca`: hub (Cronometro libero / Esercizio al volo / Allenamento di oggi) e switcher Avvio · Cronometro · Regia a 48 px.
+  - `Piano`: solo **Lavagna bordo vasca** (settimana corrente + prossima gara) con tasto **Condividi su WhatsApp**; builder stagionale nascosto (`lg:hidden`).
+  - `Altro`: sezione **Pianificazione** nascosta; su Dati resta solo il **Registro** rapido, su Fonti restano **Record + Regolamenti**.
+- **Desktop (≥ 1024px) = Cabina di regia, programmazione & analisi**: split-screen e strumenti completi.
+  - `Oggi`: cockpit con riepilogo squadra, gare imminenti e alert carico ACWR.
+  - `Squadra`: lista a sinistra + scheda atleta completa a destra (split-screen).
+  - `Piano`: builder stagionale completo (parametri + programmazione) con timeline e volume.
+  - `Altro`: Pianificazione + Dati & Backup + Fonti completi.
+  - `Vasca`: Regia e Cronometro sempre disponibili (tablet/PC a bordo vasca).
 
+Verifica finale: `npx tsc --noEmit` PASS · `npm run lint` 0 warning · `npm test` 56 file / 698 test PASS · `npm run qa:confinamento` PASS · `npm run build:android` PASS · `./gradlew :app:assembleDebug` BUILD SUCCESSFUL.

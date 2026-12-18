@@ -65,7 +65,7 @@ export const BordoVascaScreen: React.FC = () => {
           type="button"
           onClick={() => setVista('hub')}
           aria-pressed={vista === 'hub'}
-          className={`flex-1 min-h-[44px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+          className={`flex-1 min-h-[48px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
             vista === 'hub' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
@@ -75,7 +75,7 @@ export const BordoVascaScreen: React.FC = () => {
           type="button"
           onClick={() => setVista('cronometro')}
           aria-pressed={vista === 'cronometro'}
-          className={`flex-1 min-h-[44px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+          className={`flex-1 min-h-[48px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
             vista === 'cronometro' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
@@ -85,7 +85,7 @@ export const BordoVascaScreen: React.FC = () => {
           type="button"
           onClick={() => setVista('regia')}
           aria-pressed={vista === 'regia'}
-          className={`flex-1 min-h-[44px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+          className={`flex-1 min-h-[48px] px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition ${
             vista === 'regia' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
@@ -123,10 +123,10 @@ export const BordoVascaScreen: React.FC = () => {
                 value={testoEsercizio}
                 onChange={event => setTestoEsercizio(event.target.value)}
                 placeholder="Es. 4x100 rana B1"
-                className="ds-input h-9 flex-1 text-xs font-semibold px-2.5"
+                className="ds-input h-12 flex-1 text-xs font-semibold px-2.5"
                 aria-describedby="vasca-esercizio-aiuto"
               />
-              <button type="button" onClick={avviaEsercizio} className="ds-btn-primary h-9 px-3 justify-center text-xs font-bold shrink-0">
+              <button type="button" onClick={avviaEsercizio} className="ds-btn-primary min-h-[48px] px-3 justify-center text-xs font-bold shrink-0">
                 <SlidersHorizontal size={14} /> Prepara
               </button>
             </div>

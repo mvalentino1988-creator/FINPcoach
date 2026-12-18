@@ -54,7 +54,12 @@ export const DatiScreen: React.FC = () => {
   const { atleti } = useApp();
   const [tab, setTab] = useState<DatiTab>(() => {
     const saved = sessionStorage.getItem('finp_dati_tab');
-    return saved === 'schede' || saved === 'tempi' || saved === 'registro' || saved === 'biomeccanica' ? saved : 'schede';
+    const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+    // Mobile = bordo vasca: si mostra solo il Registro rapido; schede/tempi/
+    // biomeccanica restano una cabina di regia desktop.
+    if (saved === 'registro') return 'registro';
+    if (desktop && (saved === 'schede' || saved === 'tempi' || saved === 'biomeccanica')) return saved;
+    return desktop ? 'schede' : 'registro';
   });
   const [editMode, setEditMode] = useState(false);
   const [customWorkout, setCustomWorkout] = useState('');
@@ -140,11 +145,11 @@ export const DatiScreen: React.FC = () => {
       {/* TABS — Tabs DS */}
       <Tabs
         tabs={([
-          { key: 'schede', label: 'Schede Vasca', icon: <ClipboardList size={16} /> },
-          { key: 'tempi', label: 'Tempi & Ripartenze', icon: <Timer size={16} /> },
+          { key: 'schede', label: 'Schede Vasca', icon: <ClipboardList size={16} />, className: 'hidden lg:inline-flex' },
+          { key: 'tempi', label: 'Tempi & Ripartenze', icon: <Timer size={16} />, className: 'hidden lg:inline-flex' },
           { key: 'registro', label: 'Registro & Carico', icon: <CheckCircle2 size={16} /> },
-          { key: 'biomeccanica', label: 'Biomeccanica & WPS', icon: <Activity size={16} /> },
-        ] as { key: DatiTab; label: string; icon: React.ReactNode }[]).map(t => ({ id: t.key, label: t.label, icon: t.icon }))}
+          { key: 'biomeccanica', label: 'Biomeccanica & WPS', icon: <Activity size={16} />, className: 'hidden lg:inline-flex' },
+        ] as { key: DatiTab; label: string; icon: React.ReactNode; className?: string }[]).map(t => ({ id: t.key, label: t.label, icon: t.icon, className: t.className }))}
         activeId={tab}
         onChange={id => {
           setTab(id as DatiTab);

@@ -6,7 +6,7 @@ import {
   FASE_MESOCICLO_LABEL,
   ParametriSeduta,
 } from '../types';
-import { microSemantica } from '../lib/semantica';
+import { microSemantica, acwrSemantica } from '../lib/semantica';
 import {
   formattaData,
   getDayOfWeek,
@@ -25,9 +25,12 @@ import { codiciConsentiti, generaCodiciSeduta } from '../domain/generatoreCodici
 import { CODICI_ALLENAMENTO } from '../domain/codici';
 import { risolviParametriSeduta, seduteSettimana } from '../domain/parametriSeduta';
 import { isAssenteInData, presentiEffettiviInData } from '../domain/assenze';
+import { Riepilogo } from '../domain/riepilogo';
+import { CalcoloScienzaNuoto } from '../domain/calcoloCSS';
 import { calcolaVolumeSessione, type SedutaSettimana } from '../domain/volumePrescritto';
 import { VolumeIndividuale } from '../domain/volumeIndividuale';
 import {
+  Activity,
   AlertTriangle,
   ArrowUpRight,
   Calendar,
@@ -264,6 +267,39 @@ const OggiContent: React.FC = () => {
     return { ...g, diffDays: Math.max(0, diffDays) };
   }, [gare, oggi]);
 
+  // Calendario gare imminenti (cockpit desktop): le prime 3 future.
+  const prossimeGare = useMemo(
+    () => gare
+      .filter(g => !isBefore(g.dal, oggi))
+      .sort((a, b) => a.dal.localeCompare(b.dal))
+      .slice(0, 3)
+      .map(g => ({
+        ...g,
+        diffDays: Math.max(0, Math.ceil((toDateObj(g.dal).getTime() - toDateObj(oggi).getTime()) / 86400000)),
+      })),
+    [gare, oggi]
+  );
+
+  // Alert carico ACWR sintetico di squadra (badge mobile + cockpit desktop).
+  const acwrSquadra = useMemo(() => {
+    let aRischio = 0;
+    let valutati = 0;
+    let peggiore: 'sotto-allenamento' | 'ottimale' | 'attenzione' | 'elevato' = 'ottimale';
+    const rango: Record<string, number> = { 'sotto-allenamento': 0, ottimale: 0, attenzione: 1, elevato: 2 };
+    for (const a of atleti) {
+      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
+      if (settimane.length === 0) continue;
+      const r = CalcoloScienzaNuoto.calcolaACWR(
+        settimane[0].caricoSrpe,
+        settimane.slice(1).map(s => s.caricoSrpe)
+      );
+      valutati += 1;
+      if (r.livelloRischio === 'attenzione' || r.livelloRischio === 'elevato') aRischio += 1;
+      if (rango[r.livelloRischio] > rango[peggiore]) peggiore = r.livelloRischio;
+    }
+    return { aRischio, valutati, peggiore, info: acwrSemantica(peggiore) };
+  }, [atleti, log, micro, assenze]);
+
   const vai = (tab: TabKey, sezione?: string, datiTab?: string) => {
     if (sezione) sessionStorage.setItem('finp_altro_sezione', sezione);
     if (datiTab) sessionStorage.setItem('finp_dati_tab', datiTab);
@@ -413,6 +449,18 @@ const OggiContent: React.FC = () => {
                 {faseLabel}
               </span>
             )}
+            <span
+              title={`Alert carico ACWR di squadra · ${acwrSquadra.aRischio}/${acwrSquadra.valutati} atleti a rischio`}
+              className={`px-3 py-1 rounded-full font-label-caps text-xs font-bold uppercase tracking-wider backdrop-blur-md ${
+                acwrSquadra.peggiore === 'elevato'
+                  ? 'bg-error/80 text-white'
+                  : acwrSquadra.peggiore === 'attenzione'
+                    ? 'bg-warning/80 text-white'
+                    : 'bg-white/25 text-white'
+              }`}
+            >
+              ACWR {acwrSquadra.info.label}
+            </span>
           </div>
           <span className="font-label-caps text-white/90 uppercase tracking-wider shrink-0 font-bold bg-black/15 px-3 py-1 rounded-full backdrop-blur-md">
             {parametriSeduta.durataMin} min · {parametriSeduta.vascaMetri}m
@@ -477,6 +525,109 @@ const OggiContent: React.FC = () => {
             Riposo{prossimaSeduta ? ` · prossima seduta ${prossimaSeduta.dow} ${formattaData(prossimaSeduta.iso)}` : ''}
           </p>
         )}
+      </section>
+
+      {/* Cockpit DESKTOP (≥1024px): cabina di regia, programmazione & analisi */}
+      <section className="hidden lg:grid grid-cols-3 gap-space-sm" aria-label="Cockpit programmazione e analisi">
+        {/* Riepilogo squadra */}
+        <div className="ds-card p-space-sm flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
+            <Users size={15} className="text-tertiary" />
+            <span>Riepilogo squadra</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface-container-low p-2.5 text-center">
+              <div className="font-headline-md text-headline-md text-primary tabular-nums">{presentiOggi}</div>
+              <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Presenti</div>
+            </div>
+            <div className="rounded-xl bg-surface-container-low p-2.5 text-center">
+              <div className="font-headline-md text-headline-md text-on-surface tabular-nums">{assentiOggi}</div>
+              <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Assenti</div>
+            </div>
+            <div className="rounded-xl bg-surface-container-low p-2.5 text-center">
+              <div className="font-headline-md text-headline-md text-on-surface tabular-nums">{atleti.length}</div>
+              <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Rosa</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => vai('squadra')}
+            className="mt-auto inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-highest transition-colors"
+          >
+            <Users size={15} />
+            <span>Apri squadra (lista + scheda)</span>
+          </button>
+        </div>
+
+        {/* Gare imminenti */}
+        <div className="ds-card p-space-sm flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
+            <Trophy size={15} className="text-tertiary" />
+            <span>Gare imminenti</span>
+          </div>
+          {prossimeGare.length === 0 ? (
+            <p className="font-body-sm text-on-surface-variant">Nessuna gara futura in calendario.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {prossimeGare.map(g => (
+                <li key={g.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="font-label-md text-label-md font-semibold text-on-surface truncate">{g.nome}</div>
+                    <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider truncate">
+                      {formattaData(g.dal)}{g.luogo ? ` · ${g.luogo}` : ''}
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-primary/10 text-primary font-label-caps text-[11px] font-bold px-2.5 py-1 tabular-nums">
+                    {g.diffDays} gg
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            onClick={() => vai('piano')}
+            className="mt-auto inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-highest transition-colors"
+          >
+            <Calendar size={15} />
+            <span>Programmazione stagionale</span>
+          </button>
+        </div>
+
+        {/* Carico ACWR & analisi */}
+        <div className="ds-card p-space-sm flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
+            <Activity size={15} className="text-tertiary" />
+            <span>Carico &amp; analisi</span>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${acwrSquadra.info.dot}`} aria-hidden />
+            <div className="min-w-0">
+              <div className="font-label-md text-label-md font-bold text-on-surface">ACWR {acwrSquadra.info.label}</div>
+              <div className="font-body-sm text-on-surface-variant">
+                {acwrSquadra.aRischio}/{acwrSquadra.valutati} atleti in zona di attenzione
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-auto">
+            <button
+              type="button"
+              onClick={() => vai('altro', 'dati', 'biomeccanica')}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-highest transition-colors"
+            >
+              <Activity size={15} />
+              <span>Analisi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => vai('altro', 'dati')}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-highest transition-colors"
+            >
+              <ArrowUpRight size={15} />
+              <span>Backup</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* Attenzioni del giorno: una riga, dettaglio in bottom sheet */}

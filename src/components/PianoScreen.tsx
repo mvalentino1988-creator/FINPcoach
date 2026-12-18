@@ -37,6 +37,7 @@ import {
   Gauge,
   Lock,
   RefreshCw,
+  Share2,
   Sparkles,
   Sliders,
   Timer,
@@ -309,7 +310,103 @@ export const PianoScreen: React.FC = () => {
         }
       />
 
-      <nav className="shrink-0 rounded-xl border border-border-hairline bg-surface-container-high p-1 shadow-card" aria-label="Sezioni della periodizzazione">
+      {/* MOBILE — Lavagna bordo vasca: solo seduta di oggi / settimana corrente */}
+      <section className="lg:hidden space-y-3" aria-label="Lavagna bordo vasca">
+        <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-label-caps text-label-caps uppercase tracking-[0.14em] text-primary">Lavagna bordo vasca</p>
+              <p className="mt-0.5 font-headline-sm text-headline-sm font-bold text-on-surface">
+                {formattaData(oggi)}
+              </p>
+            </div>
+            {microCorrente && (
+              <span className="ds-chip ds-chip-secondary shrink-0">
+                {TIPO_MICROCICLO_LABEL[microCorrente.tipo]}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-2xl border border-border-hairline bg-surface-container-lowest p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary">
+              <Waves size={17} />
+            </span>
+            <div className="min-w-0">
+              <p className="font-headline-sm text-headline-sm font-bold text-on-surface">Settimana corrente</p>
+              {microCorrente ? (
+                <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">
+                  {formattaData(microCorrente.inizio)} – {formattaData(microCorrente.fine)}
+                </p>
+              ) : (
+                <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">{stagione?.nome ?? ''}</p>
+              )}
+            </div>
+          </div>
+
+          {microCorrente ? (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl bg-surface-container-low p-3">
+                <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">Volume</p>
+                <p className="font-stat-timer-mobile font-bold tabular-nums text-primary">
+                  {microCorrente.volumeTargetMetri.toLocaleString('it-IT')} m
+                </p>
+              </div>
+              <div className="rounded-xl bg-surface-container-low p-3">
+                <p className="font-label-caps text-label-caps uppercase text-on-surface-variant">Sedute</p>
+                <p className="font-stat-timer-mobile font-bold tabular-nums text-primary">
+                  {microCorrente.sedutePreviste}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-on-surface-variant">Nessuna settimana di carico in corso.</p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+            {mesoAttivo && (
+              <span className="inline-flex items-center gap-1">
+                <Activity size={13} className="text-secondary" /> {FASE_MESOCICLO_LABEL[mesoAttivo.fase]}
+              </span>
+            )}
+            {microCorrente && microCorrente.sedutePreviste > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Gauge size={13} className="text-primary" />
+                {Math.round(microCorrente.volumeTargetMetri / microCorrente.sedutePreviste).toLocaleString('it-IT')}m a seduta
+              </span>
+            )}
+          </div>
+
+          {prossimaGara && (
+            <div className="flex items-center gap-2 rounded-lg border border-tertiary-fixed-dim/60 bg-tertiary-fixed/50 px-2.5 py-2 text-xs font-bold text-on-tertiary-fixed">
+              <Trophy size={13} className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Prossima gara: {prossimaGara.nome}</span>
+              <span className="shrink-0 font-label-caps text-label-caps uppercase">{formattaData(prossimaGara.dal)}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              const testo = [
+                `${stagione?.nome ?? 'Stagione'} — ${formattaData(oggi)}`,
+                microCorrente
+                  ? `Settimana ${formattaData(microCorrente.inizio)}–${formattaData(microCorrente.fine)}: ${TIPO_MICROCICLO_LABEL[microCorrente.tipo]}, ${microCorrente.volumeTargetMetri.toLocaleString('it-IT')} m su ${microCorrente.sedutePreviste} sedute`
+                  : '',
+                mesoAttivo ? `Fase: ${FASE_MESOCICLO_LABEL[mesoAttivo.fase]}` : '',
+                prossimaGara ? `Prossima gara: ${prossimaGara.nome} (${formattaData(prossimaGara.dal)})` : '',
+              ].filter(Boolean).join('\n');
+              window.open(`https://wa.me/?text=${encodeURIComponent(testo)}`, '_blank', 'noopener');
+            }}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary-container py-3 font-headline-sm text-headline-sm font-bold text-on-primary shadow-card transition hover:bg-primary"
+          >
+            <Share2 size={18} /> Condividi su WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <nav className="hidden lg:block shrink-0 rounded-xl border border-border-hairline bg-surface-container-high p-1 shadow-card" aria-label="Sezioni della periodizzazione">
         <div className="grid grid-cols-2 gap-1">
           <button
             type="button"
@@ -338,7 +435,7 @@ export const PianoScreen: React.FC = () => {
         </div>
       </nav>
 
-      <section className="rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-4" aria-labelledby="assistente-piano-title" aria-live="polite">
+      <section className="hidden lg:block rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-4" aria-labelledby="assistente-piano-title" aria-live="polite">
         <div className="flex items-start gap-2.5">
           <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" />
           <div className="min-w-0">
@@ -469,7 +566,7 @@ export const PianoScreen: React.FC = () => {
 
       {/* Parametri Auto-Pianificatore & Controlli */}
       {vistaPiano === 'parametri' && (
-      <section className="overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
+      <section className="hidden lg:block overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
         <div className="border-b border-border-hairline bg-surface-container-low px-4 py-4 sm:px-5">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">
@@ -772,7 +869,7 @@ export const PianoScreen: React.FC = () => {
       )}
 
       {vistaPiano === 'programmazione' && (
-      <section className="overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
+      <section className="hidden lg:block overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
         {stagione && (
           <div className="mx-4 mt-4 space-y-3 sm:mx-5">
             <TimelineStagione

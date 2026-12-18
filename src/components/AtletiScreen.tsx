@@ -213,6 +213,57 @@ const AtletiScreenContent: React.FC = () => {
     threshold: 100
   });
 
+  // Scheda atleta: overlay su mobile, pannello affiancato su desktop (unica istanza).
+  const pannelloDettaglio = atletaSel ? (
+    <ModalDettaglioAtleta
+      atleta={atletaSel}
+      condizioni={condizioni.filter(c => c.atletaId === atletaSel.id)}
+      assenze={assenze.filter(ass => ass.atletaId === atletaSel.id)}
+      tempi={tempi.filter(t => t.atletaId === atletaSel.id)}
+      log={log.filter(l => l.atletaId === atletaSel.id)}
+      meso={meso}
+      micro={micro}
+      onChiudi={() => setSelezionatoId(null)}
+      onAggiornaAtleta={a => {
+        aggiornaAtleta(a);
+        toast({ variant: 'success', title: 'Atleta aggiornato', message: `${a.cognome} ${a.nome} è stato salvato.` });
+      }}
+      onEliminaAtleta={id => {
+        eliminaAtleta(id);
+        toast({ variant: 'info', title: 'Atleta eliminato', message: 'Il profilo è stato rimosso.' });
+        setSelezionatoId(null);
+      }}
+      onAggiungiCondizione={c => {
+        aggiungiCondizione(c);
+        toast({ variant: 'success', title: 'Condizione aggiunta', message: c.descrizione });
+      }}
+      onEliminaCondizione={id => {
+        eliminaCondizione(id);
+        toast({ variant: 'info', title: 'Condizione eliminata', message: 'La condizione è stata rimossa.' });
+      }}
+      onAggiungiAssenza={a => {
+        aggiungiAssenza(a);
+        toast({ variant: 'success', title: 'Assenza registrata', message: `${formattaData(a.dal)} – ${formattaData(a.al)}` });
+      }}
+      onEliminaAssenza={id => {
+        eliminaAssenza(id);
+        toast({ variant: 'info', title: 'Assenza eliminata', message: 'L\'assenza è stata rimossa.' });
+      }}
+      onAggiungiTempo={t => {
+        aggiungiTempo(t);
+        toast({ variant: 'success', title: 'Tempo aggiunto', message: `${t.distanzaMetri}m · ${formattaTempo(t.centesimi)}` });
+      }}
+      onEliminaTempo={id => {
+        eliminaTempo(id);
+        toast({ variant: 'info', title: 'Tempo eliminato', message: 'Il tempo è stato rimosso.' });
+      }}
+      parametriEffettivi={parametriEffettivi}
+      stagione={stagione}
+      impostazioni={impostazioni}
+      gare={gare}
+    />
+  ) : null;
+
   return (
     <div className="flex flex-1 min-h-0 flex-col gap-2 overflow-hidden">
       {/* Barra unica: ricerca + Filtri + menu */}
@@ -412,8 +463,10 @@ const AtletiScreenContent: React.FC = () => {
         </div>
       )}
 
+      {/* Area contenuto: lista (mobile) · split-screen lista + scheda (desktop ≥1024px) */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2">
       {/* Area elenco scrollabile internamente per bloccare lo scroll di pagina */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-w-0 overflow-y-auto">
         {atleti.length === 0 && (
           <EmptyState
             icon={<Users size={40} strokeWidth={1.5} />}
@@ -575,6 +628,14 @@ const AtletiScreenContent: React.FC = () => {
       </div>
       </div>
 
+      {/* Desktop ≥1024px: scheda atleta affiancata (split-screen) */}
+      {pannelloDettaglio && (
+        <div className="lg:flex lg:flex-col lg:shrink-0 lg:w-[420px] xl:w-[460px] lg:min-h-0 lg:border-l lg:border-outline-variant lg:pl-2">
+          {pannelloDettaglio}
+        </div>
+      )}
+      </div>
+
       {/* Modal Nuovo Atleta */}
       {nuovoOpen && (
         <ModalAtleta
@@ -585,57 +646,6 @@ const AtletiScreenContent: React.FC = () => {
             toast({ variant: 'success', title: 'Atleta aggiunto', message: `${dati.cognome} ${dati.nome} è stato registrato.` });
             setNuovoOpen(false);
           }}
-        />
-      )}
-
-      {/* Modal Dettaglio Atleta */}
-      {atletaSel && (
-        <ModalDettaglioAtleta
-          atleta={atletaSel}
-          condizioni={condizioni.filter(c => c.atletaId === atletaSel.id)}
-          assenze={assenze.filter(ass => ass.atletaId === atletaSel.id)}
-          tempi={tempi.filter(t => t.atletaId === atletaSel.id)}
-          log={log.filter(l => l.atletaId === atletaSel.id)}
-          meso={meso}
-          micro={micro}
-          onChiudi={() => setSelezionatoId(null)}
-          onAggiornaAtleta={a => {
-            aggiornaAtleta(a);
-            toast({ variant: 'success', title: 'Atleta aggiornato', message: `${a.cognome} ${a.nome} è stato salvato.` });
-          }}
-          onEliminaAtleta={id => {
-            eliminaAtleta(id);
-            toast({ variant: 'info', title: 'Atleta eliminato', message: 'Il profilo è stato rimosso.' });
-            setSelezionatoId(null);
-          }}
-          onAggiungiCondizione={c => {
-            aggiungiCondizione(c);
-            toast({ variant: 'success', title: 'Condizione aggiunta', message: c.descrizione });
-          }}
-          onEliminaCondizione={id => {
-            eliminaCondizione(id);
-            toast({ variant: 'info', title: 'Condizione eliminata', message: 'La condizione è stata rimossa.' });
-          }}
-          onAggiungiAssenza={a => {
-            aggiungiAssenza(a);
-            toast({ variant: 'success', title: 'Assenza registrata', message: `${formattaData(a.dal)} – ${formattaData(a.al)}` });
-          }}
-          onEliminaAssenza={id => {
-            eliminaAssenza(id);
-            toast({ variant: 'info', title: 'Assenza eliminata', message: 'L\'assenza è stata rimossa.' });
-          }}
-          onAggiungiTempo={t => {
-            aggiungiTempo(t);
-            toast({ variant: 'success', title: 'Tempo aggiunto', message: `${t.distanzaMetri}m · ${formattaTempo(t.centesimi)}` });
-          }}
-          onEliminaTempo={id => {
-            eliminaTempo(id);
-            toast({ variant: 'info', title: 'Tempo eliminato', message: 'Il tempo è stato rimosso.' });
-          }}
-          parametriEffettivi={parametriEffettivi}
-          stagione={stagione}
-          impostazioni={impostazioni}
-          gare={gare}
         />
       )}
     </div>

@@ -25,9 +25,11 @@ export const FontiScreen: React.FC = () => {
     setChecking(false);
   };
 
-  const tabs: { key: FontiTab; label: string; icon: React.ReactNode; short: string }[] = [
+  // Su mobile (bordo vasca) resta la consultazione rapida Record/Regolamenti;
+  // il calendario gare completo è una vista desktop da ufficio.
+  const tabs: { key: FontiTab; label: string; icon: React.ReactNode; short: string; className?: string }[] = [
     { key: 'record', label: 'Record & Minimi', short: 'Record', icon: <Trophy size={16} /> },
-    { key: 'calendario', label: 'Calendario Gare', short: 'Calendario', icon: <CalendarDays size={16} /> },
+    { key: 'calendario', label: 'Calendario Gare', short: 'Calendario', icon: <CalendarDays size={16} />, className: 'hidden lg:inline-flex' },
     { key: 'regolamenti', label: 'Regolamento WPS', short: 'Regole', icon: <BookOpen size={16} /> }
   ];
 
@@ -53,7 +55,7 @@ export const FontiScreen: React.FC = () => {
       {/* Segmented Nav (Tabs DS + verifica aggiornamenti) */}
       <div className="shrink-0 flex items-center gap-1">
         <Tabs
-          tabs={tabs.map(t => ({ id: t.key, label: t.label, icon: t.icon }))}
+          tabs={tabs.map(t => ({ id: t.key, label: t.label, icon: t.icon, className: t.className }))}
           activeId={tab}
           onChange={id => setTab(id as FontiTab)}
           ariaLabel="Sezioni fonti"

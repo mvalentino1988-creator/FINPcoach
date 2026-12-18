@@ -135,7 +135,8 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto
+                 lg:static lg:z-auto lg:flex-1 lg:min-h-0 lg:items-stretch lg:justify-start lg:p-0 lg:overflow-visible lg:bg-transparent lg:backdrop-blur-none"
       role="dialog"
       aria-modal="true"
       aria-label={`Scheda atleta ${atleta.cognome} ${atleta.nome}`}
@@ -145,9 +146,9 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
         aria-label="Chiudi scheda atleta"
         tabIndex={-1}
         onClick={onChiudi}
-        className="absolute inset-0 cursor-default"
+        className="absolute inset-0 cursor-default lg:hidden"
       />
-      <div className="relative z-10 bg-surface-container-lowest rounded-xl shadow-float max-w-2xl w-full max-h-[92vh] flex flex-col border border-outline-variant">
+      <div className="relative z-10 bg-surface-container-lowest rounded-xl shadow-float max-w-2xl w-full max-h-[92vh] flex flex-col border border-outline-variant lg:max-w-none lg:max-h-none lg:h-full lg:w-full lg:rounded-2xl lg:shadow-none">
         {/* Athlete Top Bio Capsule - Stitch Aquatic Design System */}
         <div className="p-4 sm:p-5 border-b border-outline-variant flex flex-col gap-3 shrink-0 bg-surface-container-low rounded-t-2xl">
           <div className="flex items-center justify-between gap-2">
@@ -180,7 +181,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
               <button
                 type="button"
                 onClick={() => setModificaOpen(true)}
-                className="w-12 h-12 flex items-center justify-center text-primary-container hover:bg-surface-container rounded-xl transition"
+                className="hidden lg:flex w-12 h-12 items-center justify-center text-primary-container hover:bg-surface-container rounded-xl transition"
                 title="Modifica anagrafica"
               >
                 <Edit2 size={16} />
@@ -264,6 +265,32 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
           {/* TAB 1: BIOMECCANICA & WPS */}
           {tabDettaglio === 'profilo' && (
             <div className="space-y-4">
+              {/* MOBILE — consultazione rapida bordo vasca */}
+              <div className="lg:hidden space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-surface-container-low p-3">
+                    <div className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">Età</div>
+                    <div className="font-headline-sm text-headline-sm font-bold text-on-surface">{eta != null ? `${eta} anni` : '—'}</div>
+                  </div>
+                  <div className="rounded-xl bg-surface-container-low p-3">
+                    <div className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">Stato idoneità</div>
+                    <div className="font-headline-sm text-headline-sm font-bold text-on-surface">{atleta.stato === 'UFFICIALE' ? 'Ufficiale' : 'In revisione'}</div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="font-label-caps text-label-caps font-bold bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded uppercase tracking-wider">
+                    {atleta.classeS != null ? `S${atleta.classeS}` : 'S-'}
+                  </span>
+                  {atleta.classeSB != null && <span className="font-label-caps text-label-caps bg-surface-container text-on-surface-variant px-2 py-0.5 rounded uppercase">SB{atleta.classeSB}</span>}
+                  {atleta.classeSM != null && <span className="font-label-caps text-label-caps bg-surface-container text-on-surface-variant px-2 py-0.5 rounded uppercase">SM{atleta.classeSM}</span>}
+                </div>
+                <p className="text-xs text-on-surface-variant">
+                  In modalità desktop sono disponibili analisi biomeccanica avanzata, stima classi con IA ed editing anagrafica.
+                </p>
+              </div>
+
+              {/* DESKTOP — analisi completa e biomeccanica avanzata */}
+              <div className="hidden lg:block space-y-4">
               <AtletaBiomeccanicaView atleta={atleta} tempi={tempi} />
 
               <GareAmmissibiliCard atleta={atleta} />
@@ -331,6 +358,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
                   </div>
                 )}
               </Sezione>
+              </div>
             </div>
           )}
 
@@ -369,7 +397,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
                   </p>
                 )}
               </Sezione>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={generaCodici}
@@ -472,8 +500,8 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
                 </div>
               ))}
 
-              {/* Add Condition Form */}
-              <div className="p-3 bg-surface-container-low rounded-xl border border-dashed border-outline-variant space-y-2">
+              {/* Add Condition Form (desktop: editing avanzato) */}
+              <div className="hidden lg:block p-3 bg-surface-container-low rounded-xl border border-dashed border-outline-variant space-y-2">
                 <Input
                   type="text"
                   placeholder="Diagnosi / Condizione medica (es. Paraplegia T6, Acondroplasia...)"
@@ -533,7 +561,7 @@ export const ModalDettaglioAtleta: React.FC<ModalDettaglioProps> = ({
 
         {/* Footer Actions */}
         <div className="p-3 sm:p-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 shrink-0 bg-surface-container-low rounded-b-2xl">
-          <div className="flex gap-2">
+          <div className="hidden lg:flex gap-2">
             <Button
               variant="secondary"
               className="!px-3 sm:!px-4 whitespace-nowrap"

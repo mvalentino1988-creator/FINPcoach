@@ -8,11 +8,16 @@ const FontiScreen = lazy(() => import('./FontiScreen').then(m => ({ default: m.F
 
 type SezioneAltro = 'piano' | 'dati' | 'fonti';
 
-const SEZIONI: { id: SezioneAltro; label: string; Icon: React.ComponentType<{ size?: number | string; className?: string }> }[] = [
-  { id: 'piano', label: 'Pianificazione', Icon: CalendarDays },
+// "Pianificazione" è una cabina di regia desktop: su mobile il piano vive nella
+// lavagna bordo vasca, quindi la sezione viene nascosta sotto lg.
+const SEZIONI: { id: SezioneAltro; label: string; Icon: React.ComponentType<{ size?: number | string; className?: string }>; className?: string }[] = [
+  { id: 'piano', label: 'Pianificazione', Icon: CalendarDays, className: 'hidden lg:inline-flex' },
   { id: 'dati', label: 'Dati & Backup', Icon: Database },
   { id: 'fonti', label: 'Fonti', Icon: Trophy },
 ];
+
+const isDesktop = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
 const Fallback: React.FC = () => (
   <div className="flex flex-col items-center justify-center p-12 text-center min-h-[320px]">
@@ -26,7 +31,9 @@ const Fallback: React.FC = () => (
 export const AltroScreen: React.FC = () => {
   const [sezione, setSezione] = useState<SezioneAltro>(() => {
     const saved = sessionStorage.getItem('finp_altro_sezione');
-    return saved === 'dati' || saved === 'fonti' ? saved : 'piano';
+    if (saved === 'dati' || saved === 'fonti') return saved;
+    if (saved === 'piano' && isDesktop()) return 'piano';
+    return isDesktop() ? 'piano' : 'dati';
   });
 
   useEffect(() => {
@@ -36,7 +43,7 @@ export const AltroScreen: React.FC = () => {
   return (
     <div className="flex flex-1 min-h-0 flex-col gap-3">
       <Tabs
-        tabs={SEZIONI.map(s => ({ id: s.id, label: s.label, icon: <s.Icon size={16} /> }))}
+        tabs={SEZIONI.map(s => ({ id: s.id, label: s.label, icon: <s.Icon size={16} />, className: s.className }))}
         activeId={sezione}
         onChange={id => setSezione(id as SezioneAltro)}
         ariaLabel="Sezioni piano"

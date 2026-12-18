@@ -6,6 +6,7 @@ export interface TabItem {
   label: string;
   icon?: React.ReactNode;
   disabled?: boolean;
+  className?: string;
 }
 
 export interface TabsProps {
@@ -77,6 +78,7 @@ export function Tabs({
                 'border-b-2 -mb-px',
                 'focus-visible:outline-2 focus-visible:outline-offset-2',
                 'disabled:opacity-50 disabled:pointer-events-none',
+                tab.className,
                 selected
                   ? 'border-primary text-primary'
                   : 'border-transparent text-on-surface-variant hover:text-on-surface'
