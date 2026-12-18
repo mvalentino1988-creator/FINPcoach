@@ -45,6 +45,28 @@ Tutti i componenti reali di **FINPcoach** sono stati integrati con successo con 
 - Build web: completata e asset sincronizzati su Android.
 - Sicurezza: nessun segreto `AIza...` o `VITE_FIREBASE_*` nei tracciamenti/asset Android.
 
+## Verifica finale di chiusura (18 dicembre 2026)
+
+Comandi rieseguiti sullo stato corrente del repository, tutti con esito positivo:
+
+| Controllo | Esito |
+|---|---|
+| `npx tsc --noEmit` | PASS — 0 errori |
+| `npm run lint` | PASS — 0 warning, 0 errori |
+| `npm test` | PASS — 56 file, 698 test |
+| `npm run qa:confinamento` | PASS — nessun comando di sistema vietato negli script |
+| `npm run build:android` | PASS — asset web rigenerati; `check-assets: OK — nessun segreto negli asset` |
+| `./gradlew :app:assembleDebug` | BUILD SUCCESSFUL — APK `app/build/outputs/apk/debug/app-debug.apk` (~69,4 MB) |
+
+Punti dell'audit `docs/AUDIT-FINALE-360.md` ricontrollati nel codice:
+
+- Cronometro Libero: pulsante primario chiaro `AVVIA CRONOMETRO` a 52 px (`src/components/CronometroLayout.tsx:481-487`).
+- Target touch: pulsanti operativi Vasca/Regia a `min-h-[48px]`.
+- Scheda Atleta: tre tab `Profilo & Classe`, `Tempi & CSS`, `Gare & Assenze` (`src/components/atletaDettaglioModal.tsx:252-254`) con chiusura via `ESC` (`atletaDettaglioModal.tsx:101-107`).
+- ESLint: 0 warning.
+- Wake Lock: `NotAllowedError` silenziato su desktop (`src/lib/wakeLock.ts:29,49`).
+- Sicurezza: nessun file `.env*` tracciato e nessuna chiave API reale nei file versionati.
+
 
 
 

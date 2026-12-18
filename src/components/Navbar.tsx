@@ -175,7 +175,6 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout, varia
 
           {/* Mobile header — stile mockup Stitch: logo + contesto + pill vasca + azioni */}
           <header
-            // eslint-disable-next-line react-hooks/refs -- RefCallback misura il DOM e non legge .current durante il render
             ref={headerRef}
             className="lg:hidden sticky top-0 z-40 ds-glass border-b border-[color-mix(in_srgb,var(--color-outline-variant)_40%,transparent)] shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
             style={{ paddingTop: 'var(--safe-top, 0px)' }}
