@@ -22,6 +22,7 @@ import { NuovaStagioneForm, ModalModificaMicro, tipoMicroVisual } from './pianoM
 import { TimelineStagione, GraficoVolumeSettimane } from './TimelineStagione';
 import { PianoEditEventModal, PianoParametriModal, EditEventModalState } from './pianoOverlayModals';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
+import { useSplitResize } from '../hooks/useSplitResize';
 import { salvaSnapshotDati } from '../data/snapshotAutomatico';
 import { logNellaStagione, scaricaArchivioStagione } from '../domain/archivioStagione';
 import {
@@ -162,6 +163,15 @@ export const PianoScreen: React.FC = () => {
     disabled: !stagione
   });
 
+  // Split-screen desktop: larghezza della lavagna (timeline + volume) regolabile.
+  const {
+    percent: splitPercent,
+    containerRef: splitContainerRef,
+    onPointerDown: onSplitPointerDown,
+    onKeyDown: onSplitKeyDown,
+  } = useSplitResize('finp_piano_split', { min: 26, max: 52, defaultPercent: 34 });
+  const splitStyle = { '--finp-split-piano': `${splitPercent}%` } as React.CSSProperties;
+
   if (!stagione) {
     return <NuovaStagioneForm
       inizioStagione={inizioStagione}
@@ -198,6 +208,16 @@ export const PianoScreen: React.FC = () => {
     : prossimaGara
       ? `Prossima gara: ${prossimaGara.nome} (${formattaData(prossimaGara.dal)}). Mantieni una progressione sostenibile nei microcicli e usa il taper già previsto dal piano avvicinandoti all’evento.`
       : 'Non risultano gare future nel calendario. Mantieni mesocicli progressivi alternati a settimane di recupero e aggiorna il calendario per affinare il taper.';
+
+  // Messaggio condiviso su WhatsApp: unica fonte per anteprima e invio.
+  const testoCondivisione = [
+    `${stagione?.nome ?? 'Stagione'} — ${formattaData(oggi)}`,
+    microCorrente
+      ? `Settimana ${formattaData(microCorrente.inizio)}–${formattaData(microCorrente.fine)}: ${TIPO_MICROCICLO_LABEL[microCorrente.tipo]}, ${microCorrente.volumeTargetMetri.toLocaleString('it-IT')} m su ${microCorrente.sedutePreviste} sedute`
+      : '',
+    mesoAttivo ? `Fase: ${FASE_MESOCICLO_LABEL[mesoAttivo.fase]}` : '',
+    prossimaGara ? `Prossima gara: ${prossimaGara.nome} (${formattaData(prossimaGara.dal)})` : '',
+  ].filter(Boolean).join('\n');
 
   const focusMicro = (id: number) => {
     setMicroFocusId(id);
@@ -386,18 +406,18 @@ export const PianoScreen: React.FC = () => {
             </div>
           )}
 
+          {/* Anteprima lavagna: esatto messaggio che sarà inviato su WhatsApp */}
+          <div className="space-y-1.5">
+            <p className="font-label-caps text-label-caps uppercase tracking-[0.14em] text-on-surface-variant">Anteprima messaggio</p>
+            <pre className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border-hairline bg-surface-container-low px-3 py-2 font-mono text-[12px] leading-relaxed tabular-nums text-on-surface-variant">
+              {testoCondivisione}
+            </pre>
+          </div>
+
           <button
             type="button"
             onClick={() => {
-              const testo = [
-                `${stagione?.nome ?? 'Stagione'} — ${formattaData(oggi)}`,
-                microCorrente
-                  ? `Settimana ${formattaData(microCorrente.inizio)}–${formattaData(microCorrente.fine)}: ${TIPO_MICROCICLO_LABEL[microCorrente.tipo]}, ${microCorrente.volumeTargetMetri.toLocaleString('it-IT')} m su ${microCorrente.sedutePreviste} sedute`
-                  : '',
-                mesoAttivo ? `Fase: ${FASE_MESOCICLO_LABEL[mesoAttivo.fase]}` : '',
-                prossimaGara ? `Prossima gara: ${prossimaGara.nome} (${formattaData(prossimaGara.dal)})` : '',
-              ].filter(Boolean).join('\n');
-              window.open(`https://wa.me/?text=${encodeURIComponent(testo)}`, '_blank', 'noopener');
+              window.open(`https://wa.me/?text=${encodeURIComponent(testoCondivisione)}`, '_blank', 'noopener');
             }}
             className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary-container py-3 font-headline-sm text-headline-sm font-bold text-on-primary shadow-card transition hover:bg-primary"
           >
@@ -869,9 +889,9 @@ export const PianoScreen: React.FC = () => {
       )}
 
       {vistaPiano === 'programmazione' && (
-      <section className="hidden lg:block overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
+      <section ref={splitContainerRef} className="hidden lg:flex lg:flex-row lg:items-start overflow-hidden rounded-xl border border-border-hairline bg-surface-container-lowest shadow-card">
         {stagione && (
-          <div className="mx-4 mt-4 space-y-3 sm:mx-5">
+          <div className="lg:flex-1 lg:min-w-0 mx-4 mt-4 space-y-3 sm:mx-5">
             <TimelineStagione
               stagione={stagione}
               macro={macro}
@@ -926,7 +946,18 @@ export const PianoScreen: React.FC = () => {
           </div>
         )}
 
-        <div className="space-y-5 p-4 sm:p-5">
+        <button
+          type="button"
+          aria-label="Ridimensiona lavagna e builder"
+          title="Trascina o usa i tasti ← → per ridimensionare"
+          onPointerDown={onSplitPointerDown}
+          onKeyDown={onSplitKeyDown}
+          className="hidden lg:flex lg:shrink-0 lg:w-2 lg:self-stretch lg:cursor-col-resize items-center justify-center group"
+        >
+          <span className="h-10 w-1 rounded-full bg-outline-variant group-hover:bg-primary transition-colors" aria-hidden />
+        </button>
+
+        <div style={splitStyle} className="space-y-5 p-4 sm:p-5 lg:shrink-0 lg:w-[var(--finp-split-piano)]">
 
         {/* CLICKABLE MENU MODE (DEFAULT) */}
         {!espandiTutti && (

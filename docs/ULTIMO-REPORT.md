@@ -84,3 +84,38 @@ Riprogettazione responsive con breakpoint `lg` (1024px), mantenendo zero-scroll 
   - `Vasca`: Regia e Cronometro sempre disponibili (tablet/PC a bordo vasca).
 
 Verifica finale: `npx tsc --noEmit` PASS · `npm run lint` 0 warning · `npm test` 56 file / 698 test PASS · `npm run qa:confinamento` PASS · `npm run build:android` PASS · `./gradlew :app:assembleDebug` BUILD SUCCESSFUL.
+
+## Upgrade UI/UX contestuali: temi, gauge ACWR, split ridimensionabile e anteprima WhatsApp (18 dicembre 2026)
+
+Applicati i 5 miglioramenti grafici conservando zero-scroll (`100dvh`), 0 errori TypeScript/ESLint e l'intera suite verde.
+
+1. **Identità cromatica per contesto**
+   - Nuove utility in `src/index.css`: `.aquatic-glow` (alone cyan radiale), `.dock-item-glow` (ombra cyan sull'item attivo del dock), `.rail-slate` (gradiente slate della rail desktop) e `.ds-slate-card` (gradiente freddo per le card della Cabina di Regia).
+   - Mobile: hero card di `OggiScreen` con `<div className="aquatic-glow lg:hidden">` e dock attivo di `Navbar` con `dock-item-glow`.
+   - Desktop: rail sinistra di `Navbar` con `rail-slate`; le 3 card "Cabina di Regia" di `OggiScreen` passano a `ds-card ds-slate-card`.
+
+2. **CTA "Entra in Vasca →" ergonomica al pollice (mobile)**
+   - In `OggiScreen.tsx` la CTA è ancorata in basso con `mt-auto` (container `flex-col`), altezza `min-h-[56px]`, `pb-[calc(1.5rem+var(--safe-bottom,0px))]` sulla hero card per rispettare la safe-area senza coprire le card Bento.
+   - Feedback aptico leggero `navigator.vibrate?.(15)` al tocco.
+
+3. **Split-Screen ridimensionabile (desktop)**
+   - Nuovo hook `src/hooks/useSplitResize.ts` (generico sui ref, persistenza in `localStorage`, clamp min/max, supporto tastiera ←/→/Home/End).
+   - `AtletiScreen` (`finp_squadra_split`, 24–52%) e `PianoScreen` (`finp_piano_split`, 26–52%): divisore `<button>` con `cursor-col-resize`, `aria-label` e larghezza guidata da CSS var inline.
+
+4. **Mini-Gauge ACWR "Sweet Spot" segmentata**
+   - Nuovo componente `src/components/AcwrSweetSpotGauge.tsx`: barra a 3 fasce (ambra `< 0.8`, verde `0.8–1.3` Sweet Spot, rosso `> 1.3`) con indicatore della posizione del valore della squadra e marker atleti desktop-only (`hidden lg:block`).
+   - Integrata in `OggiScreen.tsx` (hero, `tone="onDark"`, e cockpit desktop) e `DatiScreen.tsx` (tab registro), sostituendo il badge numerico.
+
+5. **Anteprima Lavagna WhatsApp**
+   - In `PianoScreen.tsx` il testo di condivisione è estratto in `testoCondivisione` (fonte unica) e mostrato in un box `<pre>` monospace compatto (`font-mono`, `tabular-nums`, `max-h-24`) sopra il pulsante **Condividi su WhatsApp**.
+
+Verifica finale post-upgrade:
+
+| Controllo | Esito |
+|---|---|
+| `npx tsc --noEmit` | PASS — 0 errori |
+| `npm run lint` | PASS — 0 warning, 0 errori |
+| `npm test` | PASS — 56 file, 698 test |
+| `npm run qa:confinamento` | PASS — nessun comando di sistema vietato |
+| `npm run build:android` | PASS — asset web rigenerati; `check-assets: OK — nessun segreto negli asset` |
+| `./gradlew :app:assembleDebug` | BUILD SUCCESSFUL — APK `app/build/outputs/apk/debug/app-debug.apk` (~69,4 MB) |

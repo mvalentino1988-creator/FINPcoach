@@ -28,6 +28,9 @@ import { FINPStorage } from '../data/storage';
 import { OcrWorkoutStandardizer } from '../domain/ocrWorkoutStandardizer';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
 import { PageHeader } from './PageHeader';
+import { AcwrSweetSpotGauge, type AcwrMarker } from './AcwrSweetSpotGauge';
+import { Riepilogo } from '../domain/riepilogo';
+import { CalcoloScienzaNuoto } from '../domain/calcoloCSS';
 import { Badge, Button, Card, Modal, Tabs, ToastProvider, useToast } from './ui';
 import type { SwimZone } from './ui';
 import type { SeriaParsata } from '../domain/parserScheda';
@@ -51,7 +54,7 @@ interface CustomWorkout {
 const CODICI_VALIDI_DATI = new Set<CodiceAllenamentoKey>(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3', 'D']);
 
 export const DatiScreen: React.FC = () => {
-  const { atleti } = useApp();
+  const { atleti, log, micro, assenze } = useApp();
   const [tab, setTab] = useState<DatiTab>(() => {
     const saved = sessionStorage.getItem('finp_dati_tab');
     const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
@@ -105,6 +108,25 @@ export const DatiScreen: React.FC = () => {
   };
 
   const selectedWorkout = customWorkouts.find(w => w.id === selectedWorkoutId);
+
+  // Carico ACWR di squadra per la gauge Sweet Spot (Registro & Carico).
+  const acwrSquadra = useMemo(() => {
+    let valutati = 0;
+    let somma = 0;
+    const markers: AcwrMarker[] = [];
+    for (const a of atleti) {
+      const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
+      if (settimane.length === 0) continue;
+      const r = CalcoloScienzaNuoto.calcolaACWR(
+        settimane[0].caricoSrpe,
+        settimane.slice(1).map(s => s.caricoSrpe)
+      );
+      valutati += 1;
+      somma += r.acwrRapporto;
+      markers.push({ id: a.id, valore: r.acwrRapporto, titolo: `${a.cognome} ${a.nome}` });
+    }
+    return { rapporto: valutati > 0 ? somma / valutati : null, markers, valutati };
+  }, [atleti, log, micro, assenze]);
 
   const pullToRefresh = usePullToRefresh({
     onRefresh: async () => { window.location.reload(); },
@@ -373,7 +395,22 @@ export const DatiScreen: React.FC = () => {
           />
         )}
 
-        {tab === 'registro' && <RegistroScreen />}
+        {tab === 'registro' && (
+          <>
+            {/* Mini-Gauge ACWR Sweet Spot: posizione del carico di squadra */}
+            <div className="ds-card p-3">
+              <AcwrSweetSpotGauge
+                valore={acwrSquadra.rapporto}
+                markers={acwrSquadra.markers}
+                label="ACWR squadra"
+                hint={acwrSquadra.valutati > 0
+                  ? `Media di ${acwrSquadra.valutati} atleti valutati · Sweet Spot 0.8–1.3`
+                  : 'Dati insufficienti per il calcolo'}
+              />
+            </div>
+            <RegistroScreen />
+          </>
+        )}
         {tab === 'biomeccanica' && (
           <Suspense fallback={
             <div className="flex flex-col items-center justify-center p-12 text-center min-h-[320px]">

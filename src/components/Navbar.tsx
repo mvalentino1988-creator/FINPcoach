@@ -108,7 +108,7 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout, varia
         className={
           mobile
             ? `relative flex flex-1 flex-col items-center justify-center py-2 px-1 rounded-full transition-all duration-300 ${
-                active ? 'text-primary bg-primary/20 shadow-primary/20 shadow-md font-bold scale-105' : 'text-on-surface-variant hover:text-on-surface'
+                active ? 'text-primary bg-primary/20 shadow-primary/20 shadow-md font-bold scale-105 dock-item-glow' : 'text-on-surface-variant hover:text-on-surface'
               }`
             : `flex items-center gap-3 px-3.5 py-3 rounded-2xl font-semibold text-sm transition-all duration-200 ${
                 active
@@ -137,8 +137,8 @@ export const Navbar: React.FC<Props> = ({ currentTab, onTabChange, layout, varia
           {/* Desktop sidebar */}
           <aside
             aria-label="Menu principale"
-            className="hidden lg:flex flex-col shrink-0 w-[248px] sticky top-0 self-start h-[100dvh] overflow-y-auto border-r border-outline-variant px-3"
-            style={{ paddingTop: 'max(1rem, var(--safe-top, 0px))', paddingBottom: 'max(1rem, var(--safe-bottom, 0px))', background: 'var(--color-surface-container-lowest)' }}
+            className="hidden lg:flex rail-slate flex-col shrink-0 w-[248px] sticky top-0 self-start h-[100dvh] overflow-y-auto border-r border-outline-variant px-3"
+            style={{ paddingTop: 'max(1rem, var(--safe-top, 0px))', paddingBottom: 'max(1rem, var(--safe-bottom, 0px))' }}
           >
             <button
               type="button"

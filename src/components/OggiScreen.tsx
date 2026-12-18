@@ -21,6 +21,7 @@ import { EsercizioEditor } from './EsercizioEditor';
 import { GeneraSchedaIAModal } from './GeneraSchedaIAModal';
 import { PageHeader } from './PageHeader';
 import { ParametriSedutaModal } from './ParametriSedutaModal';
+import { AcwrSweetSpotGauge, type AcwrMarker } from './AcwrSweetSpotGauge';
 import { codiciConsentiti, generaCodiciSeduta } from '../domain/generatoreCodiciSeduta';
 import { CODICI_ALLENAMENTO } from '../domain/codici';
 import { risolviParametriSeduta, seduteSettimana } from '../domain/parametriSeduta';
@@ -280,12 +281,14 @@ const OggiContent: React.FC = () => {
     [gare, oggi]
   );
 
-  // Alert carico ACWR sintetico di squadra (badge mobile + cockpit desktop).
+  // Alert carico ACWR sintetico di squadra (gauge Sweet Spot mobile + cockpit desktop).
   const acwrSquadra = useMemo(() => {
     let aRischio = 0;
     let valutati = 0;
+    let somma = 0;
     let peggiore: 'sotto-allenamento' | 'ottimale' | 'attenzione' | 'elevato' = 'ottimale';
     const rango: Record<string, number> = { 'sotto-allenamento': 0, ottimale: 0, attenzione: 1, elevato: 2 };
+    const markers: AcwrMarker[] = [];
     for (const a of atleti) {
       const settimane = Riepilogo.perAtleta(a, log, micro, assenze, 5);
       if (settimane.length === 0) continue;
@@ -294,10 +297,13 @@ const OggiContent: React.FC = () => {
         settimane.slice(1).map(s => s.caricoSrpe)
       );
       valutati += 1;
+      somma += r.acwrRapporto;
+      markers.push({ id: a.id, valore: r.acwrRapporto, titolo: `${a.cognome} ${a.nome}` });
       if (r.livelloRischio === 'attenzione' || r.livelloRischio === 'elevato') aRischio += 1;
       if (rango[r.livelloRischio] > rango[peggiore]) peggiore = r.livelloRischio;
     }
-    return { aRischio, valutati, peggiore, info: acwrSemantica(peggiore) };
+    const rapporto = valutati > 0 ? somma / valutati : null;
+    return { aRischio, valutati, peggiore, rapporto, markers, info: acwrSemantica(peggiore) };
   }, [atleti, log, micro, assenze]);
 
   const vai = (tab: TabKey, sezione?: string, datiTab?: string) => {
@@ -436,7 +442,8 @@ const OggiContent: React.FC = () => {
       )}
 
       {/* Card unica "Seduta di oggi" — Bento & Glass Sport UI (Apple Fitness+ style) */}
-      <section className="ds-bento-card ds-gradient-aquatic p-6 flex flex-col gap-4 relative overflow-hidden">
+      <section className="ds-bento-card ds-gradient-aquatic p-6 pb-[calc(1.5rem+var(--safe-bottom,0px))] lg:pb-6 flex flex-col gap-4 relative overflow-hidden flex-1 min-h-0 lg:flex-none">
+        <div className="aquatic-glow lg:hidden" aria-hidden />
         <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
         
         <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
@@ -449,18 +456,6 @@ const OggiContent: React.FC = () => {
                 {faseLabel}
               </span>
             )}
-            <span
-              title={`Alert carico ACWR di squadra · ${acwrSquadra.aRischio}/${acwrSquadra.valutati} atleti a rischio`}
-              className={`px-3 py-1 rounded-full font-label-caps text-xs font-bold uppercase tracking-wider backdrop-blur-md ${
-                acwrSquadra.peggiore === 'elevato'
-                  ? 'bg-error/80 text-white'
-                  : acwrSquadra.peggiore === 'attenzione'
-                    ? 'bg-warning/80 text-white'
-                    : 'bg-white/25 text-white'
-              }`}
-            >
-              ACWR {acwrSquadra.info.label}
-            </span>
           </div>
           <span className="font-label-caps text-white/90 uppercase tracking-wider shrink-0 font-bold bg-black/15 px-3 py-1 rounded-full backdrop-blur-md">
             {parametriSeduta.durataMin} min · {parametriSeduta.vascaMetri}m
@@ -511,10 +506,21 @@ const OggiContent: React.FC = () => {
               </button>
             </div>
 
+            <AcwrSweetSpotGauge
+              tone="onDark"
+              valore={acwrSquadra.rapporto}
+              markers={acwrSquadra.markers}
+              label="ACWR squadra"
+              hint={acwrSquadra.valutati > 0
+                ? `${acwrSquadra.aRischio}/${acwrSquadra.valutati} atleti in zona di attenzione`
+                : 'Dati insufficienti per il calcolo'}
+              className="relative z-10 shrink-0"
+            />
+
             <button
               type="button"
-              onClick={() => vai('vasca')}
-              className="w-full min-h-[56px] rounded-2xl bg-white text-slate-900 font-headline-sm text-base font-extrabold flex items-center justify-center gap-3 shadow-float active:scale-[0.98] transition-transform relative z-10 hover:bg-slate-50"
+              onClick={() => { navigator.vibrate?.(15); vai('vasca'); }}
+              className="mt-auto w-full min-h-[56px] rounded-2xl bg-white text-slate-900 font-headline-sm text-base font-extrabold flex items-center justify-center gap-3 shadow-float active:scale-[0.98] transition-transform relative z-10 hover:bg-slate-50"
             >
               <Timer size={24} className="text-primary" />
               <span>Entra in Vasca →</span>
@@ -530,7 +536,7 @@ const OggiContent: React.FC = () => {
       {/* Cockpit DESKTOP (≥1024px): cabina di regia, programmazione & analisi */}
       <section className="hidden lg:grid grid-cols-3 gap-space-sm" aria-label="Cockpit programmazione e analisi">
         {/* Riepilogo squadra */}
-        <div className="ds-card p-space-sm flex flex-col gap-3">
+        <div className="ds-card ds-slate-card p-space-sm flex flex-col gap-3">
           <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
             <Users size={15} className="text-tertiary" />
             <span>Riepilogo squadra</span>
@@ -560,7 +566,7 @@ const OggiContent: React.FC = () => {
         </div>
 
         {/* Gare imminenti */}
-        <div className="ds-card p-space-sm flex flex-col gap-3">
+        <div className="ds-card ds-slate-card p-space-sm flex flex-col gap-3">
           <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
             <Trophy size={15} className="text-tertiary" />
             <span>Gare imminenti</span>
@@ -595,19 +601,20 @@ const OggiContent: React.FC = () => {
         </div>
 
         {/* Carico ACWR & analisi */}
-        <div className="ds-card p-space-sm flex flex-col gap-3">
+        <div className="ds-card ds-slate-card p-space-sm flex flex-col gap-3">
           <div className="flex items-center gap-2 text-on-surface-variant font-label-caps uppercase tracking-wider">
             <Activity size={15} className="text-tertiary" />
             <span>Carico &amp; analisi</span>
           </div>
-          <div className="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${acwrSquadra.info.dot}`} aria-hidden />
-            <div className="min-w-0">
-              <div className="font-label-md text-label-md font-bold text-on-surface">ACWR {acwrSquadra.info.label}</div>
-              <div className="font-body-sm text-on-surface-variant">
-                {acwrSquadra.aRischio}/{acwrSquadra.valutati} atleti in zona di attenzione
-              </div>
-            </div>
+          <div className="rounded-xl bg-surface-container-low p-3">
+            <AcwrSweetSpotGauge
+              valore={acwrSquadra.rapporto}
+              markers={acwrSquadra.markers}
+              label="ACWR squadra"
+              hint={acwrSquadra.valutati > 0
+                ? `${acwrSquadra.aRischio}/${acwrSquadra.valutati} atleti in zona di attenzione`
+                : 'Dati insufficienti per il calcolo'}
+            />
           </div>
           <div className="grid grid-cols-2 gap-2 mt-auto">
             <button

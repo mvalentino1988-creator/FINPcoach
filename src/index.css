@@ -3095,6 +3095,41 @@ body.vasca-ready .app-main {
   padding: 0 !important;
 }
 
+/* ============================================================================
+   CONTEXT IDENTITY — mobile "bordo vasca" (alone aquatic) vs desktop "cabina
+   di regia" (palette fredda/slate). Regole non stratificate: vincono sulle
+   utility, così l'identità cromatica prevale sui default del design system.
+   ============================================================================ */
+.aquatic-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(120% 95% at 50% -12%,
+    rgba(34, 211, 238, 0.55) 0%,
+    rgba(6, 182, 212, 0.20) 42%,
+    transparent 72%);
+}
+
+.dock-item-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #06b6d4 45%, transparent),
+    0 6px 22px -6px rgba(6, 182, 212, 0.65);
+}
+
+.rail-slate {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #475569 14%, var(--color-surface-container-lowest)) 0%,
+    var(--color-surface-container-lowest) 46%);
+}
+
+.ds-slate-card {
+  background-image: linear-gradient(165deg,
+    color-mix(in srgb, #334155 6%, transparent) 0%,
+    transparent 48%,
+    color-mix(in srgb, #0ea5e9 5%, transparent) 100%);
+}
+
 /* Cronometri, andature, metri e ACWR: cifre monospace che non ballano. */
 .font-stat-timer,
 .font-stat-timer-mobile,

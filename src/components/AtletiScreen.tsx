@@ -5,6 +5,7 @@ import { formattaData, todayISO, isBefore } from '../domain/dateUtils';
 import { CalcoloRitmiRipartenze } from '../domain/calcoloRitmiRipartenze';
 import { formattaTempo } from '../domain/tempoUtils';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
+import { useSplitResize } from '../hooks/useSplitResize';
 import { Badge, Card, EmptyState, Input, ToastProvider, useToast } from './ui';
 import {
   AlertTriangle,
@@ -52,6 +53,15 @@ const AtletiScreenContent: React.FC = () => {
     eliminaTempo
   } = useApp();
   const { toast } = useToast();
+
+  // Split-screen desktop: larghezza del pannello scheda regolabile e persistita.
+  const {
+    percent: splitPercent,
+    containerRef: splitContainerRef,
+    onPointerDown: onSplitPointerDown,
+    onKeyDown: onSplitKeyDown,
+  } = useSplitResize('finp_squadra_split', { min: 24, max: 52, defaultPercent: 34 });
+  const splitStyle = { '--finp-split-atleti': `${splitPercent}%` } as React.CSSProperties;
 
   const [nuovoOpen, setNuovoOpen] = useState(false);
   const [selezionatoId, setSelezionatoId] = useState<number | null>(null);
@@ -464,7 +474,7 @@ const AtletiScreenContent: React.FC = () => {
       )}
 
       {/* Area contenuto: lista (mobile) · split-screen lista + scheda (desktop ≥1024px) */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2">
+      <div ref={splitContainerRef} className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2">
       {/* Area elenco scrollabile internamente per bloccare lo scroll di pagina */}
       <div className="flex-1 min-w-0 overflow-y-auto">
         {atleti.length === 0 && (
@@ -628,11 +638,26 @@ const AtletiScreenContent: React.FC = () => {
       </div>
       </div>
 
-      {/* Desktop ≥1024px: scheda atleta affiancata (split-screen) */}
+      {/* Desktop ≥1024px: scheda atleta affiancata (split-screen ridimensionabile) */}
       {pannelloDettaglio && (
-        <div className="lg:flex lg:flex-col lg:shrink-0 lg:w-[420px] xl:w-[460px] lg:min-h-0 lg:border-l lg:border-outline-variant lg:pl-2">
-          {pannelloDettaglio}
-        </div>
+        <>
+          <button
+            type="button"
+            aria-label="Ridimensiona pannello scheda atleta"
+            title="Trascina o usa i tasti ← → per ridimensionare"
+            onPointerDown={onSplitPointerDown}
+            onKeyDown={onSplitKeyDown}
+            className="hidden lg:flex lg:shrink-0 lg:w-2 lg:cursor-col-resize items-center justify-center group"
+          >
+            <span className="h-10 w-1 rounded-full bg-outline-variant group-hover:bg-primary transition-colors" aria-hidden />
+          </button>
+          <div
+            style={splitStyle}
+            className="lg:flex lg:flex-col lg:shrink-0 lg:w-[var(--finp-split-atleti)] lg:min-h-0 lg:border-l lg:border-outline-variant lg:pl-2"
+          >
+            {pannelloDettaglio}
+          </div>
+        </>
       )}
       </div>
 
